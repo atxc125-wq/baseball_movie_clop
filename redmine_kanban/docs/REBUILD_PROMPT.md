@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "19.7"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "20"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -215,6 +215,12 @@ redmine_kanban/
 - **今日・明日の作業に使える時間（v19.3）**: 自分のボードのサマリーに `今日 会議 5h → 作業 3h`、`明日 …`（CONFIG.outlook が false なら出さない）。`CONFIG.workday`（既定 08:30〜17:30、昼休み 12:00〜13:00）の中で、BusyStatus 1〜3（仮・予定あり・外出）のうち返事が 0・1・3 のもの（仮承諾・未返信・辞退は数えない。会議で BusyStatus が仮のものも数えない）の時間帯を重ねずに足し（`focus` の予定＝CONFIG.focusWords（既定: 作業時間・作業枠・準備・集中・ブロック・Focus）が件名にある自分の作業の枠は会議に数えず、ツールチップに「うち作業の枠 ○h」）、昼休みとの重なりを引いて 0.5h 単位。作業に使える = hoursPerDay − 会議（0 未満は 0）。定時をまるごと覆う終日の外出はお休み（0h）。使える時間が半日以下なら黄色。小さなバーで会議の割合。ツールチップに 5 営業日分。読めないとき「Outlook 未起動」「Outlook を読めません」（新しい Outlook では使えない旨をツールチップに）、Windows 以外・直接接続では出さない。モックは今日 5h・明日 1h・明後日お休み。振り返りのメモは localStorage `designBoard.reviewNotes.<uid>.<週の月曜>` に入力のたびに保存し、先週の 3 つめ（来週の最初の一歩）を「先週決めた最初の一歩: …」として出す。
 
 - **v19.6**: 個人ボードのサマリーを 2 行に。2 行目（`.summary-row2`）に今日・明日の予定（自分のボードだけ）と、右寄せで `AI で課題バラシ` `AI の答えを取り込む` `一覧をテキストに`。予定のチップを押すと「これから 5 日の予定（Outlook）」: 日ごとに合計（会議・作業に使える・うち作業の枠）と、その日にかかる予定 1 件ずつ（時間 or 終日・種類（自分の予定／自分が主催／承諾／仮承諾／未返信／辞退／作業の枠／空き時間／別の場所で作業／終日）・会議に数える／数えない）。件名も出す（v19.7。非公開は「（非公開の予定）」）。上に「○:○○ に読んだ予定です」と `今すぐ読み直す`（fresh）。右上の `再読み込み` も予定を読み直す。種類と数える／数えないは `eventKind(e)` にまとめ、計算（`dayLoad`）と同じ決まりを使う。
+
+- **Wiki に保存（v20）**: 中継は `GET/PUT /projects/:id/wiki/TaskBoard_*.json` だけを通す（ボード専用のページだけ）。ページの中身は「h2. 見出し」＋説明＋`<pre>` の中に JSON。`wikiRead`（404 は「まだない」）、`wikiUpdate`（読む → 書き換え → version 付きで PUT、409 なら読み直して 3 回まで）。書けなければ「Redmine の Wiki に保存できないので、この PC の中だけに残します」と 1 回だけ知らせ、localStorage に。
+- **今日の3つ**: Wiki `TaskBoard_Focus` に `{"days": {"YYYY-MM-DD": {"<uid>": [id, id, id]}}}`（14 日より前は消す）。起動時と再読み込みで読む。未着手・進行中のカードに ☀（今日の3つに入っていれば「☀ 今日」黄、明日なら「☾ 明日」青、なければ点線の ☀／☾）。押すと選んでいる日（サマリー 2 行目の `今日`/`明日` の切り替え。指定がなければ 15 時から「明日」= 次の営業日）に入れる／外す。1 人 3 つまで（「3 つまでです…」）。足すか外すかは押したときに決め、Wiki の最新に当てる。今日の3つのカードは左に黄色の線。サマリーに「☀ 今日の3つ 完了数/選んだ数」（全部完了で緑）、明日モードでは「明日の3つ n/3」。全体タブの右の一番上に「みんなの今日の3つ」（人ごとに件名、完了は ✓ で緑）。
+- **拍手 👏**: ほかの人のボードの完了の列（担当完了・上司完了）のカードに `👏`。押すと `notes: "👏 おつかれさまでした！（名字より）"` で更新（コメントだけ）、localStorage に押した印（`👏 済`）。振り返りで、今週完了した仕事の変更履歴のうち「👏」を含むコメントの数を「もらった拍手」に。
+- **チームの目標**: 全体タブのタイル「今月 締切までに終えた仕事（目標 N 件）」（`options.teamGoal.onTime`、既定 20）＝今月のポイントの行のうち締切ボーナスが付いたもの（締切までに完了）の件数、バーつき。点数ではなく件数にして、予定工数を大きく書いても増えないように。
+- **ポイントの記録**: 起動のあと裏で、前の月の Wiki `TaskBoard_Points_YYYY-MM` がなければ、メンバー全員の前の月の点（合計と 1 件ずつ: 番号・件名・完了日・点・内訳・締切ボーナス）を書き残す（ブラウザごとに月 1 回だけ確かめる）。ポイントの画面に月の選択（今月〜11 か月前）。過去の月は記録があれば「Wiki に記録した確定の点」、なければ「まだ記録がないので、その場で計算した点」。
 
 ### 5.6 並び順と自分の作業順
 - 並び順の切り替え（サマリーの右、localStorage `designBoard.boardSort`）: `並び: いつもの順` / `並び: 余裕が少ない順`（値 `mine` / `slack`。古い値 `deadline` は `slack` とみなす）。
@@ -752,7 +758,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
 .dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
@@ -928,8 +934,32 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-bar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: var(--ok-bg); overflow: hidden; margin-left: 4px; font-style: normal; }
 .cal-bar i { display: block; height: 100%; background: var(--soon); }
 .rv-last { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
+.card .focus-b, .card .clap { white-space: nowrap; flex: none; }
+.card .focus-b { border: 1px dashed var(--line); background: transparent; color: var(--ink-3); border-radius: 6px; font-size: 11px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .focus-b.today { border: 1px solid var(--soon); background: var(--soon-bg); color: var(--soon); font-weight: 700; }
+.card .focus-b.tomorrow { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.card.focus-today { box-shadow: inset 4px 0 0 var(--soon), var(--shadow); }
+.card .clap { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-size: 12px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .clap.done { color: var(--ink-3); cursor: default; }
+.focus-ctl { display: inline-flex; gap: 6px; align-items: center; }
+.chip.focus { background: var(--soon-bg); color: var(--soon); border-color: transparent; }
+.chip.focus.all { background: var(--ok-bg); color: var(--ok); }
+.focus-lbl { font-size: 11px; color: var(--ink-3); }
+.focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
+.focus-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.dash .team-focus { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.dash .team-focus li { display: flex; gap: 10px; align-items: baseline; }
+.dash .team-focus li b { min-width: 5em; }
+.dash .team-focus .tf { display: inline-block; margin: 0 6px 2px 0; padding: 0 6px; border-radius: 4px; background: var(--soon-bg); color: var(--ink); }
+.dash .team-focus .tf.ok { background: var(--ok-bg); color: var(--ok); }
+.dash .tile.goal .goal-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.dash .tile.goal .goal-bar i { display: block; height: 100%; background: var(--ok); }
+.dash .tile.goal.reached .v { color: var(--ok); }
+.pts-month { display: flex; flex-direction: column; gap: 2px; margin-left: auto; }
+.pts-month select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 3px 6px; }
 .rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
-.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
 .rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
 .rv-stat span { font-size: 12px; color: var(--ink-2); }
@@ -1399,6 +1429,10 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>今日の3つ</h3>
+      <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」が並びます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
+      <h3>拍手 👏</h3>
+      <p>ほかの人のボードで、完了したカードの <span class="ui">👏</span> を押すと、そのチケットに「👏 おつかれさまでした！」のコメントが付きます。もらった拍手の数は、その人の「今週の振り返り」に出ます。</p>
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
@@ -1411,6 +1445,7 @@ a.btn { text-decoration: none; display: inline-block; }
         <li>効率化：実績の作業時間が予定工数以内なら +20%。業務改善の仕事は ×1.5</li>
         <li>成長：完了したときに出る <span class="ui">初めてやった仕事 +50pt</span> を押すと +50pt</li>
       </ul>
+      <p>全体タブの「今月 締切までに終えた仕事」は、チームの目標です（点数ではなく件数なので、予定工数を大きく書いても増えません）。月が明けると、前の月の点を Redmine の Wiki に確定として書き残します。<span class="ui">今月 ○pt</span> の画面で、過去の月も見られます。</p>
       <p>残業すると点が増える、ということにならないよう、かけた時間ではなく「予定工数（仕事の大きさ）」を元にしています。</p>
       <h3>毎週・毎月の仕事（繰り返し）</h3>
       <p>週報や月次の集計など、毎回同じ仕事は、編集画面の <span class="ui">繰り返し</span> で「毎週」か「毎月」を選んでおきます。カードに <span class="ui">↻毎週</span> と出て、<strong>担当完了にすると次回分が自動でできます</strong>（締切・作業完了予定も 1 週・1 か月先）。遅れて完了したときは、締切が今日より後になるところまで送ります。間違えて作ったときは、お知らせの <span class="ui">取り消す</span> で中止にできます。</p>
@@ -1531,6 +1566,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v20</b><span>2026-12-02</span></dt>
+        <dd><ul><li>今日の3つ：カードの ☀ で、今日（または明日）やる 3 つを選べます。全体タブに「みんなの今日の3つ」</li><li>拍手 👏：仲間の完了した仕事に「おつかれさま」を送れます（振り返りに、もらった拍手の数）</li><li>チームの目標：今月、締切までに終えた仕事の件数</li><li>月間ポイントを月が明けたら Redmine の Wiki に確定として記録し、過去の月も見られるようにしました</li></ul></dd>
         <dt><b>v19.7</b><span>2026-12-02</span></dt>
         <dd><ul><li>予定を確かめる画面に件名を出すようにしました（非公開の予定は出しません）。「今すぐ読み直す」と、読んだ時刻も出ます</li><li>右上の「再読み込み」で、予定も Outlook からすぐ読み直すようにしました</li></ul></dd>
         <dt><b>v19.6</b><span>2026-12-02</span></dt>
@@ -1717,6 +1754,7 @@ const CONFIG = {
   hoursPerDay: 8,
   // 定時（Outlook の会議から「作業に使える時間」を出すときに使う）。昼休みは会議があっても数えない
   workday: { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] },
+  teamGoal: { onTime: 20 },   // 全体タブの目標: 今月、締切までに終えた仕事の件数
   outlook: true,   // 従来の Outlook の予定から、今日・明日の会議時間を出す（false で出さない）
   // 件名にこの言葉がある予定は、自分で確保した作業の枠として会議に数えない（件名はこの PC の中だけで使い、Redmine には送らない）
   focusWords: ['作業時間', '作業枠', '準備', '集中', 'ブロック', 'Focus'],
@@ -1753,6 +1791,8 @@ ALLOWED_API = [
     ("DELETE", re.compile(r"^/relations/\d+\.json$")),
     ("GET", re.compile(r"^/enumerations/issue_priorities\.json$")),     # 優先度の一覧（★優先）
     ("GET", re.compile(r"^/lychee/api/v1/projects/[\w\-]+/milestones\.json$")),  # 休みの予定（Lychee のマイルストーン。読むだけ）
+    ("GET", re.compile(r"^/projects/[\w\-]+/wiki/TaskBoard_[\w\-]+\.json$")),   # 今日の3つ・ポイントの記録（ボード専用の Wiki ページだけ）
+    ("PUT", re.compile(r"^/projects/[\w\-]+/wiki/TaskBoard_[\w\-]+\.json$")),
 ]
 ```
 

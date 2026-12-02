@@ -363,7 +363,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
 .dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
@@ -539,8 +539,32 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-bar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: var(--ok-bg); overflow: hidden; margin-left: 4px; font-style: normal; }
 .cal-bar i { display: block; height: 100%; background: var(--soon); }
 .rv-last { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
+.card .focus-b, .card .clap { white-space: nowrap; flex: none; }
+.card .focus-b { border: 1px dashed var(--line); background: transparent; color: var(--ink-3); border-radius: 6px; font-size: 11px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .focus-b.today { border: 1px solid var(--soon); background: var(--soon-bg); color: var(--soon); font-weight: 700; }
+.card .focus-b.tomorrow { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.card.focus-today { box-shadow: inset 4px 0 0 var(--soon), var(--shadow); }
+.card .clap { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-size: 12px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .clap.done { color: var(--ink-3); cursor: default; }
+.focus-ctl { display: inline-flex; gap: 6px; align-items: center; }
+.chip.focus { background: var(--soon-bg); color: var(--soon); border-color: transparent; }
+.chip.focus.all { background: var(--ok-bg); color: var(--ok); }
+.focus-lbl { font-size: 11px; color: var(--ink-3); }
+.focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
+.focus-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.dash .team-focus { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.dash .team-focus li { display: flex; gap: 10px; align-items: baseline; }
+.dash .team-focus li b { min-width: 5em; }
+.dash .team-focus .tf { display: inline-block; margin: 0 6px 2px 0; padding: 0 6px; border-radius: 4px; background: var(--soon-bg); color: var(--ink); }
+.dash .team-focus .tf.ok { background: var(--ok-bg); color: var(--ok); }
+.dash .tile.goal .goal-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.dash .tile.goal .goal-bar i { display: block; height: 100%; background: var(--ok); }
+.dash .tile.goal.reached .v { color: var(--ok); }
+.pts-month { display: flex; flex-direction: column; gap: 2px; margin-left: auto; }
+.pts-month select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 3px 6px; }
 .rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
-.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
 .rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
 .rv-stat span { font-size: 12px; color: var(--ink-2); }
@@ -1005,6 +1029,10 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>今日の3つ</h3>
+      <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」が並びます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
+      <h3>拍手 👏</h3>
+      <p>ほかの人のボードで、完了したカードの <span class="ui">👏</span> を押すと、そのチケットに「👏 おつかれさまでした！」のコメントが付きます。もらった拍手の数は、その人の「今週の振り返り」に出ます。</p>
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
@@ -1017,6 +1045,7 @@ a.btn { text-decoration: none; display: inline-block; }
         <li>効率化：実績の作業時間が予定工数以内なら +20%。業務改善の仕事は ×1.5</li>
         <li>成長：完了したときに出る <span class="ui">初めてやった仕事 +50pt</span> を押すと +50pt</li>
       </ul>
+      <p>全体タブの「今月 締切までに終えた仕事」は、チームの目標です（点数ではなく件数なので、予定工数を大きく書いても増えません）。月が明けると、前の月の点を Redmine の Wiki に確定として書き残します。<span class="ui">今月 ○pt</span> の画面で、過去の月も見られます。</p>
       <p>残業すると点が増える、ということにならないよう、かけた時間ではなく「予定工数（仕事の大きさ）」を元にしています。</p>
       <h3>毎週・毎月の仕事（繰り返し）</h3>
       <p>週報や月次の集計など、毎回同じ仕事は、編集画面の <span class="ui">繰り返し</span> で「毎週」か「毎月」を選んでおきます。カードに <span class="ui">↻毎週</span> と出て、<strong>担当完了にすると次回分が自動でできます</strong>（締切・作業完了予定も 1 週・1 か月先）。遅れて完了したときは、締切が今日より後になるところまで送ります。間違えて作ったときは、お知らせの <span class="ui">取り消す</span> で中止にできます。</p>
@@ -1137,6 +1166,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v20</b><span>2026-12-02</span></dt>
+        <dd><ul><li>今日の3つ：カードの ☀ で、今日（または明日）やる 3 つを選べます。全体タブに「みんなの今日の3つ」</li><li>拍手 👏：仲間の完了した仕事に「おつかれさま」を送れます（振り返りに、もらった拍手の数）</li><li>チームの目標：今月、締切までに終えた仕事の件数</li><li>月間ポイントを月が明けたら Redmine の Wiki に確定として記録し、過去の月も見られるようにしました</li></ul></dd>
         <dt><b>v19.7</b><span>2026-12-02</span></dt>
         <dd><ul><li>予定を確かめる画面に件名を出すようにしました（非公開の予定は出しません）。「今すぐ読み直す」と、読んだ時刻も出ます</li><li>右上の「再読み込み」で、予定も Outlook からすぐ読み直すようにしました</li></ul></dd>
         <dt><b>v19.6</b><span>2026-12-02</span></dt>
@@ -1323,6 +1354,7 @@ const CONFIG = {
   hoursPerDay: 8,
   // 定時（Outlook の会議から「作業に使える時間」を出すときに使う）。昼休みは会議があっても数えない
   workday: { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] },
+  teamGoal: { onTime: 20 },   // 全体タブの目標: 今月、締切までに終えた仕事の件数
   outlook: true,   // 従来の Outlook の予定から、今日・明日の会議時間を出す（false で出さない）
   // 件名にこの言葉がある予定は、自分で確保した作業の枠として会議に数えない（件名はこの PC の中だけで使い、Redmine には送らない）
   focusWords: ['作業時間', '作業枠', '準備', '集中', 'ブロック', 'Focus'],
@@ -1537,6 +1569,7 @@ function createMockApi(getMockUserId) {
   rels.push({ id: 950, issue_id: 4521, issue_to_id: 4523, relation_type: 'relates', delay: null });
   const clone = o => JSON.parse(JSON.stringify(o));
   const wait = (ms = 250) => new Promise(r => setTimeout(r, ms));
+  const wikiPages = new Map();   // モックの Wiki（今日の3つ・ポイントの記録）
   const closedIds = new Set([8, 9]);
   // 作業時間: 先月の頭から昨日まで、平日に 2〜3 件ずつ（決まった並びの疑似乱数）
   const entries = [];
@@ -1627,14 +1660,27 @@ function createMockApi(getMockUserId) {
     async issueJournals(id) {
       await wait(40);
       const i = db.get(id);
-      // モック: 最後の更新でいまのステータスになったことにする
-      return [{ created_on: i.updated_on, details: [{ property: 'attr', name: 'status_id', old_value: '6', new_value: String(i.status.id) }] }];
+      // モック: 最後の更新でいまのステータスになったことにする（コメントも返す）
+      return [{ created_on: i.updated_on, details: [{ property: 'attr', name: 'status_id', old_value: '6', new_value: String(i.status.id) }] },
+        ...(i.journals || []).map(j => ({ created_on: j.created_on, notes: j.notes, details: [] }))];
     },
     async inboxIssues() {
       await wait(150);
       return [...db.values()].filter(i => !closedIds.has(i.status.id) && (!i.assigned_to || !i.fixed_version)).map(clone);
     },
     async versions() { await wait(80); return clone(versionList); },
+    async wikiGet(title) {
+      await wait(60);
+      const pg = wikiPages.get(title);
+      if (!pg) throw new Error('Redmine がエラーを返しました (404)');
+      return clone(pg);
+    },
+    async wikiPut(title, text, version) {
+      await wait(120);
+      const cur = wikiPages.get(title);
+      if (cur && version != null && cur.version !== version) throw new Error('Redmine がエラーを返しました (409)');
+      wikiPages.set(title, { title, text, version: (cur ? cur.version : 0) + 1 });
+    },
     async milestones() {
       await wait(60);
       // 実際の Lychee の項目名は環境で違うかもしれないので、読む側は name/title・date/start_date などを順に探す
@@ -1914,6 +1960,17 @@ function createRedmineApi(baseUrl, apiKey) {
       const j = await req('/enumerations/issue_priorities.json');
       return (j.issue_priorities || []).filter(x => x.active !== false).map(x => ({ id: x.id, name: x.name, is_default: !!x.is_default }));
     },
+    // ボード専用の Wiki ページ（TaskBoard_…）。今日の3つとポイントの記録に使う
+    async wikiGet(title) {
+      if (!CONFIG.projectId) throw new Error('プロジェクトが決まっていません');
+      const j = await req(`/projects/${encodeURIComponent(CONFIG.projectId)}/wiki/${encodeURIComponent(title)}.json`);
+      return { title, text: j.wiki_page.text || '', version: j.wiki_page.version };
+    },
+    async wikiPut(title, text, version) {
+      if (!CONFIG.projectId) throw new Error('プロジェクトが決まっていません');
+      await req(`/projects/${encodeURIComponent(CONFIG.projectId)}/wiki/${encodeURIComponent(title)}.json`,
+        { method: 'PUT', body: JSON.stringify({ wiki_page: { text, comments: 'タスクボードが更新', ...(version != null ? { version } : {}) } }) });
+    },
     // Lychee Redmine のマイルストーン。プロジェクトが決まっていなければ null、読めなければエラー
     async milestones() {
       const keys = [...new Set([CONFIG.projectId, CONFIG.projectNumericId].filter(Boolean).map(String))];
@@ -2122,12 +2179,15 @@ function renderCard(issue) {
   }
 
   return h('article', {
-    class: ['card', due.level === 2 ? 'is-late' : '', isFlagged(issue) ? 'flagged' : '', state.saving.has(issue.id) ? 'saving' : '', state.touched === issue.id ? 'touched' + touchPulse() : ''].join(' ').trim(),
+    class: ['card', due.level === 2 ? 'is-late' : '', isFlagged(issue) ? 'flagged' : '', state.saving.has(issue.id) ? 'saving' : '', state.touched === issue.id ? 'touched' + touchPulse() : '',
+      issue.assigned_to && focusList(issue.assigned_to.id, focusDay('today')).includes(issue.id) ? 'focus-today' : ''].join(' ').trim(),
     draggable: 'true', tabindex: '0', 'data-id': issue.id,
     'aria-label': `#${issue.id} ${issue.subject}`, title: 'クリックで編集 / ドラッグで移動',
   },
     h('div', { class: 'card-top' },
       h('span', { class: 'parent', title: chain.join(' › ') }, chain.length ? (chain.length > 2 ? '… › ' : '') + chain.slice(-2).join(' › ') : ''),
+      focusButton(issue),
+      clapButton(issue),
       flagButton(issue),
       renderTag(issue.fixed_version && issue.fixed_version.name)),
     h('h3', { class: 'subject' }, parseTitle(issue.subject).text),
@@ -2457,6 +2517,7 @@ function renderSummary(visible) {
     boardSortControls(),
     // 2 行目: 今日・明日の予定（自分のボードだけ）と、AI で課題バラシ
     h('div', { class: 'summary-row2' }, ...[
+      focusControls(state.view),
       state.me && state.view === state.me.id && CONFIG.outlook !== false ? calendarChip() : null,
       h('span', { class: 'sp' }),
       h('span', { class: 'export-ctl' },
@@ -2786,6 +2847,15 @@ function teamPointsTile() {
     .then(xs => { v.textContent = `${xs.reduce((a, b) => a + b, 0).toLocaleString()}pt`; });
   return el;
 }
+// チームの目標: 今月、締切までに終えた仕事の件数（点数ではなく件数なので、予定工数を大きく書いても増えない）
+function teamGoalTile() {
+  const goal = (CONFIG.teamGoal && CONFIG.teamGoal.onTime) || 20;
+  const v = h('span', { class: 'v' }, '…'), fill = h('i', { style: 'width:0%' });
+  const el = h('div', { class: 'tile goal' }, v, h('span', { class: 'k' }, `今月 締切までに終えた仕事（目標 ${goal} 件）`), h('span', { class: 'goal-bar' }, fill));
+  Promise.all(CONFIG.members.map(m => monthPoints(m.id).then(r => r.rows.filter(x => x.eb && x.eb.pt > 0).length).catch(() => 0)))
+    .then(xs => { const n = xs.reduce((a, b) => a + b, 0); v.textContent = `${n} / ${goal}`; fill.style.width = `${Math.min(100, (n / goal) * 100)}%`; if (n >= goal) el.classList.add('reached'); });
+  return el;
+}
 
 function renderDashboard() {
   const today = startOfToday();
@@ -2814,6 +2884,7 @@ function renderDashboard() {
       tile(stats.reduce((n, s) => n + s.doneTotal, 0), '2週間で完了'),
       tile(fever.filter(r => r.zone === 'r').length, '日程の見直しが必要な仕事', true),
       tile(state.team.filter(isStale).length, `止まっている仕事（${CONFIG.staleDays}営業日以上）`, true),
+      teamGoalTile(),
       teamPointsTile()),
     h('div', { class: 'main' },
       h('section', { class: 'panel', 'aria-label': 'メンバーの状況' },
@@ -2825,6 +2896,7 @@ function renderDashboard() {
         h('div', { class: 'legend' }, legend),
         h('div', {}, mode === 'blocks' ? renderBlocks(stats) : renderTimeline(stats, pastDays, futureDays))),
       h('section', { class: 'panel', 'aria-label': '仕事ごとの状況' },
+        ...renderTeamFocus(),
         ...renderLeaves(),
         ...renderTogether(),
         h('h2', {}, '仕事ごとの状況（締切が前後2週間のタスク）'),
@@ -3719,9 +3791,11 @@ async function boot() {
     await loadLeaves();   // 休みの予定（読めなければ出さない）
     state.issues.clear(); state.versions = [];
     state.view = state.me.id;
+    await loadFocus();   // 今日の3つ（Wiki、だめならこの PC）
     await loadView();
     render();
     maybeAutoReview();
+    archivePrevMonth();   // 月が明けたら、前の月のポイントを Wiki に書き残す（裏で）
   } catch (e) {
     $('board').replaceChildren(h('div', { class: 'loading' }, e.message));
     toast(e.message, { error: true });
@@ -3961,7 +4035,7 @@ async function monthPoints(uid, offset = 0) {
       const d = parseDate(isoDate(new Date(at)));
       if (d < first || d > last) return;
       try { spent = (await api.issueDetail(i.id)).spent_hours ?? null; } catch (_) { /* 効率化は数えない */ }
-      rows.push({ issue: i, date: d, ...pointsFor(i, d, spent) });
+      rows.push({ issue: i, date: d, eb: earlyBonus(i, d), ...pointsFor(i, d, spent) });
     }));
   }
   rows.sort((a, b) => b.date - a.date);
@@ -3977,28 +4051,33 @@ function pointsChip(uid) {
   monthPoints(uid).then(r => { el.querySelector('b').textContent = r.total.toLocaleString(); }).catch(() => { el.querySelector('b').textContent = '–'; });
   return el;
 }
-async function openPoints(uid) {
+async function openPoints(uid, offset = 0) {
   const box = $('exportBody');
   const who = memberList().find(m => m.id === uid);
   box.replaceChildren(h('h2', {}, `${who ? who.name.split(/[ 　]/)[0] + 'さんの' : ''}月間ポイント`), h('div', { class: 'loading' }, '計算しています…'));
   $('exportDlg').hidden = false;
   let now, prev;
-  try { [now, prev] = await Promise.all([monthPoints(uid, 0), monthPoints(uid, 1)]); }
+  try { [now, prev] = await Promise.all([monthPointsAny(uid, offset), monthPointsAny(uid, offset + 1)]); }
   catch (e) { box.replaceChildren(h('h2', {}, '計算できませんでした'), h('p', { class: 'test-result ng' }, e.message)); return; }
   const diff = now.total - prev.total;
   box.replaceChildren(
     h('h2', {}, `${who ? who.name.split(/[ 　]/)[0] + 'さんの' : ''}月間ポイント`),
     h('div', { class: 'pts-head' },
-      h('div', {}, h('span', {}, `${now.label}（今月）`), h('b', {}, `${now.total.toLocaleString()}pt`)),
-      h('div', {}, h('span', {}, `${prev.label}（先月）`), h('b', { class: 'prev' }, `${prev.total.toLocaleString()}pt`)),
-      h('div', { class: diff >= 0 ? 'up' : 'down' }, diff >= 0 ? `先月より +${diff}pt` : `先月より ${diff}pt`)),
+      h('div', {}, h('span', {}, `${now.label}${offset ? '' : '（今月）'}`), h('b', {}, `${now.total.toLocaleString()}pt`)),
+      h('div', {}, h('span', {}, `${prev.label}（前の月）`), h('b', { class: 'prev' }, `${prev.total.toLocaleString()}pt`)),
+      h('div', { class: diff >= 0 ? 'up' : 'down' }, diff >= 0 ? `前の月より +${diff}pt` : `前の月より ${diff}pt`),
+      (() => {   // 過去の月（Wiki に記録があれば記録を、なければその場で計算）
+        const sel = h('select', { 'aria-label': '見る月' }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => h('option', { value: k, selected: k === offset }, k ? `${Number(ymOf(k).slice(5))}月（${ymOf(k).slice(0, 4)}）` : '今月')));
+        sel.addEventListener('change', () => openPoints(uid, Number(sel.value)));
+        return h('div', { class: 'pts-month' }, sel, h('small', {}, offset ? (now.archived ? 'Wiki に記録した確定の点' : 'まだ記録がないので、その場で計算した点') : '今月はその場で計算しています'));
+      })()),
     now.rows.length
       ? h('ul', { class: 'pts-list' }, now.rows.map(r => h('li', {},
           h('span', { class: 'd' }, jpDate(r.date)),
           h('span', { class: 't' }, `#${r.issue.id} ${parseTitle(r.issue.subject).text}`, h('small', {}, r.parts.join(' ／ '))),
           h('b', {}, `+${r.total}`))))
-      : h('p', { class: 'hint' }, 'まだ今月完了した仕事はありません。'),
-    h('p', { class: 'hint' }, '点の付け方: 予定工数 × 10pt（予定工数がなければ 10pt）。業務改善の仕事は ×1.5、実績が予定以内なら +20%、締切の 7 日以上前に完了 +100・3 日以上前 +50・締切までに +20、初めてやった仕事 +50。遅れてもマイナスにはしません。人ごとの順位は出しません。'),
+      : h('p', { class: 'hint' }, offset ? 'この月に完了した仕事はありません。' : 'まだ今月完了した仕事はありません。'),
+    h('p', { class: 'hint' }, '点の付け方: 予定工数 × 10pt（予定工数がなければ 10pt）。業務改善の仕事は ×1.5、実績が予定以内なら +20%、締切の 7 日以上前に完了 +100・3 日以上前 +50・締切までに +20、初めてやった仕事 +50。遅れてもマイナスにはしません。人ごとの順位は出しません。月が明けると、前の月の点を Redmine の Wiki（TaskBoard_Points_年-月）に確定として書き残します。'),
     h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる')));
 }
 /* ---------- Outlook の予定から「今日・明日、作業に使える時間」 ----------
@@ -4133,6 +4212,182 @@ function openCalendar(data, loads) {
   $('exportDlg').hidden = false;
 }
 
+/* ---------- ボード専用の Wiki ページ（今日の3つ・ポイントの記録の保存場所） ----------
+ *  Redmine のプロジェクトの Wiki に「TaskBoard_…」というページを作り、中の <pre> に JSON を置く（人が読んでも分かる見出し付き）。
+ *  チケットの更新履歴を増やさず、全員の PC から同じものが見える。Wiki が使えないプロジェクトでは、この PC の中だけに残す
+ */
+const wikiState = { ok: null, warned: false };
+function wikiText(heading, data) {
+  return `h2. ${heading}\n\nタスクボードが自動で書くページです。手で直さないでください。\n\n<pre>\n${JSON.stringify(data)}\n</pre>\n`;
+}
+function wikiData(text) {
+  const m = /<pre>\s*([\s\S]*?)\s*<\/pre>/.exec(text || '');
+  if (!m) return null;
+  try { return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')); } catch (_) { return null; }
+}
+async function wikiRead(title) {
+  try { const pg = await api.wikiGet(title); wikiState.ok = true; return { data: wikiData(pg.text) || {}, version: pg.version }; }
+  catch (e) { if (/\(404\)/.test(e.message)) return null; throw e; }
+}
+// 読んで → fn で書き換えて → 書く。ほかの人と同時に書いて 409 になったら読み直してもう一度
+async function wikiUpdate(title, heading, fn) {
+  for (let k = 0; k < 3; k++) {
+    const cur = await wikiRead(title);
+    const data = fn(cur ? cur.data : {});
+    try { await api.wikiPut(title, wikiText(heading, data), cur ? cur.version : undefined); wikiState.ok = true; return data; }
+    catch (e) { if (/\(409\)/.test(e.message)) continue; throw e; }
+  }
+  throw new Error('ほかの人と同時に書いたため保存できませんでした。もう一度押してください');
+}
+function wikiFailed(e) {
+  wikiState.ok = false;
+  if (!wikiState.warned) {
+    wikiState.warned = true;
+    toast(`Redmine の Wiki に保存できないので、この PC の中だけに残します（${e.message}）。プロジェクトで Wiki を使えるようにすると、チームで共有できます`, { error: true });
+  }
+}
+
+/* ---------- 今日の3つ ----------
+ *  1 人 1 日 3 つまで。カードの ☀ で選ぶ（夕方のミーティングで「明日の3つ」を選んでおく使い方も）。
+ *  保存は Wiki「TaskBoard_Focus」（だめならこの PC）。14 日より前は消す。全体タブに「みんなの今日の3つ」
+ */
+const FOCUS_PAGE = 'TaskBoard_Focus', FOCUS_LOCAL = 'designBoard.focus';
+state.focus = { days: {} };
+state.focusMode = null;   // 'today' | 'tomorrow'。null なら時刻で決める（15 時から「明日」）
+const focusDay = mode => isoDate(mode === 'tomorrow' ? nextWorkday(addDays(startOfToday(), 1)) : startOfToday());
+const focusMode = () => state.focusMode || (new Date().getHours() >= 15 ? 'tomorrow' : 'today');
+const focusList = (uid, day) => ((state.focus.days[day] || {})[uid] || []);
+function pruneFocus(data) {
+  const keep = isoDate(addDays(startOfToday(), -14));
+  for (const d of Object.keys(data.days || {})) if (d < keep) delete data.days[d];
+  return data;
+}
+async function loadFocus() {
+  try {
+    const r = await wikiRead(FOCUS_PAGE);
+    state.focus = { days: {}, ...(r ? r.data : {}) };
+    if (wikiState.ok === null) wikiState.ok = true;
+  } catch (e) {
+    wikiState.ok = false;
+    try { state.focus = JSON.parse(localStorage.getItem(FOCUS_LOCAL) || '{"days":{}}'); } catch (_) { state.focus = { days: {} }; }
+  }
+}
+async function toggleFocus(issue) {
+  const uid = issue.assigned_to && issue.assigned_to.id;
+  if (!uid) return;
+  const day = focusDay(focusMode());
+  const adding = !focusList(uid, day).includes(issue.id);   // 足すのか外すのかは、押したときに決める
+  const apply = data => {
+    data.days = data.days || {};
+    const byUser = data.days[day] = data.days[day] || {};
+    const list = byUser[uid] = (byUser[uid] || []).filter(x => x !== issue.id);
+    if (adding) {
+      if (list.length >= 3) throw new Error('3 つまでです。入れ替えるときは、先にどれかを外してください');
+      list.push(issue.id);
+    }
+    if (!list.length) delete byUser[uid];
+    if (!Object.keys(byUser).length) delete data.days[day];
+    return pruneFocus(data);
+  };
+  const before = JSON.parse(JSON.stringify(state.focus));
+  try { state.focus = apply(JSON.parse(JSON.stringify(state.focus))); }
+  catch (e) { toast(e.message, { error: true }); return; }
+  markTouched(issue.id);
+  render();
+  if (wikiState.ok === false) { try { localStorage.setItem(FOCUS_LOCAL, JSON.stringify(state.focus)); } catch (_) { /* 残せなくても続ける */ } return; }
+  try { state.focus = await wikiUpdate(FOCUS_PAGE, 'タスクボード 今日の3つ', d => apply({ days: {}, ...d })); render(); }
+  catch (e) {
+    if (/3 つまで/.test(e.message)) { state.focus = before; render(); toast('ほかの人がもう 3 つ選んでいました。画面を読み直しました', { error: true }); return; }
+    wikiFailed(e);
+    try { localStorage.setItem(FOCUS_LOCAL, JSON.stringify(state.focus)); } catch (_) { /* 残せなくても続ける */ }
+  }
+}
+function focusButton(issue) {
+  if (!['todo', 'doing'].includes(colOf(issue)) || !issue.assigned_to) return null;
+  const uid = issue.assigned_to.id, mode = focusMode();
+  const inToday = focusList(uid, focusDay('today')).includes(issue.id), inTomorrow = focusList(uid, focusDay('tomorrow')).includes(issue.id);
+  const on = mode === 'today' ? inToday : inTomorrow;
+  return h('button', { type: 'button', class: 'focus-b' + (inToday ? ' today' : '') + (inTomorrow ? ' tomorrow' : ''), draggable: 'false', 'aria-pressed': String(on),
+    title: on ? `「${mode === 'today' ? '今日' : '明日'}の3つ」から外す` : `「${mode === 'today' ? '今日' : '明日'}の3つ」に入れる（1 人 3 つまで）`,
+    onclick: e => { e.stopPropagation(); toggleFocus(issue); } },
+    inToday ? '☀ 今日' : inTomorrow ? '☾ 明日' : mode === 'today' ? '☀' : '☾');
+}
+// サマリーの「今日の3つ 1/3」と、今日／明日の切り替え
+function focusControls(uid) {
+  const today = focusList(uid, focusDay('today'));
+  const done = today.filter(id => { const i = state.issues.get(id); return i && isDoneCol(colOf(i)); }).length;
+  const mode = focusMode();
+  const seg = h('span', { class: 'focus-seg', role: 'group', 'aria-label': '☀ で選ぶ日' },
+    h('button', { type: 'button', 'aria-pressed': String(mode === 'today'), onclick: () => { state.focusMode = 'today'; render(); } }, '今日'),
+    h('button', { type: 'button', 'aria-pressed': String(mode === 'tomorrow'), onclick: () => { state.focusMode = 'tomorrow'; render(); } }, '明日'));
+  return h('span', { class: 'focus-ctl', title: 'カードの ☀ で、今日（または明日）やる 3 つを選びます。夕方のミーティングで「明日」を選んでおくと、朝そのまま始められます' },
+    h('span', { class: 'chip focus' + (today.length && done === today.length ? ' all' : '') }, '☀ 今日の3つ', h('b', {}, today.length ? `${done}/${today.length}` : '未選択')),
+    h('span', { class: 'focus-lbl' }, '☀ で選ぶ日'), seg,
+    mode === 'tomorrow' ? h('span', { class: 'focus-lbl' }, `明日の3つ ${focusList(uid, focusDay('tomorrow')).length}/3`) : null);
+}
+// 全体タブ: みんなの今日の3つ（完了したものに ✓）
+function renderTeamFocus() {
+  const day = focusDay('today');
+  const rows = CONFIG.members.map(m => ({ m, ids: focusList(m.id, day) })).filter(r => r.ids.length);
+  if (!rows.length) return [];
+  const byId = new Map(state.team.map(i => [i.id, i]));
+  return [h('h2', {}, 'みんなの今日の3つ'), h('ul', { class: 'team-focus' }, rows.map(r => h('li', {},
+    h('b', {}, r.m.name), h('span', {}, r.ids.map(id => { const i = byId.get(id); const ok = i && isDoneCol(colOf(i));
+      return h('span', { class: 'tf' + (ok ? ' ok' : '') }, `${ok ? '✓ ' : ''}${i ? parseTitle(i.subject).text : '#' + id}`); })))))];
+}
+
+/* ---------- ポイントの記録（月が明けたら前の月を Wiki に書き残す。過去の月はそれを見る） ---------- */
+const pointsPage = ym => `TaskBoard_Points_${ym}`;
+const ymOf = offset => { const t = startOfToday(); const d = new Date(t.getFullYear(), t.getMonth() - offset, 1); return isoDate(d).slice(0, 7); };
+async function archivePrevMonth() {
+  const ym = ymOf(1), key = 'designBoard.pointsArchived';
+  try { if (localStorage.getItem(key) === ym) return; } catch (_) { /* 毎回確かめる */ }
+  try {
+    if (await wikiRead(pointsPage(ym))) { try { localStorage.setItem(key, ym); } catch (_) { /* */ } return; }
+    const members = {};
+    for (const m of CONFIG.members) {
+      const r = await monthPoints(m.id, 1);
+      members[m.id] = { name: m.name, total: r.total,
+        rows: r.rows.map(x => ({ id: x.issue.id, subject: parseTitle(x.issue.subject).text, date: isoDate(x.date), total: x.total, parts: x.parts, early: x.eb ? x.eb.pt : 0 })) };
+    }
+    await api.wikiPut(pointsPage(ym), wikiText(`タスクボード ${ym} のポイント（確定）`, { month: ym, savedAt: new Date().toISOString(), members }));
+    try { localStorage.setItem(key, ym); } catch (_) { /* */ }
+  } catch (_) { /* Wiki が使えなければ記録しない（表示はその場で計算する） */ }
+}
+// 指定した月の点（記録があれば記録、なければその場で計算）
+async function monthPointsAny(uid, offset) {
+  if (offset > 0) {
+    try {
+      const r = await wikiRead(pointsPage(ymOf(offset)));
+      const m = r && r.data.members && r.data.members[uid];
+      if (m) return { total: m.total, label: `${Number(ymOf(offset).slice(5))}月`, archived: true,
+        rows: m.rows.map(x => ({ issue: { id: x.id, subject: x.subject }, date: parseDate(x.date), total: x.total, parts: x.parts })) };
+    } catch (_) { /* 計算する */ }
+  }
+  return { ...(await monthPoints(uid, offset)), archived: false };
+}
+
+/* ---------- 拍手 👏（仲間の完了した仕事に「ありがとう」をコメントで残す） ---------- */
+const CLAP_KEY = 'designBoard.clapped';
+const clapped = () => { try { return new Set(JSON.parse(localStorage.getItem(CLAP_KEY) || '[]')); } catch (_) { return new Set(); } };
+function clapButton(issue) {
+  if (!isDoneCol(colOf(issue)) || !state.me || !issue.assigned_to || issue.assigned_to.id === state.me.id) return null;
+  const done = clapped().has(issue.id);
+  return h('button', { type: 'button', class: 'clap' + (done ? ' done' : ''), draggable: 'false', disabled: done,
+    title: done ? '拍手しました' : 'おつかれさまの拍手を送る（チケットに「👏」のコメントが付きます）',
+    onclick: async e => {
+      e.stopPropagation();
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        await api.updateIssue(issue.id, { notes: `👏 おつかれさまでした！（${state.me.name.split(/[ 　]/)[0]}より）` });
+        const s2 = clapped(); s2.add(issue.id);
+        try { localStorage.setItem(CLAP_KEY, JSON.stringify([...s2].slice(-300))); } catch (_) { /* */ }
+        b.classList.add('done'); b.textContent = '👏 済';
+        toast(`${firstName(issue.assigned_to)}さんに拍手を送りました 👏`);
+      } catch (err) { b.disabled = false; toast(`送れませんでした。${err.message}`, { error: true }); }
+    } }, done ? '👏 済' : '👏');
+}
+
 /* ---------- 今週の振り返り（金曜に最初に開いたとき、自動で 1 回出す） ----------
  *  今週（月曜〜今日）に完了した仕事・早く終えた仕事・初めての仕事・ポイント、作業時間の合計と人を手伝った時間、
  *  来週締切の仕事。最後にふり返りの問いを 3 つ（答えはメモ用にコピーできる。どこにも送らない）
@@ -4152,12 +4407,12 @@ async function weekReview(uid) {
   const done = [];
   for (let k = 0; k < list.length; k += 4) {
     await Promise.all(list.slice(k, k + 4).map(async i => {
-      let at = i.updated_on, spent = null;
-      try { at = completedAt(await api.issueJournals(i.id)) || i.updated_on; } catch (_) { /* 更新日で */ }
+      let at = i.updated_on, spent = null, claps = 0;
+      try { const js = await api.issueJournals(i.id); at = completedAt(js) || i.updated_on; claps = js.filter(j => (j.notes || '').includes('👏')).length; } catch (_) { /* 更新日で */ }
       const d = parseDate(isoDate(new Date(at)));
       if (d < mon || d > today) return;
       try { spent = (await api.issueDetail(i.id)).spent_hours ?? null; } catch (_) { /* なしで */ }
-      done.push({ issue: i, date: d, eb: earlyBonus(i, d), ...pointsFor(i, d, spent) });
+      done.push({ issue: i, date: d, eb: earlyBonus(i, d), claps, ...pointsFor(i, d, spent) });
     }));
   }
   done.sort((a, b) => a.date - b.date);
@@ -4175,7 +4430,7 @@ async function weekReview(uid) {
   const next = [...state.issues.values()].filter(i => i.assigned_to && i.assigned_to.id === uid && ['todo', 'doing'].includes(colOf(i)))
     .filter(i => { const dl = parseTitle(i.subject).deadline; return dl && dl >= nmon && dl <= nfri; })
     .sort((a, b) => parseTitle(a.subject).deadline - parseTitle(b.subject).deadline);
-  return { mon, today, done, hours, helped, next, points: done.reduce((n, r) => n + r.total, 0) };
+  return { mon, today, done, hours, helped, next, points: done.reduce((n, r) => n + r.total, 0), claps: done.reduce((n, r) => n + (r.claps || 0), 0) };
 }
 async function openReview(uid) {
   const box = $('exportBody');
@@ -4222,7 +4477,8 @@ async function openReview(uid) {
       stat(`${grow.length}件`, '初めての仕事', grow.length ? 'good' : ''),
       stat(fmtH(r.hours), '記録した作業時間'),
       stat(fmtH(r.helped), '人の仕事を手伝った時間', r.helped ? 'good' : ''),
-      stat(`${r.points.toLocaleString()}pt`, '今週のポイント', 'pts')),
+      stat(`${r.points.toLocaleString()}pt`, '今週のポイント', 'pts'),
+      stat(`👏 ${r.claps}`, 'もらった拍手', r.claps ? 'good' : '')),
     r.done.length ? h('h3', {}, 'やり遂げた仕事') : null,
     r.done.length ? h('ul', { class: 'rv-list' }, r.done.map(item)) : null,
     h('h3', {}, `来週が締切の仕事（${r.next.length} 件）`),
@@ -6663,7 +6919,7 @@ $('mockUser').addEventListener('change', e => {
 $('reloadBtn').addEventListener('click', async () => {
   if (!state.me) return boot();
   calCache.data = null; calCache.fresh = true;   // 予定も Outlook からすぐ読み直す
-  try { await loadView(); render(); toast('最新の状態を読み込みました'); }
+  try { await loadFocus(); await loadView(); render(); toast('最新の状態を読み込みました'); }
   catch (e) { toast(e.message, { error: true }); }
 });
 

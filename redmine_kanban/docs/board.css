@@ -362,7 +362,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
 .dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
@@ -538,8 +538,32 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-bar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: var(--ok-bg); overflow: hidden; margin-left: 4px; font-style: normal; }
 .cal-bar i { display: block; height: 100%; background: var(--soon); }
 .rv-last { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
+.card .focus-b, .card .clap { white-space: nowrap; flex: none; }
+.card .focus-b { border: 1px dashed var(--line); background: transparent; color: var(--ink-3); border-radius: 6px; font-size: 11px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .focus-b.today { border: 1px solid var(--soon); background: var(--soon-bg); color: var(--soon); font-weight: 700; }
+.card .focus-b.tomorrow { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.card.focus-today { box-shadow: inset 4px 0 0 var(--soon), var(--shadow); }
+.card .clap { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-size: 12px; padding: 0 6px; line-height: 18px; cursor: pointer; }
+.card .clap.done { color: var(--ink-3); cursor: default; }
+.focus-ctl { display: inline-flex; gap: 6px; align-items: center; }
+.chip.focus { background: var(--soon-bg); color: var(--soon); border-color: transparent; }
+.chip.focus.all { background: var(--ok-bg); color: var(--ok); }
+.focus-lbl { font-size: 11px; color: var(--ink-3); }
+.focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
+.focus-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.dash .team-focus { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.dash .team-focus li { display: flex; gap: 10px; align-items: baseline; }
+.dash .team-focus li b { min-width: 5em; }
+.dash .team-focus .tf { display: inline-block; margin: 0 6px 2px 0; padding: 0 6px; border-radius: 4px; background: var(--soon-bg); color: var(--ink); }
+.dash .team-focus .tf.ok { background: var(--ok-bg); color: var(--ok); }
+.dash .tile.goal .goal-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.dash .tile.goal .goal-bar i { display: block; height: 100%; background: var(--ok); }
+.dash .tile.goal.reached .v { color: var(--ok); }
+.pts-month { display: flex; flex-direction: column; gap: 2px; margin-left: auto; }
+.pts-month select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 3px 6px; }
 .rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
-.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
 .rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
 .rv-stat span { font-size: 12px; color: var(--ink-2); }
