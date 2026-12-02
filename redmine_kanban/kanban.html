@@ -998,7 +998,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
-      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。読むのは予定が入っている時間帯だけで、件名や参加者は読みません。この PC の中だけで使い、Redmine にも送りません。</p>
+      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1127,6 +1127,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.4</b><span>2026-12-02</span></dt>
+        <dd><ul><li>Outlook で作業時間をブロックしている予定（件名に「作業時間」「準備」など）は、会議に数えないようにしました</li></ul></dd>
         <dt><b>v19.3</b><span>2026-12-02</span></dt>
         <dd><ul><li>Outlook の予定から、今日と明日の「会議 ○h → 作業に使える ○h」を個人ボードの上に出すようにしました（従来の Outlook を起動しているときだけ。件名は読みません）</li><li>振り返りのメモを、この PC に週ごとに残すようにしました。先週決めた「最初の一歩」も出ます</li></ul></dd>
         <dt><b>v19.2</b><span>2026-12-02</span></dt>
@@ -1250,7 +1252,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-02 11:45'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-02 11:48'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -1306,6 +1308,8 @@ const CONFIG = {
   // 定時（Outlook の会議から「作業に使える時間」を出すときに使う）。昼休みは会議があっても数えない
   workday: { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] },
   outlook: true,   // 従来の Outlook の予定から、今日・明日の会議時間を出す（false で出さない）
+  // 件名にこの言葉がある予定は、自分で確保した作業の枠として会議に数えない（件名は PC の中で見分けるだけで、外には出さない）
+  focusWords: ['作業時間', '作業枠', '準備', '集中', 'ブロック', 'Focus'],
   // 進行中のカードで、ステータス（進捗）がこの営業日数以上動いていなければ「N日動きなし」と出す
   staleDays: 5,
   // 1 人の「進行中」がこの件数を超えたら列の見出しで知らせる（手を広げすぎない）
@@ -3993,10 +3997,12 @@ async function loadCalendar() {
     data = { events: [
       { start: at(0, '09:00'), end: at(0, '10:30'), busy: 2 }, { start: at(0, '10:00'), end: at(0, '11:00'), busy: 2 },
       { start: at(0, '13:00'), end: at(0, '15:00'), busy: 2 }, { start: at(0, '16:00'), end: at(0, '17:00'), busy: 1 },
+      { start: at(1, '09:00'), end: at(1, '12:00'), busy: 2, focus: true },   // 自分で確保した作業の枠（件名「作業時間」など）
       { start: at(1, '15:00'), end: at(1, '16:00'), busy: 2 }, { start: at(2, '00:00'), end: at(3, '00:00'), busy: 3, allDay: true },
     ] };
   } else if (settings.mode === 'relay') {
-    const res = await fetch(`${relayRoot()}/calendar?from=${from}&days=7`);
+    const skip = encodeURIComponent((CONFIG.focusWords || []).join(','));
+    const res = await fetch(`${relayRoot()}/calendar?from=${from}&days=7&skip=${skip}`);
     if (!res.ok) throw new Error(`中継プログラムが古い可能性があります（${res.status}）`);
     data = await res.json();
   } else data = { error: 'relay_only' };
@@ -4007,10 +4013,15 @@ function dayLoad(events, day) {
   const hpd = CONFIG.hoursPerDay || 8, w = CONFIG.workday || { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] };
   const at = hm => { const [hh, mm] = hm.split(':').map(Number); const d = new Date(day); d.setHours(hh, mm, 0, 0); return d.getTime(); };
   const ws = at(w.start), we = at(w.end), ls = w.lunch ? at(w.lunch[0]) : 0, le = w.lunch ? at(w.lunch[1]) : 0;
-  let off = false;
+  let off = false, focus = 0;
   const iv = [];
   for (const e of events || []) {
     if (![1, 2, 3].includes(e.busy)) continue;   // 空き・別の場所で作業 は数えない
+    if (e.focus && !e.allDay) {   // 自分で確保した作業の枠は会議ではない（作業に使える時間のまま）
+      const a = Math.max(new Date(e.start).getTime(), ws), b = Math.min(new Date(e.end).getTime(), we);
+      if (b > a) focus += (b - a) / 3600000;
+      continue;
+    }
     const s = new Date(e.start).getTime(), en = new Date(e.end).getTime();
     if (e.allDay) { if (e.busy === 3 && s <= ws && en >= we) off = true; continue; }
     const a = Math.max(s, ws), b = Math.min(en, we);
@@ -4022,7 +4033,7 @@ function dayLoad(events, day) {
   for (const x of iv) { if (cur && x[0] <= cur[1]) cur[1] = Math.max(cur[1], x[1]); else { if (cur) add(cur); cur = [...x]; } }
   if (cur) add(cur);
   const meeting = Math.round(ms / 3600000 * 2) / 2;
-  return { off, meeting, avail: off ? 0 : Math.max(0, hpd - meeting) };
+  return { off, meeting, focus: Math.round(focus * 2) / 2, avail: off ? 0 : Math.max(0, hpd - meeting) };
 }
 function calendarChip() {
   const el = h('span', { class: 'cal-ctl' }, h('span', { class: 'chip cal' }, '予定を読んでいます…'));
@@ -4040,7 +4051,8 @@ function calendarChip() {
     const chip = (x, label) => h('span', { class: 'chip cal' + (x.avail <= hpd / 2 ? ' busy' : '') },
       `${label} `, x.off ? h('b', {}, 'お休み') : [`会議 ${fmtH(x.meeting)} → 作業 `, h('b', {}, fmtH(x.avail))],
       h('i', { class: 'cal-bar' }, h('i', { style: `width:${Math.min(100, (x.meeting / hpd) * 100)}%` })));
-    el.title = '従来の Outlook の予定から（件名は読んでいません）\n' + loads.map(x => `${jpDate(x.d)}  ${x.off ? 'お休み' : `会議 ${fmtH(x.meeting)} ／ 作業に使える ${fmtH(x.avail)}`}`).join('\n');
+    el.title = `従来の Outlook の予定から（件名に「${(CONFIG.focusWords || []).join('・')}」がある予定は作業の枠として会議に数えません。件名は外に出しません）\n`
+      + loads.map(x => `${jpDate(x.d)}  ${x.off ? 'お休み' : `会議 ${fmtH(x.meeting)} ／ 作業に使える ${fmtH(x.avail)}${x.focus ? `（うち作業の枠 ${fmtH(x.focus)}）` : ''}`}`).join('\n');
     const label = d => (isoDate(d) === isoDate(startOfToday()) ? '今日' : isoDate(d) === isoDate(addDays(startOfToday(), 1)) ? '明日' : jpDate(d));
     el.replaceChildren(...[chip(loads[0], label(loads[0].d)), loads[1] ? chip(loads[1], label(loads[1].d)) : null].filter(Boolean));
     [...el.querySelectorAll('.chip')].forEach(c => { c.title = el.title; });
