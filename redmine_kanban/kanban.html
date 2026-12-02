@@ -495,6 +495,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .import-preview ol { margin: 4px 0 0; padding-left: 1.6em; }
 .import-preview .imp-notes { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .import-preview .imp-m { margin-left: 8px; color: var(--ink-3); font-size: 12px; }
+.mail .flag-mark { color: var(--soon); font-weight: 700; }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -977,6 +978,7 @@ a.btn { text-decoration: none; display: inline-block; }
         <li>仕事ではないメール（懇親会のお知らせなど）は <span class="ui">タスクではない</span> で「中止」に</li>
         <li>大きい仕事は <span class="ui">課題バラシで分解する</span> で、その場で中身に分ける</li>
       </ol>
+      <p>急ぎで頼みたい仕事は、振り分けのときに <span class="ui">★ 優先してほしい</span> を付けておくと、担当のボードで ★優先 になります。</p>
       <p>メールで来たけれど<strong>もう済んでいる仕事</strong>は、<span class="ui">完了にする</span> で「担当完了」にできます（件名・締切なども一緒に保存。担当が空なら自分。続けて作業時間も記録できます）。</p>
 
       <h2 id="g-new"><span class="no">05</span>新規タスク・みんなでやる仕事</h2>
@@ -1062,6 +1064,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v18.7</b><span>2026-12-02</span></dt>
+        <dd><ul><li>未整理の振り分けにも「★ 優先してほしい」を追加（人数分作るときは全員分に付きます）。一覧にも ★優先 を表示</li></ul></dd>
         <dt><b>v18.6</b><span>2026-12-02</span></dt>
         <dd><ul><li>未整理の振り分けに「完了にする」を追加：もう済んだ仕事を、件名・締切などを保存して「担当完了」にできます（担当が空なら自分。作業時間も記録できます）</li><li>使い方ページの変更履歴の並びを直しました</li></ul></dd>
         <dt><b>v18.5</b><span>2026-11-26</span></dt>
@@ -1175,7 +1179,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-02 07:39'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-02 08:05'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2728,6 +2732,7 @@ function renderInbox() {
         h('span', {}, `#${i.id}`),
         h('span', {}, `${jpDate(new Date(i.created_on))} ${hhmm(i.created_on)} 受信`),
         h('span', { class: 'missing' }, `${missing}なし`),
+        isFlagged(i) ? h('span', { class: 'flag-mark', title: '優先してほしい' }, '★優先') : null,
         (state.inboxKidsCancelled || new Set()).has(i.id) ? h('span', { class: 'missing', title: '子チケットがすべて中止になった親です。不要ならこの親も中止にしてください' }, '子はすべて中止') : null),
       ancestors(i).length ? h('span', { class: 'parent-line', title: ancestors(i).join(' › ') }, (ancestors(i).length > 2 ? '… › ' : '') + ancestors(i).slice(-2).join(' › ')) : null,
       h('span', { class: 'title' }, i.subject)));
@@ -2940,6 +2945,9 @@ function renderTriageForm(issue) {
   if (!issue) { form.replaceChildren(h('p', { class: 'hint' }, '左の一覧から整理するチケットを選んでください。')); return; }
 
   const f = issueFields(issue, 't', { multi: true });
+  // ★ 優先してほしい（Redmine の優先度）。優先度の一覧が読めなければ出さない
+  const fp = flagPriority();
+  f.flag = fp ? h('input', { type: 'checkbox', id: 'tFlag', checked: isFlagged(issue) }) : null;
   const submit = h('button', { type: 'submit', class: 'btn primary' });
   const label = () => {
     const n = f.assignees().length;
@@ -2954,6 +2962,8 @@ function renderTriageForm(issue) {
       h('p', { class: 'from' }, `${jpDate(new Date(issue.created_on))} ${hhmm(issue.created_on)} 受信　元の件名: ${issue.subject}`),
       ancestors(issue).length ? h('p', { class: 'from' }, `親: ${ancestors(issue).join(' › ')}`) : null),
     ...f.rows('説明（メール本文。指示を追記できます）'),
+    fp ? h('label', { class: 'group-opt' }, f.flag, h('span', {}, '★ 優先してほしい',
+      h('small', {}, `Redmine の優先度を「${fp.on.name}」にします。担当のボードで ★優先 になり、余裕が少ない順では緊急の次に並びます（人数分作るときは全員分に付きます）`))) : null,
     f.el.error,
     h('div', { class: 'actions' },
       h('p', { class: 'hint' }, '登録すると担当者のボードの「未着手」に入ります。担当を複数選ぶと、2人目からは同じ内容のチケットを新しく作ります。'),
@@ -2967,7 +2977,7 @@ function renderTriageForm(issue) {
   form.onsubmit = async e => {
     e.preventDefault();
     if (!f.validate()) return;
-    const fields = f.collect();
+    const fields = { ...f.collect(), ...triageFlag(issue, f) };
     const ids = f.assignees();
     const grouped = f.grouped();
     submit.disabled = true; submit.textContent = '登録中…';
@@ -2991,12 +3001,20 @@ function renderTriageForm(issue) {
   };
 }
 
+// 振り分け画面の「★ 優先してほしい」を優先度にする。付けたら「高め」（人数分のコピーにも付く）、外したら既定に戻す
+function triageFlag(issue, f) {
+  const fp = flagPriority();
+  if (!fp || !f.flag) return {};
+  if (f.flag.checked) return { priority_id: fp.on.id };
+  return isFlagged(issue) ? { priority_id: fp.off.id } : {};
+}
+
 // 未整理のチケットを親にして課題バラシへ。バージョンは分解したタスクにも引き継ぐので必須、担当はなくてよい
 async function triageToBara(issue, f) {
   f.el.error.textContent = '';
   if (!f.el.subject.value.trim()) { f.el.error.textContent = '件名を入力してください。'; f.el.subject.focus(); return; }
   if (!f.el.version.value) { f.el.error.textContent = '分解したタスクに付けるので、対象バージョンを選んでください。'; f.el.version.focus(); return; }
-  const fields = f.collect();
+  const fields = { ...f.collect(), ...triageFlag(issue, f) };
   if (!fields.assigned_to_id) delete fields.assigned_to_id;
   try { await api.updateIssue(issue.id, withStartReset(issue, fields)); }
   catch (err) { f.el.error.textContent = `保存できませんでした。${err.message}`; return; }
@@ -3259,7 +3277,7 @@ async function triageDone(issue, f) {
   const done = statusForColumn('done');
   if (!done) { f.el.error.textContent = '「担当完了」に当たるステータスが見つかりません。'; return; }
   const st = statusById[done];
-  const fields = { ...f.collect(), assigned_to_id: ids[0] || state.me.id, status_id: done,
+  const fields = { ...f.collect(), ...triageFlag(issue, f), assigned_to_id: ids[0] || state.me.id, status_id: done,
     ...(CONFIG.syncDoneRatio && st.ratio != null ? { done_ratio: st.ratio } : {}) };
   if (!fields.fixed_version_id) delete fields.fixed_version_id;
   const before = { status_id: issue.status.id, assigned_to_id: (issue.assigned_to && issue.assigned_to.id) ?? '', fixed_version_id: (issue.fixed_version && issue.fixed_version.id) ?? '' };

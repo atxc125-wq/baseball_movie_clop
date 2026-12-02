@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "18.6"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "18.7"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -229,6 +229,7 @@ redmine_kanban/
 - **次の人に回す**（`askPass`）: 未完了 → 「担当完了」に変えたとき（ボード・課題バラシ。接続設定「担当完了にしたときに、次の人に回すか聞く」、既定オン、settings.askPass）、右下に「#番号 件名 — 次の人に回しますか？（その人の「進行中」に入ります）」＋担当以外のメンバーの名字ボタン＋`回さない`（30 秒で消える。作業時間の問いとは別に出す）。押すと同じ件名（締切【M/D】そのまま）・説明「#番号「件名」から回ってきた仕事です（○○さんが担当完了）。」＋元の説明（繰り返しの行は除く）・バージョン・親・優先度、開始日 = 今日、ステータス = 進行中（作成で受け付けられなければ作ったあとに更新）で作り、元 → 新の先行でつなぐ（失敗しても続ける）。親があれば親のステータスを子に合わせ直す。トースト「○○さんの「進行中」に #N「…」を追加しました」＋`取り消す`（中止）。
 
 ### 5.8 未整理タブ
+- 振り分け画面にも「★ 優先してほしい」（`#tFlag`、優先度の一覧が読めるときだけ。今の優先度が既定より上なら最初からオン）。`triageFlag`: オンなら `priority_id` = 既定の 1 つ上（人数分のコピー・まとめ用の親・完了にする・課題バラシへ、どれにも付く）、外したら既定に戻す（もともと★のときだけ）。一覧のチケットに「★優先」。
 - 振り分け画面に `完了にする`（`triageDone`、「タスクではない」の右）: 件名が必須、担当は 1 人まで（空なら自分）、バージョンは空でよい。入力欄の内容（件名・締切・バージョン・説明・作業完了予定）と、ステータス = 担当完了の最初のもの（進捗率も）を `withStartReset` を通して保存。ワークフローで断られたら「今のステータスから「担当完了」へ直接動かせない可能性があります」。未整理から外し、「さっき触った」に。トースト「#番号 を○○さんの「完了（実務者）」にしました」＋`元に戻す`（ステータス・担当・バージョンを元に）。担当がメンバーなら作業時間を聞く。
 - 件名が `/[（(]\s*全員\s*[）)]\s*$/`（ALL_MEMBERS_RX）で終わるチケット（担当を複数選んで作ったまとめ用の親「…（全員）」）は、子の状態にかかわらず未整理に出さない。
 - 対象: 担当かバージョンが空の未完了チケット。**子チケットを持つもの（中項目）は出さない**。
@@ -866,6 +867,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .import-preview ol { margin: 4px 0 0; padding-left: 1.6em; }
 .import-preview .imp-notes { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .import-preview .imp-m { margin-left: 8px; color: var(--ink-3); font-size: 12px; }
+.mail .flag-mark { color: var(--soon); font-weight: 700; }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -1352,6 +1354,7 @@ a.btn { text-decoration: none; display: inline-block; }
         <li>仕事ではないメール（懇親会のお知らせなど）は <span class="ui">タスクではない</span> で「中止」に</li>
         <li>大きい仕事は <span class="ui">課題バラシで分解する</span> で、その場で中身に分ける</li>
       </ol>
+      <p>急ぎで頼みたい仕事は、振り分けのときに <span class="ui">★ 優先してほしい</span> を付けておくと、担当のボードで ★優先 になります。</p>
       <p>メールで来たけれど<strong>もう済んでいる仕事</strong>は、<span class="ui">完了にする</span> で「担当完了」にできます（件名・締切なども一緒に保存。担当が空なら自分。続けて作業時間も記録できます）。</p>
 
       <h2 id="g-new"><span class="no">05</span>新規タスク・みんなでやる仕事</h2>
@@ -1437,6 +1440,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v18.7</b><span>2026-12-02</span></dt>
+        <dd><ul><li>未整理の振り分けにも「★ 優先してほしい」を追加（人数分作るときは全員分に付きます）。一覧にも ★優先 を表示</li></ul></dd>
         <dt><b>v18.6</b><span>2026-12-02</span></dt>
         <dd><ul><li>未整理の振り分けに「完了にする」を追加：もう済んだ仕事を、件名・締切などを保存して「担当完了」にできます（担当が空なら自分。作業時間も記録できます）</li><li>使い方ページの変更履歴の並びを直しました</li></ul></dd>
         <dt><b>v18.5</b><span>2026-11-26</span></dt>
