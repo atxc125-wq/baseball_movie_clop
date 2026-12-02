@@ -514,6 +514,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list .t { flex: 1; min-width: 0; }
 .pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
+.chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
+.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
+.rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
+.rv-stat span { font-size: 12px; color: var(--ink-2); }
+.rv-stat.good b, .rv-stat.pts b { color: var(--ok); }
+#exportBody h3 { margin: 6px 0 0; font-size: 14px; }
+.rv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 28vh; overflow: auto; }
+.rv-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; border-bottom: 1px solid var(--line); padding: 3px 0; }
+.rv-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.rv-list .t { flex: 1; min-width: 0; }
+.rv-list b { font-family: var(--font-num); color: var(--ok); }
+.rv-list .tag { font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.rv-list .tag.early { background: var(--ok-bg); color: var(--ok); }
+.rv-list .tag.grow { background: var(--accent-soft); color: var(--accent); }
+.rv-q { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.rv-q textarea { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 6px 8px; font: inherit; resize: vertical; }
+@media (max-width: 640px) { .rv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -962,6 +981,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>今週の振り返り</h3>
+      <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1090,6 +1111,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.2</b><span>2026-12-02</span></dt>
+        <dd><ul><li>「今週の振り返り」を追加：今週やり遂げた仕事・早く終えた仕事・初めての仕事・作業時間・手伝った時間・ポイント・来週の締切と、ふり返りの問い。金曜に最初に開いたとき自動で出ます</li></ul></dd>
         <dt><b>v19.1</b><span>2026-12-02</span></dt>
         <dd><ul><li>作業時間を聞くときに「これまでの記録 ○h ／ 予定 ○h」を出し、聞いているのは「今回の分」だと分かるようにしました（記録すると合計も出ます）</li></ul></dd>
         <dt><b>v19</b><span>2026-12-02</span></dt>
@@ -2386,6 +2409,7 @@ function renderSummary(visible) {
       return h('span', { class: 'chip' + (n ? ' soon' : ''), title: `進捗が${CONFIG.staleDays}営業日以上動いていない進行中の仕事` }, '止まっている', h('b', {}, n)); })(),
     h('span', { class: 'chip' }, '確認待ち', h('b', {}, waiting)),
     pointsChip(state.view),
+    h('button', { type: 'button', class: 'chip review-chip', title: '今週終えた仕事・早く終えた仕事・手伝った時間・ポイントをふり返る', onclick: () => openReview(state.view) }, '今週の振り返り'),
     (() => { const lv = upcomingLeaves(state.view);   // これから2週間の休み（Lychee のマイルストーンから）
       return lv.length ? h('span', { class: 'chip leave', title: lv.map(x => `${leaveText(x)}（${x.name}）`).join('\n') },
         '休み', h('b', {}, lv.slice(0, 3).map(leaveText).join('・') + (lv.length > 3 ? ` ほか${lv.length - 3}日` : ''))) : null; })(),
@@ -3651,6 +3675,7 @@ async function boot() {
     state.view = state.me.id;
     await loadView();
     render();
+    maybeAutoReview();
   } catch (e) {
     $('board').replaceChildren(h('div', { class: 'loading' }, e.message));
     toast(e.message, { error: true });
@@ -3930,6 +3955,100 @@ async function openPoints(uid) {
     h('p', { class: 'hint' }, '点の付け方: 予定工数 × 10pt（予定工数がなければ 10pt）。業務改善の仕事は ×1.5、実績が予定以内なら +20%、締切の 7 日以上前に完了 +100・3 日以上前 +50・締切までに +20、初めてやった仕事 +50。遅れてもマイナスにはしません。人ごとの順位は出しません。'),
     h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる')));
 }
+/* ---------- 今週の振り返り（金曜に最初に開いたとき、自動で 1 回出す） ----------
+ *  今週（月曜〜今日）に完了した仕事・早く終えた仕事・初めての仕事・ポイント、作業時間の合計と人を手伝った時間、
+ *  来週締切の仕事。最後にふり返りの問いを 3 つ（答えはメモ用にコピーできる。どこにも送らない）
+ */
+const REVIEW_KEY = 'designBoard.reviewSeen';
+function weekStart(d = startOfToday()) { return addDays(d, -((d.getDay() + 6) % 7)); }
+function maybeAutoReview() {
+  const t = startOfToday();
+  if (t.getDay() !== 5 || !state.me || state.view !== state.me.id) return;   // 金曜に自分のボードを開いたとき
+  const wk = isoDate(weekStart(t));
+  try { if (localStorage.getItem(REVIEW_KEY) === wk) return; localStorage.setItem(REVIEW_KEY, wk); } catch (_) { return; }
+  openReview(state.me.id);
+}
+async function weekReview(uid) {
+  const today = startOfToday(), mon = weekStart(today);
+  const list = (await api.issuesUpdatedSince(uid, isoDate(mon))).filter(i => statusById[i.status.id] && isDoneCol(colOf(i)));
+  const done = [];
+  for (let k = 0; k < list.length; k += 4) {
+    await Promise.all(list.slice(k, k + 4).map(async i => {
+      let at = i.updated_on, spent = null;
+      try { at = completedAt(await api.issueJournals(i.id)) || i.updated_on; } catch (_) { /* 更新日で */ }
+      const d = parseDate(isoDate(new Date(at)));
+      if (d < mon || d > today) return;
+      try { spent = (await api.issueDetail(i.id)).spent_hours ?? null; } catch (_) { /* なしで */ }
+      done.push({ issue: i, date: d, eb: earlyBonus(i, d), ...pointsFor(i, d, spent) });
+    }));
+  }
+  done.sort((a, b) => a.date - b.date);
+  // 作業時間（今週）と、そのうち人の仕事を手伝った時間
+  let hours = 0, helped = 0;
+  try {
+    const entries = await api.timeEntries({ from: isoDate(mon), to: isoDate(today), userId: uid });
+    hours = entries.reduce((n, e) => n + Number(e.hours), 0);
+    const ids = [...new Set(entries.filter(e => e.issue).map(e => e.issue.id))];
+    const owners = new Map(ids.length ? (await api.issuesByIds(ids)).map(i => [i.id, i.assigned_to && i.assigned_to.id]) : []);
+    helped = entries.filter(e => e.issue && owners.has(e.issue.id) && owners.get(e.issue.id) !== uid).reduce((n, e) => n + Number(e.hours), 0);
+  } catch (_) { /* 作業時間が読めなくても続ける */ }
+  // 来週（月〜金）が締切の仕事
+  const nmon = addDays(mon, 7), nfri = addDays(mon, 11);
+  const next = [...state.issues.values()].filter(i => i.assigned_to && i.assigned_to.id === uid && ['todo', 'doing'].includes(colOf(i)))
+    .filter(i => { const dl = parseTitle(i.subject).deadline; return dl && dl >= nmon && dl <= nfri; })
+    .sort((a, b) => parseTitle(a.subject).deadline - parseTitle(b.subject).deadline);
+  return { mon, today, done, hours, helped, next, points: done.reduce((n, r) => n + r.total, 0) };
+}
+async function openReview(uid) {
+  const box = $('exportBody');
+  const who = memberList().find(m => m.id === uid);
+  const name = who ? who.name.split(/[ 　]/)[0] + 'さん' : '';
+  box.replaceChildren(h('h2', {}, '今週の振り返り'), h('div', { class: 'loading' }, 'まとめています…'));
+  $('exportDlg').hidden = false;
+  let r;
+  try { r = await weekReview(uid); }
+  catch (e) { box.replaceChildren(h('h2', {}, 'まとめられませんでした'), h('p', { class: 'test-result ng' }, e.message), h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる'))); return; }
+  const early = r.done.filter(x => x.eb.pt >= 50), grow = r.done.filter(x => hasGrowth(x.issue));
+  const stat = (v, k, cls = '') => h('div', { class: 'rv-stat ' + cls }, h('b', {}, v), h('span', {}, k));
+  const item = x => h('li', {}, h('span', { class: 'd' }, jpDate(x.date)), h('span', { class: 't' }, `#${x.issue.id} ${parseTitle(x.issue.subject).text}`),
+    x.eb.pt >= 50 ? h('span', { class: 'tag early' }, x.eb.label) : null, hasGrowth(x.issue) ? h('span', { class: 'tag grow' }, '初めて') : null, h('b', {}, `+${x.total}`));
+  // ふり返りの問い（責めるためではなく、来週に活かすため）
+  const qs = [
+    '今週いちばん手ごたえがあった仕事は？ それはなぜ？',
+    '思ったより時間がかかったところは？ 次はどうする？',
+    '来週、最初に手をつけることは？（15 分でできる一歩）',
+  ];
+  const notes = qs.map(q => h('textarea', { rows: 2, placeholder: '（自分用のメモ。どこにも送りません）', 'aria-label': q }));
+  const copyNotes = h('button', { type: 'button', class: 'btn', onclick: async () => {
+    const text = `今週の振り返り（${jpDate(r.mon)}〜${jpDate(r.today)}）\n` + qs.map((q, k) => `■ ${q}\n${notes[k].value.trim() || '—'}`).join('\n');
+    const ok = await copyText(text, notes[0]);
+    toast(ok ? 'メモをコピーしました' : 'コピーできませんでした', { error: !ok });
+  } }, 'メモをコピー');
+  box.replaceChildren(...[
+    h('h2', {}, `${name ? name + 'の' : ''}今週の振り返り（${jpDate(r.mon)}〜${jpDate(r.today)}）`),
+    h('p', { class: 'rv-lead' }, r.done.length
+      ? `今週は ${r.done.length} 件の仕事をやり遂げました。${early.length ? `そのうち ${early.length} 件は締切より 3 日以上早く終えています。` : ''}${r.helped ? `人の仕事にも ${fmtH(r.helped)} 力を貸しました。` : ''}おつかれさまでした。`
+      : `今週はまだ完了した仕事がありません。${r.hours ? `それでも ${fmtH(r.hours)} 取り組んでいます。` : ''}来週の一歩を決めておきましょう。`),
+    h('div', { class: 'rv-stats' },
+      stat(`${r.done.length}件`, 'やり遂げた仕事'),
+      stat(`${early.length}件`, '早く終えた（3 日以上前）', early.length ? 'good' : ''),
+      stat(`${grow.length}件`, '初めての仕事', grow.length ? 'good' : ''),
+      stat(fmtH(r.hours), '記録した作業時間'),
+      stat(fmtH(r.helped), '人の仕事を手伝った時間', r.helped ? 'good' : ''),
+      stat(`${r.points.toLocaleString()}pt`, '今週のポイント', 'pts')),
+    r.done.length ? h('h3', {}, 'やり遂げた仕事') : null,
+    r.done.length ? h('ul', { class: 'rv-list' }, r.done.map(item)) : null,
+    h('h3', {}, `来週が締切の仕事（${r.next.length} 件）`),
+    r.next.length
+      ? h('ul', { class: 'rv-list next' }, r.next.map(i => h('li', {}, h('span', { class: 'd' }, jpDate(parseTitle(i.subject).deadline)), h('span', { class: 't' }, `#${i.id} ${parseTitle(i.subject).text}`),
+          h('span', { class: 'tag' }, `今終われば +${earlyBonus(i, startOfToday()).pt}pt`))))
+      : h('p', { class: 'hint' }, '来週が締切の仕事はありません。'),
+    h('h3', {}, 'ふり返り（自分用のメモ）'),
+    ...qs.map((q, k) => h('label', { class: 'rv-q' }, h('span', {}, q), notes[k])),
+    h('div', { class: 'dialog-actions' }, copyNotes, h('span', { style: 'flex:1' }), h('button', { type: 'button', class: 'btn primary', onclick: closeExport }, '来週もよろしく！')),
+  ].filter(Boolean));
+}
+
 // 「初めてやった仕事」の印を付ける（完了したときの 1 タップ）
 async function markGrowth(issue) {
   const fresh = await api.getIssue(issue.id);

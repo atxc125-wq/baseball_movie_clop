@@ -513,6 +513,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list .t { flex: 1; min-width: 0; }
 .pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
+.chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
+.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
+.rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
+.rv-stat span { font-size: 12px; color: var(--ink-2); }
+.rv-stat.good b, .rv-stat.pts b { color: var(--ok); }
+#exportBody h3 { margin: 6px 0 0; font-size: 14px; }
+.rv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 28vh; overflow: auto; }
+.rv-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; border-bottom: 1px solid var(--line); padding: 3px 0; }
+.rv-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.rv-list .t { flex: 1; min-width: 0; }
+.rv-list b { font-family: var(--font-num); color: var(--ok); }
+.rv-list .tag { font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.rv-list .tag.early { background: var(--ok-bg); color: var(--ok); }
+.rv-list .tag.grow { background: var(--accent-soft); color: var(--accent); }
+.rv-q { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.rv-q textarea { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 6px 8px; font: inherit; resize: vertical; }
+@media (max-width: 640px) { .rv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }

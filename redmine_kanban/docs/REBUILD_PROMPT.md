@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "19.1"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "19.2"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -207,6 +207,8 @@ redmine_kanban/
 - **v18.5**: 依頼文つきでバラす候補は「まだ大きい仕事」だけ: `withChildren` で子を持つ親（もうバラしたもの）と、予定工数が 2 × hoursPerDay 以内の作業を除く（除いた件数をダイアログに出す。さらに分けたいときは課題バラシの ＋）。5 件ずつの送りもこの残りで数える。<ほかの仕事> は 20 件まで。候補がなければ「いまバラす必要のある大きい仕事はありません」。
 
 - **月間ポイント（v19）**: 1 件 = 基本点（予定工数 × 10、なければ 10）→ バージョン名に「業務改善」なら ×1.5 → 実績（`issueDetail` の spent_hours）が予定以内なら +20%（基本点の）→ 締切（件名の【M/D】）と完了日の差で +100（7 日以上前）/ +50（3 日以上前）/ +20（締切まで）/ 0 → 説明に「初めての仕事: はい」があれば +50。マイナスはない。月の集計 `monthPoints(uid, offset)`: `issuesUpdatedSince(uid, 月初)`（`assigned_to_id` `status_id=*` `updated_on>=`）の完了の列のものを、変更履歴の完了日（`completedAt`）でその月に入るものだけ。結果は `${uid}|YYYY-MM` で控え、完了・印付けで消す。表示: 個人ボードのサマリーに `今月 ○pt`（押すと内訳ダイアログ: 今月・先月・差、1 件ずつ日付・件名・内訳・点、ルールの説明）、全体タブのタイル「チームの今月のポイント」（合計だけ、順位は出さない）、未着手・進行中で締切のあるカードに「今終われば +○pt」（なければ「締切ボーナスなし」）。担当完了にしたときの作業時間の問いに「おつかれさまでした！ +○pt（内訳）」と `初めてやった仕事 +50pt`（押すと説明の最後に「初めての仕事: はい」。編集画面の説明欄には出さず、保存しても残す。繰り返しの次回分には付けない）。
+
+- **今週の振り返り（v19.2）**: 個人ボードのサマリーに `今週の振り返り`。金曜に自分のボードを最初に開いたとき自動で 1 回（localStorage `designBoard.reviewSeen` = 週の月曜）。中身: 月曜〜今日に完了した仕事（完了日は変更履歴、点は月間ポイントと同じ計算）、数字のタイル 6 つ（やり遂げた仕事・早く終えた（締切 3 日以上前）・初めての仕事・記録した作業時間・人の仕事を手伝った時間（担当が自分でないチケットへの記録）・今週のポイント）、ひとことのまとめ（件数・早く終えた件数・手伝った時間・おつかれさまでした）、やり遂げた仕事の一覧（日付・件名・早期のタグ・初めて・点）、来週（月〜金）が締切の仕事（今終われば +○pt）、ふり返りの問い 3 つ（手ごたえ・時間がかかったところ・来週の最初の一歩）のメモ欄（送らない。`メモをコピー`）、`来週もよろしく！` で閉じる。
 
 ### 5.6 並び順と自分の作業順
 - 並び順の切り替え（サマリーの右、localStorage `designBoard.boardSort`）: `並び: いつもの順` / `並び: 余裕が少ない順`（値 `mine` / `slack`。古い値 `deadline` は `slack` とみなす）。
@@ -895,6 +897,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list .t { flex: 1; min-width: 0; }
 .pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
+.chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
+.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
+.rv-stat b { font-family: var(--font-num); font-size: 20px; font-weight: 500; }
+.rv-stat span { font-size: 12px; color: var(--ink-2); }
+.rv-stat.good b, .rv-stat.pts b { color: var(--ok); }
+#exportBody h3 { margin: 6px 0 0; font-size: 14px; }
+.rv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 28vh; overflow: auto; }
+.rv-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; border-bottom: 1px solid var(--line); padding: 3px 0; }
+.rv-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.rv-list .t { flex: 1; min-width: 0; }
+.rv-list b { font-family: var(--font-num); color: var(--ok); }
+.rv-list .tag { font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.rv-list .tag.early { background: var(--ok-bg); color: var(--ok); }
+.rv-list .tag.grow { background: var(--accent-soft); color: var(--accent); }
+.rv-q { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.rv-q textarea { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 6px 8px; font: inherit; resize: vertical; }
+@media (max-width: 640px) { .rv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -1348,6 +1369,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>今週の振り返り</h3>
+      <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1476,6 +1499,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.2</b><span>2026-12-02</span></dt>
+        <dd><ul><li>「今週の振り返り」を追加：今週やり遂げた仕事・早く終えた仕事・初めての仕事・作業時間・手伝った時間・ポイント・来週の締切と、ふり返りの問い。金曜に最初に開いたとき自動で出ます</li></ul></dd>
         <dt><b>v19.1</b><span>2026-12-02</span></dt>
         <dd><ul><li>作業時間を聞くときに「これまでの記録 ○h ／ 予定 ○h」を出し、聞いているのは「今回の分」だと分かるようにしました（記録すると合計も出ます）</li></ul></dd>
         <dt><b>v19</b><span>2026-12-02</span></dt>
