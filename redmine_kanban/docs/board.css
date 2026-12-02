@@ -514,6 +514,14 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
 .chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.cal-ctl { display: inline-flex; gap: 6px; }
+.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); }
+.chip.cal b { color: var(--ok); }
+.chip.cal.busy b { color: var(--soon); }
+.chip.cal.none { color: var(--ink-3); }
+.cal-bar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: var(--ok-bg); overflow: hidden; margin-left: 4px; font-style: normal; }
+.cal-bar i { display: block; height: 100%; background: var(--soon); }
+.rv-last { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
 .rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
 .rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }

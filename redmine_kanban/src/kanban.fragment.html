@@ -515,6 +515,14 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
 .chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.cal-ctl { display: inline-flex; gap: 6px; }
+.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); }
+.chip.cal b { color: var(--ok); }
+.chip.cal.busy b { color: var(--soon); }
+.chip.cal.none { color: var(--ink-3); }
+.cal-bar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: var(--ok-bg); overflow: hidden; margin-left: 4px; font-style: normal; }
+.cal-bar i { display: block; height: 100%; background: var(--soon); }
+.rv-last { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
 .rv-lead { margin: 0; font-size: 15px; line-height: 1.7; }
 .rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .rv-stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
@@ -983,6 +991,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
+      <h3>今日・明日、作業に使える時間（Outlook）</h3>
+      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。読むのは予定が入っている時間帯だけで、件名や参加者は読みません。この PC の中だけで使い、Redmine にも送りません。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1111,6 +1121,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.3</b><span>2026-12-02</span></dt>
+        <dd><ul><li>Outlook の予定から、今日と明日の「会議 ○h → 作業に使える ○h」を個人ボードの上に出すようにしました（従来の Outlook を起動しているときだけ。件名は読みません）</li><li>振り返りのメモを、この PC に週ごとに残すようにしました。先週決めた「最初の一歩」も出ます</li></ul></dd>
         <dt><b>v19.2</b><span>2026-12-02</span></dt>
         <dd><ul><li>「今週の振り返り」を追加：今週やり遂げた仕事・早く終えた仕事・初めての仕事・作業時間・手伝った時間・ポイント・来週の締切と、ふり返りの問い。金曜に最初に開いたとき自動で出ます</li></ul></dd>
         <dt><b>v19.1</b><span>2026-12-02</span></dt>
@@ -1285,6 +1297,9 @@ const CONFIG = {
   // 工数: 進捗を動かしたときに出す時間の選択肢（時間）と、1日の所定時間
   hourChoices: [0.5, 1, 2, 4],
   hoursPerDay: 8,
+  // 定時（Outlook の会議から「作業に使える時間」を出すときに使う）。昼休みは会議があっても数えない
+  workday: { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] },
+  outlook: true,   // 従来の Outlook の予定から、今日・明日の会議時間を出す（false で出さない）
   // 進行中のカードで、ステータス（進捗）がこの営業日数以上動いていなければ「N日動きなし」と出す
   staleDays: 5,
   // 1 人の「進行中」がこの件数を超えたら列の見出しで知らせる（手を広げすぎない）
@@ -2408,6 +2423,7 @@ function renderSummary(visible) {
     (() => { const n = visible.filter(isStale).length;
       return h('span', { class: 'chip' + (n ? ' soon' : ''), title: `進捗が${CONFIG.staleDays}営業日以上動いていない進行中の仕事` }, '止まっている', h('b', {}, n)); })(),
     h('span', { class: 'chip' }, '確認待ち', h('b', {}, waiting)),
+    state.me && state.view === state.me.id && CONFIG.outlook !== false ? calendarChip() : null,
     pointsChip(state.view),
     h('button', { type: 'button', class: 'chip review-chip', title: '今週終えた仕事・早く終えた仕事・手伝った時間・ポイントをふり返る', onclick: () => openReview(state.view) }, '今週の振り返り'),
     (() => { const lv = upcomingLeaves(state.view);   // これから2週間の休み（Lychee のマイルストーンから）
@@ -3955,6 +3971,77 @@ async function openPoints(uid) {
     h('p', { class: 'hint' }, '点の付け方: 予定工数 × 10pt（予定工数がなければ 10pt）。業務改善の仕事は ×1.5、実績が予定以内なら +20%、締切の 7 日以上前に完了 +100・3 日以上前 +50・締切までに +20、初めてやった仕事 +50。遅れてもマイナスにはしません。人ごとの順位は出しません。'),
     h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる')));
 }
+/* ---------- Outlook の予定から「今日・明日、作業に使える時間」 ----------
+ *  中継プログラムが、起動中の従来の Outlook から予定の時間帯だけを読む（件名は読まない。新しい Outlook では使えない）。
+ *  定時（CONFIG.workday）の中で、予定あり・仮・外出の時間を会議として数え（重なりは 1 回、昼休みは除く）、
+ *  作業に使える時間 = hoursPerDay − 会議。終日の外出（休みなど）はその日 0h
+ */
+const calCache = { at: 0, data: null };
+async function loadCalendar() {
+  if (calCache.data && Date.now() - calCache.at < 5 * 60000) return calCache.data;
+  const from = isoDate(startOfToday());
+  let data;
+  if (settings.mode === 'mock') {
+    // モック: 今日は会議が多く、明日は少ない
+    const t = startOfToday(), at = (k, hm) => { const [hh, mm] = hm.split(':').map(Number); const d = addDays(t, k); d.setHours(hh, mm, 0, 0); return isoDate(d) + 'T' + `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`; };
+    data = { events: [
+      { start: at(0, '09:00'), end: at(0, '10:30'), busy: 2 }, { start: at(0, '10:00'), end: at(0, '11:00'), busy: 2 },
+      { start: at(0, '13:00'), end: at(0, '15:00'), busy: 2 }, { start: at(0, '16:00'), end: at(0, '17:00'), busy: 1 },
+      { start: at(1, '15:00'), end: at(1, '16:00'), busy: 2 }, { start: at(2, '00:00'), end: at(3, '00:00'), busy: 3, allDay: true },
+    ] };
+  } else if (settings.mode === 'relay') {
+    const res = await fetch(`${relayRoot()}/calendar?from=${from}&days=7`);
+    if (!res.ok) throw new Error(`中継プログラムが古い可能性があります（${res.status}）`);
+    data = await res.json();
+  } else data = { error: 'relay_only' };
+  calCache.at = Date.now(); calCache.data = data;
+  return data;
+}
+function dayLoad(events, day) {
+  const hpd = CONFIG.hoursPerDay || 8, w = CONFIG.workday || { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] };
+  const at = hm => { const [hh, mm] = hm.split(':').map(Number); const d = new Date(day); d.setHours(hh, mm, 0, 0); return d.getTime(); };
+  const ws = at(w.start), we = at(w.end), ls = w.lunch ? at(w.lunch[0]) : 0, le = w.lunch ? at(w.lunch[1]) : 0;
+  let off = false;
+  const iv = [];
+  for (const e of events || []) {
+    if (![1, 2, 3].includes(e.busy)) continue;   // 空き・別の場所で作業 は数えない
+    const s = new Date(e.start).getTime(), en = new Date(e.end).getTime();
+    if (e.allDay) { if (e.busy === 3 && s <= ws && en >= we) off = true; continue; }
+    const a = Math.max(s, ws), b = Math.min(en, we);
+    if (b > a) iv.push([a, b]);
+  }
+  iv.sort((x, y) => x[0] - y[0]);
+  let ms = 0, cur = null;
+  const add = ([a, b]) => { ms += (b - a) - Math.max(0, Math.min(b, le) - Math.max(a, ls)); };   // 昼休みの重なりは除く
+  for (const x of iv) { if (cur && x[0] <= cur[1]) cur[1] = Math.max(cur[1], x[1]); else { if (cur) add(cur); cur = [...x]; } }
+  if (cur) add(cur);
+  const meeting = Math.round(ms / 3600000 * 2) / 2;
+  return { off, meeting, avail: off ? 0 : Math.max(0, hpd - meeting) };
+}
+function calendarChip() {
+  const el = h('span', { class: 'cal-ctl' }, h('span', { class: 'chip cal' }, '予定を読んでいます…'));
+  loadCalendar().then(data => {
+    if (data.error) {
+      if (data.error === 'windows_only' || data.error === 'relay_only') { el.remove(); return; }
+      el.replaceChildren(h('span', { class: 'chip cal none', title: '従来の Outlook を起動しているときだけ、今日・明日の会議時間が出ます（新しい Outlook では使えません）' },
+        data.error === 'not_running' ? 'Outlook 未起動' : 'Outlook を読めません'));
+      return;
+    }
+    const days = [];
+    for (let d = startOfToday(); days.length < 5; d = addDays(d, 1)) if (!isOffDay(d)) days.push(d);
+    const loads = days.map(d => ({ d, ...dayLoad(data.events, d) }));
+    const hpd = CONFIG.hoursPerDay || 8;
+    const chip = (x, label) => h('span', { class: 'chip cal' + (x.avail <= hpd / 2 ? ' busy' : '') },
+      `${label} `, x.off ? h('b', {}, 'お休み') : [`会議 ${fmtH(x.meeting)} → 作業 `, h('b', {}, fmtH(x.avail))],
+      h('i', { class: 'cal-bar' }, h('i', { style: `width:${Math.min(100, (x.meeting / hpd) * 100)}%` })));
+    el.title = '従来の Outlook の予定から（件名は読んでいません）\n' + loads.map(x => `${jpDate(x.d)}  ${x.off ? 'お休み' : `会議 ${fmtH(x.meeting)} ／ 作業に使える ${fmtH(x.avail)}`}`).join('\n');
+    const label = d => (isoDate(d) === isoDate(startOfToday()) ? '今日' : isoDate(d) === isoDate(addDays(startOfToday(), 1)) ? '明日' : jpDate(d));
+    el.replaceChildren(...[chip(loads[0], label(loads[0].d)), loads[1] ? chip(loads[1], label(loads[1].d)) : null].filter(Boolean));
+    [...el.querySelectorAll('.chip')].forEach(c => { c.title = el.title; });
+  }).catch(e => { el.replaceChildren(h('span', { class: 'chip cal none', title: e.message }, 'Outlook を読めません')); });
+  return el;
+}
+
 /* ---------- 今週の振り返り（金曜に最初に開いたとき、自動で 1 回出す） ----------
  *  今週（月曜〜今日）に完了した仕事・早く終えた仕事・初めての仕事・ポイント、作業時間の合計と人を手伝った時間、
  *  来週締切の仕事。最後にふり返りの問いを 3 つ（答えはメモ用にコピーできる。どこにも送らない）
@@ -4018,7 +4105,15 @@ async function openReview(uid) {
     '思ったより時間がかかったところは？ 次はどうする？',
     '来週、最初に手をつけることは？（15 分でできる一歩）',
   ];
-  const notes = qs.map(q => h('textarea', { rows: 2, placeholder: '（自分用のメモ。どこにも送りません）', 'aria-label': q }));
+  // メモはこの PC（このブラウザ）にだけ、週ごとに残す。書いたそばから保存
+  const noteKey = wk => `designBoard.reviewNotes.${uid}.${wk}`;
+  const loadNotes = wk => { try { return JSON.parse(localStorage.getItem(noteKey(wk)) || '[]'); } catch (_) { return []; } };
+  const saved = loadNotes(isoDate(r.mon));
+  const notes = qs.map((q, k) => h('textarea', { rows: 2, placeholder: '（自分用のメモ。この PC にだけ残ります）', 'aria-label': q }));
+  notes.forEach((t, k) => { t.value = saved[k] || ''; t.addEventListener('input', () => {
+    try { localStorage.setItem(noteKey(isoDate(r.mon)), JSON.stringify(notes.map(x => x.value))); } catch (_) { /* 残せなくても続ける */ }
+  }); });
+  const lastStep = (loadNotes(isoDate(addDays(r.mon, -7)))[2] || '').trim();   // 先週決めた「来週の最初の一歩」
   const copyNotes = h('button', { type: 'button', class: 'btn', onclick: async () => {
     const text = `今週の振り返り（${jpDate(r.mon)}〜${jpDate(r.today)}）\n` + qs.map((q, k) => `■ ${q}\n${notes[k].value.trim() || '—'}`).join('\n');
     const ok = await copyText(text, notes[0]);
@@ -4029,6 +4124,7 @@ async function openReview(uid) {
     h('p', { class: 'rv-lead' }, r.done.length
       ? `今週は ${r.done.length} 件の仕事をやり遂げました。${early.length ? `そのうち ${early.length} 件は締切より 3 日以上早く終えています。` : ''}${r.helped ? `人の仕事にも ${fmtH(r.helped)} 力を貸しました。` : ''}おつかれさまでした。`
       : `今週はまだ完了した仕事がありません。${r.hours ? `それでも ${fmtH(r.hours)} 取り組んでいます。` : ''}来週の一歩を決めておきましょう。`),
+    lastStep ? h('p', { class: 'rv-last' }, '先週決めた最初の一歩: ', h('b', {}, lastStep)) : null,
     h('div', { class: 'rv-stats' },
       stat(`${r.done.length}件`, 'やり遂げた仕事'),
       stat(`${early.length}件`, '早く終えた（3 日以上前）', early.length ? 'good' : ''),
@@ -4043,7 +4139,7 @@ async function openReview(uid) {
       ? h('ul', { class: 'rv-list next' }, r.next.map(i => h('li', {}, h('span', { class: 'd' }, jpDate(parseTitle(i.subject).deadline)), h('span', { class: 't' }, `#${i.id} ${parseTitle(i.subject).text}`),
           h('span', { class: 'tag' }, `今終われば +${earlyBonus(i, startOfToday()).pt}pt`))))
       : h('p', { class: 'hint' }, '来週が締切の仕事はありません。'),
-    h('h3', {}, 'ふり返り（自分用のメモ）'),
+    h('h3', {}, 'ふり返り（自分用のメモ。この PC にだけ残ります）'),
     ...qs.map((q, k) => h('label', { class: 'rv-q' }, h('span', {}, q), notes[k])),
     h('div', { class: 'dialog-actions' }, copyNotes, h('span', { style: 'flex:1' }), h('button', { type: 'button', class: 'btn primary', onclick: closeExport }, '来週もよろしく！')),
   ].filter(Boolean));
