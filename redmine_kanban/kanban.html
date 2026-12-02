@@ -488,6 +488,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .dialog.export { width: min(860px, 100%); }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
+.summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.summary-row2 .sp { flex: 1; }
 .export-text.imp { min-height: 22vh; }
 .export-page { display: flex; gap: 10px; align-items: center; font-size: 13px; }
 .import-preview { display: flex; flex-direction: column; gap: 8px; max-height: 30vh; overflow: auto; }
@@ -521,7 +523,18 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
 .chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .cal-ctl { display: inline-flex; gap: 6px; }
-.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); }
+.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); font: inherit; font-size: inherit; cursor: pointer; }
+.cal-days { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.cal-day { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cal-head { display: flex; gap: 12px; align-items: baseline; font-size: 13px; }
+.cal-head span { color: var(--ink-2); }
+.cal-day ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.cal-day li { display: flex; gap: 10px; }
+.cal-day li .t { font-family: var(--font-num); min-width: 8.5em; }
+.cal-day li .k { flex: 1; }
+.cal-day li .c { font-size: 12px; }
+.cal-day li.on .c { color: var(--soon); font-weight: 700; }
+.cal-day li.off { color: var(--ink-3); }
 .chip.cal b { color: var(--ok); }
 .chip.cal.busy b { color: var(--soon); }
 .chip.cal.none { color: var(--ink-3); }
@@ -998,7 +1011,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
-      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。</p>
+      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。予定を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられます。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1127,6 +1140,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.6</b><span>2026-12-02</span></dt>
+        <dd><ul><li>予定（Outlook）を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられるようにしました</li><li>予定と「AI で課題バラシ」のボタンを、ボードの上の 2 行目に移しました</li></ul></dd>
         <dt><b>v19.5</b><span>2026-12-02</span></dt>
         <dd><ul><li>Outlook の会議は、承諾したもの・自分が主催のもの・自分の予定だけを数えるようにしました（仮承諾・未返信・辞退は数えない）</li></ul></dd>
         <dt><b>v19.4</b><span>2026-12-02</span></dt>
@@ -1254,7 +1269,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-02 11:49'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-02 22:29'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2435,17 +2450,21 @@ function renderSummary(visible) {
     (() => { const n = visible.filter(isStale).length;
       return h('span', { class: 'chip' + (n ? ' soon' : ''), title: `進捗が${CONFIG.staleDays}営業日以上動いていない進行中の仕事` }, '止まっている', h('b', {}, n)); })(),
     h('span', { class: 'chip' }, '確認待ち', h('b', {}, waiting)),
-    state.me && state.view === state.me.id && CONFIG.outlook !== false ? calendarChip() : null,
     pointsChip(state.view),
     h('button', { type: 'button', class: 'chip review-chip', title: '今週終えた仕事・早く終えた仕事・手伝った時間・ポイントをふり返る', onclick: () => openReview(state.view) }, '今週の振り返り'),
     (() => { const lv = upcomingLeaves(state.view);   // これから2週間の休み（Lychee のマイルストーンから）
       return lv.length ? h('span', { class: 'chip leave', title: lv.map(x => `${leaveText(x)}（${x.name}）`).join('\n') },
         '休み', h('b', {}, lv.slice(0, 3).map(leaveText).join('・') + (lv.length > 3 ? ` ほか${lv.length - 3}日` : ''))) : null; })(),
     boardSortControls(),
-    h('span', { class: 'export-ctl' },
-      h('button', { type: 'button', class: 'btn-mini', title: '担当の仕事を、AI にそのまま渡せる「課題バラシの依頼文＋チケット一覧」にする', onclick: () => openExport('prompt') }, 'AI で課題バラシ'),
-      h('button', { type: 'button', class: 'btn-mini', title: 'AI が返した【バラシ結果】を、仕事の中の作業（子チケット）として作る', onclick: openImport }, 'AI の答えを取り込む'),
-      h('button', { type: 'button', class: 'btn-mini', title: '担当の仕事の一覧をテキストにする（名前・メールなどは伏せる）', onclick: () => openExport('list') }, '一覧をテキストに'))].filter(Boolean));
+    // 2 行目: 今日・明日の予定（自分のボードだけ）と、AI で課題バラシ
+    h('div', { class: 'summary-row2' }, ...[
+      state.me && state.view === state.me.id && CONFIG.outlook !== false ? calendarChip() : null,
+      h('span', { class: 'sp' }),
+      h('span', { class: 'export-ctl' },
+        h('button', { type: 'button', class: 'btn-mini', title: '担当の仕事を、AI にそのまま渡せる「課題バラシの依頼文＋チケット一覧」にする', onclick: () => openExport('prompt') }, 'AI で課題バラシ'),
+        h('button', { type: 'button', class: 'btn-mini', title: 'AI が返した【バラシ結果】を、仕事の中の作業（子チケット）として作る', onclick: openImport }, 'AI の答えを取り込む'),
+        h('button', { type: 'button', class: 'btn-mini', title: '担当の仕事の一覧をテキストにする（名前・メールなどは伏せる）', onclick: () => openExport('list') }, '一覧をテキストに')),
+    ].filter(Boolean))].filter(Boolean));
 }
 
 // チームのメンバー（または自分）か。担当がグループなどのときは作業時間を聞かない
@@ -4011,6 +4030,16 @@ async function loadCalendar() {
   calCache.at = Date.now(); calCache.data = data;
   return data;
 }
+// 予定 1 件の種類と、会議に数えるか（dayLoad と、確かめる画面で同じ決まりを使う）
+function eventKind(e) {
+  if (e.focus && !e.allDay) return { label: '作業の枠（件名の言葉で判定）', counted: false };
+  if (![1, 2, 3].includes(e.busy)) return { label: e.busy === 4 ? '別の場所で作業' : '空き時間', counted: false };
+  const resp = { 0: '自分の予定', 1: '自分が主催', 2: '仮承諾', 3: '承諾', 4: '辞退', 5: '未返信' }[e.response ?? 0] || '会議';
+  if (e.allDay) return { label: `終日（${e.busy === 3 ? '外出・休み' : resp}）`, counted: false, allDay: true };
+  if (e.response != null && ![0, 1, 3].includes(e.response)) return { label: resp, counted: false };
+  if (e.response != null && e.response !== 0 && e.busy === 1) return { label: `${resp}（予定表では仮）`, counted: false };
+  return { label: e.busy === 3 ? `${resp}・外出` : resp, counted: true };
+}
 function dayLoad(events, day) {
   const hpd = CONFIG.hoursPerDay || 8, w = CONFIG.workday || { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] };
   const at = hm => { const [hh, mm] = hm.split(':').map(Number); const d = new Date(day); d.setHours(hh, mm, 0, 0); return d.getTime(); };
@@ -4020,8 +4049,7 @@ function dayLoad(events, day) {
   for (const e of events || []) {
     if (![1, 2, 3].includes(e.busy)) continue;   // 空き・別の場所で作業 は数えない
     // 出ると決めた予定だけ数える: 自分の予定（会議ではない）・自分が主催・承諾。仮承諾・未返信・辞退は数えない
-    if (e.response != null && ![0, 1, 3].includes(e.response)) continue;
-    if (e.response != null && e.response !== 0 && e.busy === 1) continue;
+    if (!e.focus && !e.allDay && !eventKind(e).counted) continue;
     if (e.focus && !e.allDay) {   // 自分で確保した作業の枠は会議ではない（作業に使える時間のまま）
       const a = Math.max(new Date(e.start).getTime(), ws), b = Math.min(new Date(e.end).getTime(), we);
       if (b > a) focus += (b - a) / 3600000;
@@ -4053,7 +4081,7 @@ function calendarChip() {
     for (let d = startOfToday(); days.length < 5; d = addDays(d, 1)) if (!isOffDay(d)) days.push(d);
     const loads = days.map(d => ({ d, ...dayLoad(data.events, d) }));
     const hpd = CONFIG.hoursPerDay || 8;
-    const chip = (x, label) => h('span', { class: 'chip cal' + (x.avail <= hpd / 2 ? ' busy' : '') },
+    const chip = (x, label) => h('button', { type: 'button', class: 'chip cal' + (x.avail <= hpd / 2 ? ' busy' : ''), onclick: () => openCalendar(data, loads) },
       `${label} `, x.off ? h('b', {}, 'お休み') : [`会議 ${fmtH(x.meeting)} → 作業 `, h('b', {}, fmtH(x.avail))],
       h('i', { class: 'cal-bar' }, h('i', { style: `width:${Math.min(100, (x.meeting / hpd) * 100)}%` })));
     el.title = `従来の Outlook の予定から（承諾した会議・自分が主催の会議・自分の予定だけを数えます。仮承諾・未返信・辞退は数えません。件名に「${(CONFIG.focusWords || []).join('・')}」がある予定は作業の枠として会議に数えません。件名は外に出しません）\n`
@@ -4063,6 +4091,34 @@ function calendarChip() {
     [...el.querySelectorAll('.chip')].forEach(c => { c.title = el.title; });
   }).catch(e => { el.replaceChildren(h('span', { class: 'chip cal none', title: e.message }, 'Outlook を読めません')); });
   return el;
+}
+
+// 予定の中身を確かめる画面（これから 5 営業日。1 件ずつ時間・種類・会議に数えたか。件名は出さない）
+function openCalendar(data, loads) {
+  const box = $('exportBody');
+  const hm = iso => { const d = new Date(iso); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const w = CONFIG.workday || {};
+  const days = loads.map(x => {
+    const s0 = new Date(x.d), e0 = addDays(x.d, 1);
+    const evs = (data.events || []).filter(e => new Date(e.start) < e0 && new Date(e.end) > s0).sort((a, b) => new Date(a.start) - new Date(b.start));
+    return h('div', { class: 'cal-day' },
+      h('div', { class: 'cal-head' }, h('b', {}, jpDate(x.d)),
+        h('span', {}, x.off ? 'お休み' : `会議 ${fmtH(x.meeting)} ／ 作業に使える ${fmtH(x.avail)}${x.focus ? `（うち作業の枠 ${fmtH(x.focus)}）` : ''}`)),
+      evs.length
+        ? h('ul', {}, evs.map(e => { const k = eventKind(e);
+            return h('li', { class: k.counted ? 'on' : 'off' },
+              h('span', { class: 't' }, e.allDay ? '終日' : `${hm(e.start)}〜${hm(e.end)}`),
+              h('span', { class: 'k' }, k.label),
+              h('span', { class: 'c' }, k.counted ? '会議に数える' : '数えない')); }))
+        : h('p', { class: 'hint' }, '予定はありません'));
+  });
+  box.replaceChildren(
+    h('h2', {}, 'これから 5 日の予定（Outlook）'),
+    h('p', { class: 'hint' }, `定時 ${w.start || '8:30'}〜${w.end || '17:30'}（昼休み ${(w.lunch || ['12:00', '13:00']).join('〜')} は除く）の中で、「会議に数える」予定の時間を重ならないように足しています。件名はここにも出しません（時間で Outlook と見比べてください）。`),
+    h('div', { class: 'cal-days' }, days),
+    h('p', { class: 'hint' }, '数えるのは、承諾した会議・自分が主催の会議・自分の予定。仮承諾・未返信・辞退、件名に「' + (CONFIG.focusWords || []).join('・') + '」がある作業の枠、空き時間は数えません。予定は 10 分ごとに読み直します。'),
+    h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる')));
+  $('exportDlg').hidden = false;
 }
 
 /* ---------- 今週の振り返り（金曜に最初に開いたとき、自動で 1 回出す） ----------

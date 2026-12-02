@@ -482,6 +482,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .dialog.export { width: min(860px, 100%); }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
+.summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.summary-row2 .sp { flex: 1; }
 .export-text.imp { min-height: 22vh; }
 .export-page { display: flex; gap: 10px; align-items: center; font-size: 13px; }
 .import-preview { display: flex; flex-direction: column; gap: 8px; max-height: 30vh; overflow: auto; }
@@ -515,7 +517,18 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
 .chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .cal-ctl { display: inline-flex; gap: 6px; }
-.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); }
+.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); font: inherit; font-size: inherit; cursor: pointer; }
+.cal-days { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.cal-day { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cal-head { display: flex; gap: 12px; align-items: baseline; font-size: 13px; }
+.cal-head span { color: var(--ink-2); }
+.cal-day ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.cal-day li { display: flex; gap: 10px; }
+.cal-day li .t { font-family: var(--font-num); min-width: 8.5em; }
+.cal-day li .k { flex: 1; }
+.cal-day li .c { font-size: 12px; }
+.cal-day li.on .c { color: var(--soon); font-weight: 700; }
+.cal-day li.off { color: var(--ink-3); }
 .chip.cal b { color: var(--ok); }
 .chip.cal.busy b { color: var(--soon); }
 .chip.cal.none { color: var(--ink-3); }

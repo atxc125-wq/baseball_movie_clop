@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "19.5"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "19.6"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -213,6 +213,8 @@ redmine_kanban/
 - **今週の振り返り（v19.2）**: 個人ボードのサマリーに `今週の振り返り`。金曜に自分のボードを最初に開いたとき自動で 1 回（localStorage `designBoard.reviewSeen` = 週の月曜）。中身: 月曜〜今日に完了した仕事（完了日は変更履歴、点は月間ポイントと同じ計算）、数字のタイル 6 つ（やり遂げた仕事・早く終えた（締切 3 日以上前）・初めての仕事・記録した作業時間・人の仕事を手伝った時間（担当が自分でないチケットへの記録）・今週のポイント）、ひとことのまとめ（件数・早く終えた件数・手伝った時間・おつかれさまでした）、やり遂げた仕事の一覧（日付・件名・早期のタグ・初めて・点）、来週（月〜金）が締切の仕事（今終われば +○pt）、ふり返りの問い 3 つ（手ごたえ・時間がかかったところ・来週の最初の一歩）のメモ欄（送らない。`メモをコピー`）、`来週もよろしく！` で閉じる。
 
 - **今日・明日の作業に使える時間（v19.3）**: 自分のボードのサマリーに `今日 会議 5h → 作業 3h`、`明日 …`（CONFIG.outlook が false なら出さない）。`CONFIG.workday`（既定 08:30〜17:30、昼休み 12:00〜13:00）の中で、BusyStatus 1〜3（仮・予定あり・外出）のうち返事が 0・1・3 のもの（仮承諾・未返信・辞退は数えない。会議で BusyStatus が仮のものも数えない）の時間帯を重ねずに足し（`focus` の予定＝CONFIG.focusWords（既定: 作業時間・作業枠・準備・集中・ブロック・Focus）が件名にある自分の作業の枠は会議に数えず、ツールチップに「うち作業の枠 ○h」）、昼休みとの重なりを引いて 0.5h 単位。作業に使える = hoursPerDay − 会議（0 未満は 0）。定時をまるごと覆う終日の外出はお休み（0h）。使える時間が半日以下なら黄色。小さなバーで会議の割合。ツールチップに 5 営業日分。読めないとき「Outlook 未起動」「Outlook を読めません」（新しい Outlook では使えない旨をツールチップに）、Windows 以外・直接接続では出さない。モックは今日 5h・明日 1h・明後日お休み。振り返りのメモは localStorage `designBoard.reviewNotes.<uid>.<週の月曜>` に入力のたびに保存し、先週の 3 つめ（来週の最初の一歩）を「先週決めた最初の一歩: …」として出す。
+
+- **v19.6**: 個人ボードのサマリーを 2 行に。2 行目（`.summary-row2`）に今日・明日の予定（自分のボードだけ）と、右寄せで `AI で課題バラシ` `AI の答えを取り込む` `一覧をテキストに`。予定のチップを押すと「これから 5 日の予定（Outlook）」: 日ごとに合計（会議・作業に使える・うち作業の枠）と、その日にかかる予定 1 件ずつ（時間 or 終日・種類（自分の予定／自分が主催／承諾／仮承諾／未返信／辞退／作業の枠／空き時間／別の場所で作業／終日）・会議に数える／数えない）。件名は出さない。種類と数える／数えないは `eventKind(e)` にまとめ、計算（`dayLoad`）と同じ決まりを使う。
 
 ### 5.6 並び順と自分の作業順
 - 並び順の切り替え（サマリーの右、localStorage `designBoard.boardSort`）: `並び: いつもの順` / `並び: 余裕が少ない順`（値 `mine` / `slack`。古い値 `deadline` は `slack` とみなす）。
@@ -870,6 +872,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .dialog.export { width: min(860px, 100%); }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
+.summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.summary-row2 .sp { flex: 1; }
 .export-text.imp { min-height: 22vh; }
 .export-page { display: flex; gap: 10px; align-items: center; font-size: 13px; }
 .import-preview { display: flex; flex-direction: column; gap: 8px; max-height: 30vh; overflow: auto; }
@@ -903,7 +907,18 @@ a.btn { text-decoration: none; display: inline-block; }
 .pts-list b { font-family: var(--font-num); color: var(--ok); }
 .chip.review-chip { cursor: pointer; font: inherit; font-size: inherit; background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .cal-ctl { display: inline-flex; gap: 6px; }
-.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); }
+.chip.cal { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); font: inherit; font-size: inherit; cursor: pointer; }
+.cal-days { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.cal-day { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cal-head { display: flex; gap: 12px; align-items: baseline; font-size: 13px; }
+.cal-head span { color: var(--ink-2); }
+.cal-day ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.cal-day li { display: flex; gap: 10px; }
+.cal-day li .t { font-family: var(--font-num); min-width: 8.5em; }
+.cal-day li .k { flex: 1; }
+.cal-day li .c { font-size: 12px; }
+.cal-day li.on .c { color: var(--soon); font-weight: 700; }
+.cal-day li.off { color: var(--ink-3); }
 .chip.cal b { color: var(--ok); }
 .chip.cal.busy b { color: var(--soon); }
 .chip.cal.none { color: var(--ink-3); }
@@ -1384,7 +1399,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
-      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。</p>
+      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。予定を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられます。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1513,6 +1528,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.6</b><span>2026-12-02</span></dt>
+        <dd><ul><li>予定（Outlook）を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられるようにしました</li><li>予定と「AI で課題バラシ」のボタンを、ボードの上の 2 行目に移しました</li></ul></dd>
         <dt><b>v19.5</b><span>2026-12-02</span></dt>
         <dd><ul><li>Outlook の会議は、承諾したもの・自分が主催のもの・自分の予定だけを数えるようにしました（仮承諾・未返信・辞退は数えない）</li></ul></dd>
         <dt><b>v19.4</b><span>2026-12-02</span></dt>
