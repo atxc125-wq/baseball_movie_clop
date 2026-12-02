@@ -363,7 +363,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
 .dash .tile .k { color: var(--ink-2); font-size: 14px; }
@@ -491,6 +492,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .import-preview .imp-notes { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .import-preview .imp-m { margin-left: 8px; color: var(--ink-3); font-size: 12px; }
 .mail .flag-mark { color: var(--soon); font-weight: 700; }
+.chip.pts { cursor: pointer; background: var(--ok-bg); color: var(--ok); border-color: transparent; font: inherit; font-size: inherit; }
+.card .pt-hint { font-size: 11px; color: var(--ok); white-space: nowrap; }
+.card .pt-hint.gone { color: var(--ink-3); }
+.toast.ask.done { border-color: var(--ok); }
+.toast.ask .cheer { flex: 1 1 100%; color: var(--ok); }
+.toast.ask .cheer b { font-family: var(--font-num); font-size: 16px; margin-right: 6px; }
+.toast.ask .cheer small { color: var(--ink-3); font-size: 11px; }
+.toast.ask .chips button.growth { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); font-family: var(--font-ui); }
+.pts-head { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; }
+.pts-head div { display: flex; flex-direction: column; font-size: 12px; color: var(--ink-2); }
+.pts-head b { font-family: var(--font-num); font-size: 26px; color: var(--ok); font-weight: 500; }
+.pts-head b.prev { color: var(--ink-2); font-size: 20px; }
+.pts-head .up { color: var(--ok); font-weight: 700; } .pts-head .down { color: var(--ink-3); }
+.pts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.pts-list li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 4px 0; font-size: 13px; }
+.pts-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.pts-list .t { flex: 1; min-width: 0; }
+.pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
+.pts-list b { font-family: var(--font-num); color: var(--ok); }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -939,6 +959,15 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>月間ポイント</h3>
+      <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
+      <ul>
+        <li>基本：予定工数 × 10pt（予定工数がなければ 10pt。<strong>予定工数を入れておくと点が増えます</strong>）</li>
+        <li>締切ボーナス：締切の 7 日以上前に完了 <strong>+100pt</strong>、3 日以上前 +50pt、締切までに +20pt。カードに「今終われば +50pt」と出ます（遅れてもマイナスにはしません）</li>
+        <li>効率化：実績の作業時間が予定工数以内なら +20%。業務改善の仕事は ×1.5</li>
+        <li>成長：完了したときに出る <span class="ui">初めてやった仕事 +50pt</span> を押すと +50pt</li>
+      </ul>
+      <p>残業すると点が増える、ということにならないよう、かけた時間ではなく「予定工数（仕事の大きさ）」を元にしています。</p>
       <h3>毎週・毎月の仕事（繰り返し）</h3>
       <p>週報や月次の集計など、毎回同じ仕事は、編集画面の <span class="ui">繰り返し</span> で「毎週」か「毎月」を選んでおきます。カードに <span class="ui">↻毎週</span> と出て、<strong>担当完了にすると次回分が自動でできます</strong>（締切・作業完了予定も 1 週・1 か月先）。遅れて完了したときは、締切が今日より後になるところまで送ります。間違えて作ったときは、お知らせの <span class="ui">取り消す</span> で中止にできます。</p>
       <h3>「すでに関連したチケットがあります」と言われたら</h3>
@@ -1058,6 +1087,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19</b><span>2026-12-02</span></dt>
+        <dd><ul><li>月間ポイントを追加：完了した仕事に点が付きます（予定工数 × 10pt、早く終えるほど締切ボーナス、効率化・業務改善・初めての仕事も加点）。個人ボードに「今月 ○pt」、全体タブにチームの合計。カードには「今終われば +50pt」</li></ul></dd>
         <dt><b>v18.7</b><span>2026-12-02</span></dt>
         <dd><ul><li>未整理の振り分けにも「★ 優先してほしい」を追加（人数分作るときは全員分に付きます）。一覧にも ★優先 を表示</li></ul></dd>
         <dt><b>v18.6</b><span>2026-12-02</span></dt>
@@ -1273,8 +1304,13 @@ const ALL_MEMBERS_RX = /[（(]\s*全員\s*[）)]\s*$/;
 // 繰り返しのタスク: 説明の最後の行に「繰り返し: 毎週」「繰り返し: 毎月」と書く（Redmine の設定を変えずに済むように）
 const REPEAT_RX = /(?:^|\n)[ \t]*繰り返し[ \t]*[:：][ \t]*(毎週|毎月)[ \t]*(?=\n|$)/;
 const repeatOf = issue => { const m = REPEAT_RX.exec((issue && issue.description) || ''); return m ? (m[1] === '毎週' ? 'week' : 'month') : null; };
-const stripRepeat = desc => (desc || '').replace(new RegExp(REPEAT_RX.source, 'g'), '').replace(/\s+$/, '');
+const stripRepeat = desc => (desc || '').replace(new RegExp(REPEAT_RX.source, 'g'), '').replace(/(?:^|\n)[ \t]*初めての仕事[ \t]*[:：][ \t]*はい[ \t]*(?=\n|$)/g, '').replace(/\s+$/, '');
 const withRepeat = (desc, kind) => { const d = stripRepeat(desc); return kind ? `${d}${d ? '\n\n' : ''}繰り返し: ${kind === 'week' ? '毎週' : '毎月'}` : d; };
+// 成長: 「初めてやった仕事」の印。説明の最後の行に「初めての仕事: はい」と書く（月間ポイント +50）
+const GROWTH_RX = /(?:^|\n)[ \t]*初めての仕事[ \t]*[:：][ \t]*はい[ \t]*(?=\n|$)/;
+const hasGrowth = issue => GROWTH_RX.test((issue && issue.description) || '');
+const withGrowth = (desc, on) => { const d = (desc || '').replace(new RegExp(GROWTH_RX.source, 'g'), '').replace(/\s+$/, ''); return on ? `${d}${d ? '\n\n' : ''}初めての仕事: はい` : d; };
+
 // k 回分先の日付（毎月は月末を越えないように: 1/31 → 2/28）
 function shiftDate(d, kind, k) {
   if (!d) return null;
@@ -1490,6 +1526,10 @@ function createMockApi(getMockUserId) {
       entries.push(e);
       return clone(e);
     },
+    async issuesUpdatedSince(userId, iso) {
+      await wait(120);
+      return [...db.values()].filter(i => i.assigned_to && i.assigned_to.id === userId && isoDate(new Date(i.updated_on)) >= iso).map(clone);
+    },
     async issuesTouchedOn(userId, date) {
       await wait(120);
       return [...db.values()].filter(i => i.assigned_to && i.assigned_to.id === userId && isoDate(new Date(i.updated_on)) === date).map(clone);
@@ -1702,6 +1742,10 @@ function createRedmineApi(baseUrl, apiKey) {
         throw new Error(`#${issueId} の作業時間は、担当者ではなくあなた（${j.time_entry.user.name}）の時間として記録されました。この Redmine ではほかの人の時間として記録できません。必要なら Redmine で直してください`);
       }
       return j.time_entry;
+    },
+    // その人の担当で、指定日以降に更新されたもの（完了したものも）。月間ポイントの集計用
+    async issuesUpdatedSince(userId, iso) {
+      return allIssues(`assigned_to_id=${userId}&status_id=*&updated_on=${encodeURIComponent('>=' + iso)}`);
     },
     async issuesTouchedOn(userId, date) {
       return allIssues(`assigned_to_id=${userId}&status_id=*&updated_on=${encodeURIComponent(`><${date}|${date}`)}`);
@@ -2031,6 +2075,11 @@ function renderCard(issue) {
         return h('span', { class: 'slack' + (sl < 0 ? ' neg' : sl <= 1 ? ' low' : ''), title: '余裕 = 締切までの営業日数 − 残りの作業日数（予定工数と進捗から）' }, `余裕 ${sl}日`);
       })(),
       due.plan ? h('span', { class: 'plan' + (due.over ? ' over' : ''), title: 'Redmine の期日（作業完了予定）' }, due.over ? `${due.plan} 締切超え` : due.plan) : null,
+      ['todo', 'doing'].includes(col) && parseTitle(issue.subject).deadline ? (() => {   // 早く終えるほど点が増えることを見せる（期限を意識できるように）
+        const eb = earlyBonus(issue, startOfToday());
+        return h('span', { class: 'pt-hint' + (eb.pt ? '' : ' gone'), title: '締切の 7 日以上前に完了 +100pt、3 日以上前 +50pt、締切までに +20pt' },
+          eb.pt ? `今終われば +${eb.pt}pt` : '締切ボーナスなし');
+      })() : null,
       h('span', { class: `due ${due.cls}` }, due.text)),
     progress);
 }
@@ -2331,6 +2380,7 @@ function renderSummary(visible) {
     (() => { const n = visible.filter(isStale).length;
       return h('span', { class: 'chip' + (n ? ' soon' : ''), title: `進捗が${CONFIG.staleDays}営業日以上動いていない進行中の仕事` }, '止まっている', h('b', {}, n)); })(),
     h('span', { class: 'chip' }, '確認待ち', h('b', {}, waiting)),
+    pointsChip(state.view),
     (() => { const lv = upcomingLeaves(state.view);   // これから2週間の休み（Lychee のマイルストーンから）
       return lv.length ? h('span', { class: 'chip leave', title: lv.map(x => `${leaveText(x)}（${x.name}）`).join('\n') },
         '休み', h('b', {}, lv.slice(0, 3).map(leaveText).join('・') + (lv.length > 3 ? ` ほか${lv.length - 3}日` : ''))) : null; })(),
@@ -2653,6 +2703,15 @@ function renderTogether() {
   ];
 }
 
+// チームの今月のポイント（合計だけ。人ごとの順位は出さない）
+function teamPointsTile() {
+  const v = h('span', { class: 'v' }, '…');
+  const el = h('div', { class: 'tile pts' }, v, h('span', { class: 'k' }, 'チームの今月のポイント'));
+  Promise.all(CONFIG.members.map(m => monthPoints(m.id).then(r => r.total).catch(() => 0)))
+    .then(xs => { v.textContent = `${xs.reduce((a, b) => a + b, 0).toLocaleString()}pt`; });
+  return el;
+}
+
 function renderDashboard() {
   const today = startOfToday();
   const pastDays = weekdaysFrom(today, -1, 10).reverse();      // 今日を含む過去の平日 10 日
@@ -2679,7 +2738,8 @@ function renderDashboard() {
       tile(thisWeek, '今週の締切'),
       tile(stats.reduce((n, s) => n + s.doneTotal, 0), '2週間で完了'),
       tile(fever.filter(r => r.zone === 'r').length, '日程の見直しが必要な仕事', true),
-      tile(state.team.filter(isStale).length, `止まっている仕事（${CONFIG.staleDays}営業日以上）`, true)),
+      tile(state.team.filter(isStale).length, `止まっている仕事（${CONFIG.staleDays}営業日以上）`, true),
+      teamPointsTile()),
     h('div', { class: 'main' },
       h('section', { class: 'panel', 'aria-label': 'メンバーの状況' },
         h('div', { class: 'panel-head' },
@@ -2887,7 +2947,7 @@ function issueFields(issue, prefix, opts = {}) {
       subject: buildTitle(el.subject.value.trim(), deadlineDate()),
       ...(el.version.value ? { fixed_version_id: Number(el.version.value) } : {}),
       assigned_to_id: assignees()[0] ?? (opts.parent ? '' : undefined),   // 親タスクは担当なしにできる（'' で外す）
-      description: withRepeat(el.desc.value, el.repeat.value),
+      description: withGrowth(withRepeat(el.desc.value, el.repeat.value), hasGrowth(issue)),   // 「初めての仕事」の印は残す
       due_date: el.plan.value || null,
     }),
     // 保存できたら画面側のチケットにも反映する
@@ -3291,7 +3351,8 @@ async function triageDone(issue, f) {
   } } });
   // 済ませた仕事の作業時間も、ついでに記録できるように
   const doneIssue = { ...issue, subject: fields.subject, assigned_to: who ? { id: who.id, name: who.name } : { id: fields.assigned_to_id, name: '' } };
-  if (settings.askHours !== false && isTeamMember(fields.assigned_to_id)) askHours(doneIssue, st.name);
+  if (settings.askHours !== false && isTeamMember(fields.assigned_to_id)) askHours({ ...doneIssue, estimated_hours: issue.estimated_hours, fixed_version: issue.fixed_version }, st.name, true);
+  clearPoints(fields.assigned_to_id);
 }
 
 async function dismissInbox(issue) {
@@ -3619,7 +3680,7 @@ async function makeNextRepeat(issue) {
   const todo = statusForColumn('todo');
   const iso = d => (d ? isoDate(d) : undefined);
   const fields = {
-    subject, description: issue.description || '',
+    subject, description: withGrowth(issue.description || '', false),   // 次回分は「初めて」ではない
     ...(todo ? { status_id: todo } : {}),
     ...(issue.assigned_to ? { assigned_to_id: issue.assigned_to.id } : {}),
     ...(issue.fixed_version ? { fixed_version_id: issue.fixed_version.id } : {}),
@@ -3660,7 +3721,7 @@ async function changeStatus(id, statusId, { undoable = false } = {}) {
     const undo = undoable ? () => changeStatus(id, prev.status.id) : null;
     toast(`#${id} を「${next.name}」にしました`, { action: undo && { label: '元に戻す', run: undo } });
     if (issue.parent) syncParentsAndReport(issue.parent.id);
-    if (settings.askHours !== false && issue.assigned_to && isTeamMember(issue.assigned_to.id) && ['doing', 'done'].includes(next.col)) askHours(issue, next.name);
+    if (settings.askHours !== false && issue.assigned_to && isTeamMember(issue.assigned_to.id) && ['doing', 'done'].includes(next.col)) askHours(issue, next.name, next.col === 'done' && !isDoneCol((statusById[prev.status.id] || {}).col));
     if (!isDoneCol(statusById[prev.status.id] && statusById[prev.status.id].col) && isDoneCol(next.col)) makeNextRepeat(issue);
     if (settings.askPass !== false && next.col === 'done' && !isDoneCol((statusById[prev.status.id] || {}).col)) askPass(issue);
   } catch (e) {
@@ -3775,6 +3836,104 @@ async function recordHours(issueId, hours, spentOn, comments, forUser) {
 }
 const firstName = u => u.name.split(/[ 　]/)[0];   // 「高橋 健」→「高橋」
 
+/* ---------- 月間ポイント（完了した仕事に点を付けて、楽しく・期限を意識できるように） ----------
+ *  1 件の点 = 基本点（予定工数 × 10pt。予定工数がなければ 10pt）
+ *    ×1.5 … バージョンが「業務改善」の仕事
+ *    +20% … 効率化: 実績の作業時間が予定工数以内
+ *    +100 / +50 / +20 … 締切（件名の【M/D】）の 7 日以上前 / 3 日以上前 / 締切までに完了。過ぎたら 0（マイナスにはしない）
+ *    +50 … 成長: 初めてやった仕事（完了したときに 1 タップ）
+ *  人ごとの順位は出さない（自分の点とチームの合計だけ）。Redmine の完了日・予定工数・作業時間から計算するので、別に保存しない
+ */
+function earlyBonus(issue, doneDate) {
+  const dl = parseTitle(issue.subject).deadline;
+  if (!dl || !doneDate) return { pt: 0, label: '' };
+  const n = Math.round((dl - parseDate(isoDate(doneDate))) / DAY);
+  if (n >= 7) return { pt: 100, label: `締切の${n}日前` };
+  if (n >= 3) return { pt: 50, label: `締切の${n}日前` };
+  if (n >= 0) return { pt: 20, label: n ? `締切の${n}日前` : '締切当日' };
+  return { pt: 0, label: `締切を${-n}日過ぎて完了` };
+}
+function pointsFor(issue, doneDate, spent) {
+  const est = issue.estimated_hours;
+  const parts = [];
+  let base = est ? Math.round(est * 10) : 10;
+  parts.push(est ? `予定${fmtH(est)} ${base}` : '予定工数なし 10');
+  if (issue.fixed_version && /業務改善/.test(issue.fixed_version.name)) { base = Math.round(base * 1.5); parts.push('業務改善 ×1.5'); }
+  let total = base;
+  if (est && spent != null && spent > 0 && spent <= est) { const e = Math.round(base * 0.2); total += e; parts.push(`効率化 +${e}`); }
+  const eb = earlyBonus(issue, doneDate);
+  if (eb.pt) parts.push(`${eb.label} +${eb.pt}`); else if (eb.label) parts.push(eb.label);
+  total += eb.pt;
+  if (hasGrowth(issue)) { total += 50; parts.push('初めて +50'); }
+  return { total, parts };
+}
+// 今完了したら何点か（カードの「今終われば +50pt」と、完了したときのお知らせ用。効率化は作業時間が分からないので入れない）
+const pointsIfDoneToday = issue => pointsFor(issue, startOfToday(), null);
+
+const pointsCache = new Map();   // `${uid}|${YYYY-MM}` → { total, rows }
+async function monthPoints(uid, offset = 0) {
+  const t = startOfToday();
+  const first = new Date(t.getFullYear(), t.getMonth() - offset, 1), last = new Date(t.getFullYear(), t.getMonth() - offset + 1, 0);
+  const key = `${uid}|${isoDate(first).slice(0, 7)}`;
+  if (pointsCache.has(key)) return pointsCache.get(key);
+  const list = (await api.issuesUpdatedSince(uid, isoDate(first))).filter(i => statusById[i.status.id] && isDoneCol(colOf(i)));
+  const rows = [];
+  for (let k = 0; k < list.length; k += 4) {
+    await Promise.all(list.slice(k, k + 4).map(async i => {
+      let at = i.updated_on, spent = null;
+      try { at = completedAt(await api.issueJournals(i.id)) || i.updated_on; } catch (_) { /* 更新日で */ }
+      const d = parseDate(isoDate(new Date(at)));
+      if (d < first || d > last) return;
+      try { spent = (await api.issueDetail(i.id)).spent_hours ?? null; } catch (_) { /* 効率化は数えない */ }
+      rows.push({ issue: i, date: d, ...pointsFor(i, d, spent) });
+    }));
+  }
+  rows.sort((a, b) => b.date - a.date);
+  const res = { total: rows.reduce((n, r) => n + r.total, 0), rows, label: `${first.getMonth() + 1}月` };
+  pointsCache.set(key, res);
+  return res;
+}
+const clearPoints = uid => { for (const k of [...pointsCache.keys()]) if (!uid || k.startsWith(`${uid}|`)) pointsCache.delete(k); };
+
+// 個人ボードのサマリーに出す「今月 340pt」（裏で計算して、できたら差し替える）
+function pointsChip(uid) {
+  const el = h('button', { type: 'button', class: 'chip pts', title: '今月完了した仕事のポイント（押すと内訳）', onclick: () => openPoints(uid) }, '今月 ', h('b', {}, '…'), 'pt');
+  monthPoints(uid).then(r => { el.querySelector('b').textContent = r.total.toLocaleString(); }).catch(() => { el.querySelector('b').textContent = '–'; });
+  return el;
+}
+async function openPoints(uid) {
+  const box = $('exportBody');
+  const who = memberList().find(m => m.id === uid);
+  box.replaceChildren(h('h2', {}, `${who ? who.name.split(/[ 　]/)[0] + 'さんの' : ''}月間ポイント`), h('div', { class: 'loading' }, '計算しています…'));
+  $('exportDlg').hidden = false;
+  let now, prev;
+  try { [now, prev] = await Promise.all([monthPoints(uid, 0), monthPoints(uid, 1)]); }
+  catch (e) { box.replaceChildren(h('h2', {}, '計算できませんでした'), h('p', { class: 'test-result ng' }, e.message)); return; }
+  const diff = now.total - prev.total;
+  box.replaceChildren(
+    h('h2', {}, `${who ? who.name.split(/[ 　]/)[0] + 'さんの' : ''}月間ポイント`),
+    h('div', { class: 'pts-head' },
+      h('div', {}, h('span', {}, `${now.label}（今月）`), h('b', {}, `${now.total.toLocaleString()}pt`)),
+      h('div', {}, h('span', {}, `${prev.label}（先月）`), h('b', { class: 'prev' }, `${prev.total.toLocaleString()}pt`)),
+      h('div', { class: diff >= 0 ? 'up' : 'down' }, diff >= 0 ? `先月より +${diff}pt` : `先月より ${diff}pt`)),
+    now.rows.length
+      ? h('ul', { class: 'pts-list' }, now.rows.map(r => h('li', {},
+          h('span', { class: 'd' }, jpDate(r.date)),
+          h('span', { class: 't' }, `#${r.issue.id} ${parseTitle(r.issue.subject).text}`, h('small', {}, r.parts.join(' ／ '))),
+          h('b', {}, `+${r.total}`))))
+      : h('p', { class: 'hint' }, 'まだ今月完了した仕事はありません。'),
+    h('p', { class: 'hint' }, '点の付け方: 予定工数 × 10pt（予定工数がなければ 10pt）。業務改善の仕事は ×1.5、実績が予定以内なら +20%、締切の 7 日以上前に完了 +100・3 日以上前 +50・締切までに +20、初めてやった仕事 +50。遅れてもマイナスにはしません。人ごとの順位は出しません。'),
+    h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeExport }, '閉じる')));
+}
+// 「初めてやった仕事」の印を付ける（完了したときの 1 タップ）
+async function markGrowth(issue) {
+  const fresh = await api.getIssue(issue.id);
+  if (hasGrowth(fresh)) return;
+  await api.updateIssue(issue.id, { description: withGrowth(fresh.description || '', true) });
+  issue.description = withGrowth(fresh.description || '', true);
+  clearPoints(issue.assigned_to && issue.assigned_to.id);
+}
+
 // 担当完了にしたとき「次の人に回す」を聞く（検図・承認など、フローで次の人に渡す仕事向け）。
 // 押した人の「進行中」に、同じ件名の仕事を作る（元の仕事の後ろにつなぐ）。押さなければ何もしない
 function askPass(issue) {
@@ -3826,10 +3985,10 @@ function askPass(issue) {
   setTimeout(close, 30000);
 }
 
-function askHours(issue, statusName) {
+function askHours(issue, statusName, done = false) {
   document.querySelectorAll('.toast.ask:not(.pass)').forEach(el => el.remove());   // 聞くのは最新の 1 件だけ
   const subject = parseTitle(issue.subject).text;
-  const el = h('div', { class: 'toast ask', role: 'status' });
+  const el = h('div', { class: 'toast ask' + (done ? ' done' : ''), role: 'status' });
   const close = () => el.remove();
   // 担当者の作業時間として記録する（上司が代わりに動かしたときも担当者の時間になる）
   const who = issue.assigned_to;
@@ -3841,14 +4000,25 @@ function askHours(issue, statusName) {
       toast(`#${issue.id} に ${fmtH(hrs)} を記録しました${other ? `（${firstName(who)}さんの作業時間）` : ''}`);
     } catch (e) { toast(`作業時間を記録できませんでした。${e.message}`, { error: true }); }
   };
-  el.append(
+  // 担当完了にしたとき: おつかれさま＋今回のポイント、「初めてやった仕事」の 1 タップ
+  const pts = done ? pointsIfDoneToday(issue) : null;
+  const growth = done && !hasGrowth(issue) ? h('button', { type: 'button', class: 'growth', onclick: async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await markGrowth(issue); b.textContent = '初めての仕事 +50pt ✓'; }
+    catch (err) { b.disabled = false; toast(`印を付けられませんでした。${err.message}`, { error: true }); }
+  } }, '初めてやった仕事 +50pt') : null;
+  el.append(...[
+    done ? h('span', { class: 'cheer' }, 'おつかれさまでした！ ', h('b', {}, `+${pts.total}pt`), h('small', {}, pts.parts.join(' ／ '))) : null,
     h('span', { class: 'q' }, `#${issue.id} `, h('b', {}, subject.length > 24 ? subject.slice(0, 24) + '…' : subject),
       other ? ` — ${firstName(who)}さんの今回の作業時間は？` : ' — 今回の作業時間は？'),
     h('span', { class: 'chips' },
       [...CONFIG.hourChoices, CONFIG.hoursPerDay].map(n => h('button', { type: 'button', onclick: () => pick(n) }, hoursLabel(n))),
-      h('button', { type: 'button', class: 'skip', onclick: close }, '記録しない')));
+      h('button', { type: 'button', class: 'skip', onclick: close }, '記録しない')),
+    growth ? h('span', { class: 'chips' }, growth) : null,
+  ].filter(Boolean));
   $('toasts').append(el);
-  setTimeout(close, 20000);
+  setTimeout(close, done ? 30000 : 20000);
+  if (done && who) clearPoints(who.id);
 }
 
 const hoursState = { tab: 'cal', date: null, month: 0, who: 'me', group: 'version', calWho: null };
@@ -4911,7 +5081,7 @@ async function bSetStatus(issue, statusId) {
     await api.updateIssue(issue.id, { status_id: before, ...(CONFIG.syncDoneRatio && b && b.ratio != null ? { done_ratio: b.ratio } : {}) });
   });
   // 仕事を進めたら、ボードと同じく担当者の作業時間を聞く
-  if (settings.askHours !== false && issue.assigned_to && state.me && isTeamMember(issue.assigned_to.id) && ['doing', 'done'].includes(next.col)) askHours(issue, next.name);
+  if (settings.askHours !== false && issue.assigned_to && state.me && isTeamMember(issue.assigned_to.id) && ['doing', 'done'].includes(next.col)) askHours(issue, next.name, next.col === 'done' && !isDoneCol((statusById[before] || {}).col));
   // 繰り返しのタスクを完了にしたら次回分（保存できたときだけ）
   const now = B.issues.get(issue.id);
   if (now && now.status.id === statusId && !isDoneCol((statusById[before] || {}).col) && isDoneCol(next.col)) {

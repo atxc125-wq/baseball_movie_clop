@@ -362,7 +362,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
 .dash .tile .k { color: var(--ink-2); font-size: 14px; }
@@ -490,6 +491,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .import-preview .imp-notes { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .import-preview .imp-m { margin-left: 8px; color: var(--ink-3); font-size: 12px; }
 .mail .flag-mark { color: var(--soon); font-weight: 700; }
+.chip.pts { cursor: pointer; background: var(--ok-bg); color: var(--ok); border-color: transparent; font: inherit; font-size: inherit; }
+.card .pt-hint { font-size: 11px; color: var(--ok); white-space: nowrap; }
+.card .pt-hint.gone { color: var(--ink-3); }
+.toast.ask.done { border-color: var(--ok); }
+.toast.ask .cheer { flex: 1 1 100%; color: var(--ok); }
+.toast.ask .cheer b { font-family: var(--font-num); font-size: 16px; margin-right: 6px; }
+.toast.ask .cheer small { color: var(--ink-3); font-size: 11px; }
+.toast.ask .chips button.growth { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); font-family: var(--font-ui); }
+.pts-head { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; }
+.pts-head div { display: flex; flex-direction: column; font-size: 12px; color: var(--ink-2); }
+.pts-head b { font-family: var(--font-num); font-size: 26px; color: var(--ok); font-weight: 500; }
+.pts-head b.prev { color: var(--ink-2); font-size: 20px; }
+.pts-head .up { color: var(--ok); font-weight: 700; } .pts-head .down { color: var(--ink-3); }
+.pts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.pts-list li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 4px 0; font-size: 13px; }
+.pts-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.pts-list .t { flex: 1; min-width: 0; }
+.pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
+.pts-list b { font-family: var(--font-num); color: var(--ok); }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }

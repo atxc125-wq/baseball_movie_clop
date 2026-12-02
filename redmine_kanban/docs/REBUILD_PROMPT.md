@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "18.7"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "19"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -205,6 +205,8 @@ redmine_kanban/
 - **v18.4**: 【バラシ結果】の仕事ごとに「目的: / 完了条件: / メモ:」（やりとりの要約、各 1 行）を作業の前に書かせ、「表やコードブロックにしない」「1 件バラすたびに必ず【バラシ結果】」を念押し。`parseBarashi` は `目的|完了条件|メモ|方針|気をつけたいこと: …` を notes に、`| 1 | 作業名 | 2h | 前 |` の表の行も作業として読む（作業がなくてメモだけの仕事も残す）。取り込みで何も読めなければ「取り込める形（【バラシ結果】）が見つかりませんでした…」と `形を直してもらう文をコピー`（`AI_REFORMAT`: ここまでの仕事を形どおりに出し直して、の文）。メモがあれば「目的・完了条件・メモを、元のチケットの説明に追記する」（既定オン）: `getIssue` で今の説明を読み、繰り返しの行を外して最後に「―― 課題バラシのメモ（日付）――」＋メモを足し、繰り返しの行を戻して保存。同じメモがもう入っていれば足さない。トースト「N 件の作業を作りました。M 件のチケットの説明にメモを追記しました」。
 
 - **v18.5**: 依頼文つきでバラす候補は「まだ大きい仕事」だけ: `withChildren` で子を持つ親（もうバラしたもの）と、予定工数が 2 × hoursPerDay 以内の作業を除く（除いた件数をダイアログに出す。さらに分けたいときは課題バラシの ＋）。5 件ずつの送りもこの残りで数える。<ほかの仕事> は 20 件まで。候補がなければ「いまバラす必要のある大きい仕事はありません」。
+
+- **月間ポイント（v19）**: 1 件 = 基本点（予定工数 × 10、なければ 10）→ バージョン名に「業務改善」なら ×1.5 → 実績（`issueDetail` の spent_hours）が予定以内なら +20%（基本点の）→ 締切（件名の【M/D】）と完了日の差で +100（7 日以上前）/ +50（3 日以上前）/ +20（締切まで）/ 0 → 説明に「初めての仕事: はい」があれば +50。マイナスはない。月の集計 `monthPoints(uid, offset)`: `issuesUpdatedSince(uid, 月初)`（`assigned_to_id` `status_id=*` `updated_on>=`）の完了の列のものを、変更履歴の完了日（`completedAt`）でその月に入るものだけ。結果は `${uid}|YYYY-MM` で控え、完了・印付けで消す。表示: 個人ボードのサマリーに `今月 ○pt`（押すと内訳ダイアログ: 今月・先月・差、1 件ずつ日付・件名・内訳・点、ルールの説明）、全体タブのタイル「チームの今月のポイント」（合計だけ、順位は出さない）、未着手・進行中で締切のあるカードに「今終われば +○pt」（なければ「締切ボーナスなし」）。担当完了にしたときの作業時間の問いに「おつかれさまでした！ +○pt（内訳）」と `初めてやった仕事 +50pt`（押すと説明の最後に「初めての仕事: はい」。編集画面の説明欄には出さず、保存しても残す。繰り返しの次回分には付けない）。
 
 ### 5.6 並び順と自分の作業順
 - 並び順の切り替え（サマリーの右、localStorage `designBoard.boardSort`）: `並び: いつもの順` / `並び: 余裕が少ない順`（値 `mine` / `slack`。古い値 `deadline` は `slack` とみなす）。
@@ -740,7 +742,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .new-version .pv { font-size: 12px; color: var(--ink-2); width: 100%; }
 /* ---------- ダッシュボード（上司だけ）: Teams の画面共有で読める大きさにする ---------- */
 .dash { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; font-size: 15px; }
-.dash .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash .tile.pts .v { color: var(--ok); }
 .dash .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: baseline; gap: 10px; }
 .dash .tile .v { font-family: var(--font-num); font-size: 30px; line-height: 1; }
 .dash .tile .k { color: var(--ink-2); font-size: 14px; }
@@ -868,6 +871,25 @@ a.btn { text-decoration: none; display: inline-block; }
 .import-preview .imp-notes { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .import-preview .imp-m { margin-left: 8px; color: var(--ink-3); font-size: 12px; }
 .mail .flag-mark { color: var(--soon); font-weight: 700; }
+.chip.pts { cursor: pointer; background: var(--ok-bg); color: var(--ok); border-color: transparent; font: inherit; font-size: inherit; }
+.card .pt-hint { font-size: 11px; color: var(--ok); white-space: nowrap; }
+.card .pt-hint.gone { color: var(--ink-3); }
+.toast.ask.done { border-color: var(--ok); }
+.toast.ask .cheer { flex: 1 1 100%; color: var(--ok); }
+.toast.ask .cheer b { font-family: var(--font-num); font-size: 16px; margin-right: 6px; }
+.toast.ask .cheer small { color: var(--ink-3); font-size: 11px; }
+.toast.ask .chips button.growth { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); font-family: var(--font-ui); }
+.pts-head { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; }
+.pts-head div { display: flex; flex-direction: column; font-size: 12px; color: var(--ink-2); }
+.pts-head b { font-family: var(--font-num); font-size: 26px; color: var(--ok); font-weight: 500; }
+.pts-head b.prev { color: var(--ink-2); font-size: 20px; }
+.pts-head .up { color: var(--ok); font-weight: 700; } .pts-head .down { color: var(--ink-3); }
+.pts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.pts-list li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 4px 0; font-size: 13px; }
+.pts-list .d { color: var(--ink-3); font-family: var(--font-num); min-width: 5.5em; }
+.pts-list .t { flex: 1; min-width: 0; }
+.pts-list .t small { display: block; color: var(--ink-3); font-size: 11px; }
+.pts-list b { font-family: var(--font-num); color: var(--ok); }
 .hours-who { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-bottom: 6px; }
 .hours-who button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 4px 12px; border-radius: 6px; }
 .hours-who button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
@@ -1321,6 +1343,15 @@ a.btn { text-decoration: none; display: inline-block; }
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>月間ポイント</h3>
+      <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
+      <ul>
+        <li>基本：予定工数 × 10pt（予定工数がなければ 10pt。<strong>予定工数を入れておくと点が増えます</strong>）</li>
+        <li>締切ボーナス：締切の 7 日以上前に完了 <strong>+100pt</strong>、3 日以上前 +50pt、締切までに +20pt。カードに「今終われば +50pt」と出ます（遅れてもマイナスにはしません）</li>
+        <li>効率化：実績の作業時間が予定工数以内なら +20%。業務改善の仕事は ×1.5</li>
+        <li>成長：完了したときに出る <span class="ui">初めてやった仕事 +50pt</span> を押すと +50pt</li>
+      </ul>
+      <p>残業すると点が増える、ということにならないよう、かけた時間ではなく「予定工数（仕事の大きさ）」を元にしています。</p>
       <h3>毎週・毎月の仕事（繰り返し）</h3>
       <p>週報や月次の集計など、毎回同じ仕事は、編集画面の <span class="ui">繰り返し</span> で「毎週」か「毎月」を選んでおきます。カードに <span class="ui">↻毎週</span> と出て、<strong>担当完了にすると次回分が自動でできます</strong>（締切・作業完了予定も 1 週・1 か月先）。遅れて完了したときは、締切が今日より後になるところまで送ります。間違えて作ったときは、お知らせの <span class="ui">取り消す</span> で中止にできます。</p>
       <h3>「すでに関連したチケットがあります」と言われたら</h3>
@@ -1440,6 +1471,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19</b><span>2026-12-02</span></dt>
+        <dd><ul><li>月間ポイントを追加：完了した仕事に点が付きます（予定工数 × 10pt、早く終えるほど締切ボーナス、効率化・業務改善・初めての仕事も加点）。個人ボードに「今月 ○pt」、全体タブにチームの合計。カードには「今終われば +50pt」</li></ul></dd>
         <dt><b>v18.7</b><span>2026-12-02</span></dt>
         <dd><ul><li>未整理の振り分けにも「★ 優先してほしい」を追加（人数分作るときは全員分に付きます）。一覧にも ★優先 を表示</li></ul></dd>
         <dt><b>v18.6</b><span>2026-12-02</span></dt>
