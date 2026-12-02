@@ -501,6 +501,9 @@ a.btn { text-decoration: none; display: inline-block; }
 .card .pt-hint { font-size: 11px; color: var(--ok); white-space: nowrap; }
 .card .pt-hint.gone { color: var(--ink-3); }
 .toast.ask.done { border-color: var(--ok); }
+.toast.ask .sofar { flex: 1 1 100%; font-size: 12px; color: var(--ink-2); }
+.toast.ask .sofar:empty { display: none; }
+.toast.ask .q-note { display: block; font-size: 11px; color: var(--ink-3); }
 .toast.ask .cheer { flex: 1 1 100%; color: var(--ok); }
 .toast.ask .cheer b { font-family: var(--font-num); font-size: 16px; margin-right: 6px; }
 .toast.ask .cheer small { color: var(--ink-3); font-size: 11px; }
@@ -1093,6 +1096,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.1</b><span>2026-12-02</span></dt>
+        <dd><ul><li>作業時間を聞くときに「これまでの記録 ○h ／ 予定 ○h」を出し、聞いているのは「今回の分」だと分かるようにしました（記録すると合計も出ます）</li></ul></dd>
         <dt><b>v19</b><span>2026-12-02</span></dt>
         <dd><ul><li>月間ポイントを追加：完了した仕事に点が付きます（予定工数 × 10pt、早く終えるほど締切ボーナス、効率化・業務改善・初めての仕事も加点）。個人ボードに「今月 ○pt」、全体タブにチームの合計。カードには「今終われば +50pt」</li></ul></dd>
         <dt><b>v18.7</b><span>2026-12-02</span></dt>
@@ -1210,7 +1215,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-02 11:27'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-02 11:31'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -3999,11 +4004,21 @@ function askHours(issue, statusName, done = false) {
   // 担当者の作業時間として記録する（上司が代わりに動かしたときも担当者の時間になる）
   const who = issue.assigned_to;
   const other = who && state.me && who.id !== state.me.id;
+  // これまでに記録した作業時間の合計（このチケットの実績）。完了のときは「今回の分」を足すと合計がいくつになるかも分かるように
+  let spentSoFar = null;
+  const sofar = h('span', { class: 'sofar' });
+  api.issueDetail(issue.id).then(d => {
+    spentSoFar = d.spent_hours || 0;
+    const est = issue.estimated_hours;
+    sofar.textContent = `これまでの記録 ${fmtH(spentSoFar)}${est ? ` ／ 予定 ${fmtH(est)}` : ''}${est && spentSoFar < est ? `（あと ${fmtH(est - spentSoFar)} 以内なら効率化 +20%）` : ''}`;
+  }).catch(() => { /* 出せなくても聞く */ });
   const pick = async hrs => {
     close();
     try {
       await recordHours(issue.id, hrs, isoDate(startOfToday()), `ボードから記録（${statusName}）`, who);
-      toast(`#${issue.id} に ${fmtH(hrs)} を記録しました${other ? `（${firstName(who)}さんの作業時間）` : ''}`);
+      const total = spentSoFar != null ? `（合計 ${fmtH(spentSoFar + hrs)}${issue.estimated_hours ? ` ／ 予定 ${fmtH(issue.estimated_hours)}` : ''}）` : '';
+      toast(`#${issue.id} に ${fmtH(hrs)} を記録しました${other ? `（${firstName(who)}さんの作業時間）` : ''}${total}`);
+      if (done && who) clearPoints(who.id);
     } catch (e) { toast(`作業時間を記録できませんでした。${e.message}`, { error: true }); }
   };
   // 担当完了にしたとき: おつかれさま＋今回のポイント、「初めてやった仕事」の 1 タップ
@@ -4016,7 +4031,9 @@ function askHours(issue, statusName, done = false) {
   el.append(...[
     done ? h('span', { class: 'cheer' }, 'おつかれさまでした！ ', h('b', {}, `+${pts.total}pt`), h('small', {}, pts.parts.join(' ／ '))) : null,
     h('span', { class: 'q' }, `#${issue.id} `, h('b', {}, subject.length > 24 ? subject.slice(0, 24) + '…' : subject),
-      other ? ` — ${firstName(who)}さんの今回の作業時間は？` : ' — 今回の作業時間は？'),
+      other ? ` — ${firstName(who)}さんの今回の作業時間は？` : ' — 今回の作業時間は？',
+      h('small', { class: 'q-note' }, done ? '（最後に作業した分だけ。これまでの分と合わせた合計が、この仕事にかかった時間になります）' : '（前回から今回までの分。合計は自動で足されます）')),
+    sofar,
     h('span', { class: 'chips' },
       [...CONFIG.hourChoices, CONFIG.hoursPerDay].map(n => h('button', { type: 'button', onclick: () => pick(n) }, hoursLabel(n))),
       h('button', { type: 'button', class: 'skip', onclick: close }, '記録しない')),

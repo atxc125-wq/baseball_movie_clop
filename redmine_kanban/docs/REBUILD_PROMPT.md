@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "19"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "19.1"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -275,6 +275,8 @@ redmine_kanban/
 - **前後以外のつながり**: Redmine は 2 つの間に関連を 1 つしか持てない。前後をつなぐのは `addPrecedes(from, to)`: 失敗して文言に すでに|既に|already|taken|存在 があれば `issueDetail(from)` の relations から相手が to のものを探し、あれば `err.existing = { rels, from, to }` と「#A と #B の間には、すでに「種類」のつながりがあるので、前後でつなげません（Redmine は 2 つの間につながりを 1 つしか持てません）」。bRun はこのときエラーのトーストに `外して前後にする`（15 秒）を付け、押すと全部外して前後でつなぐ。種類の名前（このチケットから見て。逆向きは relates↔relates, duplicates↔duplicated, blocks↔blocked, precedes↔follows, copied_to↔copied_from）: relates 関連している / duplicates 重複している（相手が残る）/ duplicated 重複されている / blocks ブロックしている / blocked ブロックされている / precedes 後ろの仕事 / follows 前の仕事 / copied_to コピー先 / copied_from コピー元。編集画面の「つながり（Redmine の関連）」に全部（種類・#番号 件名（担当の名字）・`外す`）。外したら閉じたときに課題バラシを読み直す。モックは 4521–4523 に「関連している」を 1 つ持ち、同じ 2 つへの追加は 422「関連しているチケットはすでに存在します」。
 
 - **操作のあとの読み直しは部分だけ**: bRun の間は `api` を Proxy（bTracking）に差し替え、updateIssue（親を変えたら新旧の親も）・addRelation（両端）・removeRelation（両端）・createIssue（作ったものと親）・createTimeEntry で触ったチケットを控える。終わったら `bRefresh(ids)`: 控えたものとその親・祖先を `issuesByIds(ids, 'relations')` の 1 回で読み直し、中止なら消す、範囲（バージョン／担当／親の下）から外れたら消す、見えなくなったものも消す。担当者の表示では新しく要る親を文脈として足す。つながりは全チケットの relations から組み直す（bBuildRels。範囲外の相手は `B.others` に控え、まだ読んでいない相手だけ読む）。失敗したら全部読み直す（loadBara）。実績工数は `B.spent` に控え、読み直しで消えないようにする（作業時間を記録したチケットだけ読み直す）。編集画面を閉じたときも、編集したチケットと外したつながりの相手だけ読み直す。
+
+- 作業時間の問い（v19.1）: 件名の下に「（前回から今回までの分。合計は自動で足されます）」、完了のときは「（最後に作業した分だけ。これまでの分と合わせた合計が、この仕事にかかった時間になります）」。`issueDetail` の spent_hours で「これまでの記録 ○h ／ 予定 ○h（あと ○h 以内なら効率化 +20%）」。記録したら「（合計 ○h ／ 予定 ○h）」。
 
 ### 5.11b 日程表（ガント。タブ「日程表」、課題バラシの右）
 - 範囲（左上の選択）: 担当者（基本は自分、`issuesFor`）／チーム全員（`teamIssues`）／バージョン（`issuesInVersion`）。中止と、子を持つチケット（`withChildren`）は行にしない。親の名前は `loadAncestors` で。つながりは `issuesByIds(ids, 'relations')`（付かなければつながりなし）。「完了も表示」（localStorage `designBoard.ganttShowDone`、既定オフ）。
@@ -875,6 +877,9 @@ a.btn { text-decoration: none; display: inline-block; }
 .card .pt-hint { font-size: 11px; color: var(--ok); white-space: nowrap; }
 .card .pt-hint.gone { color: var(--ink-3); }
 .toast.ask.done { border-color: var(--ok); }
+.toast.ask .sofar { flex: 1 1 100%; font-size: 12px; color: var(--ink-2); }
+.toast.ask .sofar:empty { display: none; }
+.toast.ask .q-note { display: block; font-size: 11px; color: var(--ink-3); }
 .toast.ask .cheer { flex: 1 1 100%; color: var(--ok); }
 .toast.ask .cheer b { font-family: var(--font-num); font-size: 16px; margin-right: 6px; }
 .toast.ask .cheer small { color: var(--ink-3); font-size: 11px; }
@@ -1471,6 +1476,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.1</b><span>2026-12-02</span></dt>
+        <dd><ul><li>作業時間を聞くときに「これまでの記録 ○h ／ 予定 ○h」を出し、聞いているのは「今回の分」だと分かるようにしました（記録すると合計も出ます）</li></ul></dd>
         <dt><b>v19</b><span>2026-12-02</span></dt>
         <dd><ul><li>月間ポイントを追加：完了した仕事に点が付きます（予定工数 × 10pt、早く終えるほど締切ボーナス、効率化・業務改善・初めての仕事も加点）。個人ボードに「今月 ○pt」、全体タブにチームの合計。カードには「今終われば +50pt」</li></ul></dd>
         <dt><b>v18.7</b><span>2026-12-02</span></dt>
