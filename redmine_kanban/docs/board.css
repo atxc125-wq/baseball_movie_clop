@@ -525,7 +525,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-day ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .cal-day li { display: flex; gap: 10px; }
 .cal-day li .t { font-family: var(--font-num); min-width: 8.5em; }
-.cal-day li .k { flex: 1; }
+.cal-day li .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-day li .n i { color: var(--ink-3); }
+.cal-day li .k { min-width: 9em; color: var(--ink-2); }
+.cal-top { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .cal-day li .c { font-size: 12px; }
 .cal-day li.on .c { color: var(--soon); font-weight: 700; }
 .cal-day li.off { color: var(--ink-3); }

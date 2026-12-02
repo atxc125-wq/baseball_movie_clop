@@ -73,7 +73,7 @@ redmine_kanban/
 ## 4. 中継プログラム（kanban_relay.py）の仕様
 
 ### 4.1 定数
-- `PORT = 8765`、`VERSION = "19.6"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
+- `PORT = 8765`、`VERSION = "19.7"`（大きな機能追加で整数を上げ、小さな改善・修正は 15.1, 15.2 …。比べるときは `version_key("15.2") → (15, 2)`、末尾の 0 は無視。`file_version` は `^VERSION = "([\d.]+)"` を読み (比較用, BUILD, 表記) を返す）、`BUILD`（build.py が書く）
 - `APP_DIR = %APPDATA%\DesignTaskBoard`（なければ `~/.config/DesignTaskBoard`）
   - `relay.json`（API キー。Windows は DPAPI で暗号化 `key_dpapi`、それ以外は `key_plain` を権限 600 で保存し、保存時・起動時に「平文で保存しています」と警告）＋ `redmine_origin`（キーを送ってよい接続先）
   - `detected_config.json`（Redmine から読んだ設定の控え。読めなかったときに使う）
@@ -94,7 +94,7 @@ redmine_kanban/
 
 - **SSL**: Redmine への接続は `ssl_context()`（1 回作って使い回す）: `ssl.create_default_context()`（Windows の証明書ストアを読む）から `VERIFY_X509_STRICT` だけ外す（Python 3.13 から既定。社内 CA は「Basic Constraints of CA cert not marked critical」などで落ちる）。設定 `ca_file`（相対パスはこのフォルダ → 共有フォルダ）があれば `load_verify_locations` で足す。検証そのものは絶対に切らない。証明書のエラーは `ssl_reason(e)` で「Redmine の証明書を確認できませんでした（SSL: …）。Python 3.x.y、ca_file: …」＋原因別の案内（発行元が分からない → ca_file、期限切れ → 時計、名前違い → redmine_url）。証明書のエラーは GET でもやり直さない。中継の 502 にもこの 1 行目を出す。
 
-- **Outlook の予定（v19.3）**: `GET /calendar?from=YYYY-MM-DD&days=1..14`（同じオリジンだけ、Redmine には送らない）→ `outlook_busy()`: Windows だけ。`powershell.exe -NoProfile -NonInteractive -EncodedCommand`（UTF-16LE の base64、CREATE_NO_WINDOW、40 秒）で、**起動中の**従来の Outlook に `[Runtime.InteropServices.Marshal]::GetActiveObject('Outlook.Application')`（起動していなければ `{"error":"not_running"}`。起動させない）→ 既定の予定表（9）の Items、IncludeRecurrences、Start で並べ、期間で Restrict、最大 500 件。返すのは Start / End / BusyStatus / AllDayEvent と、件名に `skip`（クエリ、カンマ区切り、1 語 20 文字・10 語まで。base64 の JSON で PowerShell に渡す）の言葉があるかの印 `focus`、返事 `response`（ResponseStatus: 0 会議でない自分の予定・1 主催・2 仮承諾・3 承諾・4 辞退・5 未返信）だけ（件名は PC の中で見分けるだけで返さない。場所・参加者は読まない）。1 件だけで配列にならないとき・空のとき・読めないとき（`{"error":"failed"}`）も扱う。10 分は前の結果を使う。
+- **Outlook の予定（v19.3）**: `GET /calendar?from=YYYY-MM-DD&days=1..14`（同じオリジンだけ、Redmine には送らない）→ `outlook_busy()`: Windows だけ。`powershell.exe -NoProfile -NonInteractive -EncodedCommand`（UTF-16LE の base64、CREATE_NO_WINDOW、40 秒）で、**起動中の**従来の Outlook に `[Runtime.InteropServices.Marshal]::GetActiveObject('Outlook.Application')`（起動していなければ `{"error":"not_running"}`。起動させない）→ 既定の予定表（9）の Items、IncludeRecurrences、Start で並べ、期間で Restrict、最大 500 件。返すのは Start / End / BusyStatus / AllDayEvent と、件名に `skip`（クエリ、カンマ区切り、1 語 20 文字・10 語まで。base64 の JSON で PowerShell に渡す）の言葉があるかの印 `focus`、返事 `response`（ResponseStatus: 0 会議でない自分の予定・1 主催・2 仮承諾・3 承諾・4 辞退・5 未返信）、`private`（Sensitivity 2・3 = 非公開・極秘）、`title`（件名 80 文字まで。非公開なら空）だけ（場所・参加者は読まない。出力は UTF-8）。`fresh=1` なら前の結果を使わず読み直す。1 件だけで配列にならないとき・空のとき・読めないとき（`{"error":"failed"}`）も扱う。10 分は前の結果を使う。
 
 ### 4.3 起動の流れ（main）
 1. 引数: `--setup`（キーと自動起動を設定し直す）、`--uninstall`（自動起動を解除）。
@@ -214,7 +214,7 @@ redmine_kanban/
 
 - **今日・明日の作業に使える時間（v19.3）**: 自分のボードのサマリーに `今日 会議 5h → 作業 3h`、`明日 …`（CONFIG.outlook が false なら出さない）。`CONFIG.workday`（既定 08:30〜17:30、昼休み 12:00〜13:00）の中で、BusyStatus 1〜3（仮・予定あり・外出）のうち返事が 0・1・3 のもの（仮承諾・未返信・辞退は数えない。会議で BusyStatus が仮のものも数えない）の時間帯を重ねずに足し（`focus` の予定＝CONFIG.focusWords（既定: 作業時間・作業枠・準備・集中・ブロック・Focus）が件名にある自分の作業の枠は会議に数えず、ツールチップに「うち作業の枠 ○h」）、昼休みとの重なりを引いて 0.5h 単位。作業に使える = hoursPerDay − 会議（0 未満は 0）。定時をまるごと覆う終日の外出はお休み（0h）。使える時間が半日以下なら黄色。小さなバーで会議の割合。ツールチップに 5 営業日分。読めないとき「Outlook 未起動」「Outlook を読めません」（新しい Outlook では使えない旨をツールチップに）、Windows 以外・直接接続では出さない。モックは今日 5h・明日 1h・明後日お休み。振り返りのメモは localStorage `designBoard.reviewNotes.<uid>.<週の月曜>` に入力のたびに保存し、先週の 3 つめ（来週の最初の一歩）を「先週決めた最初の一歩: …」として出す。
 
-- **v19.6**: 個人ボードのサマリーを 2 行に。2 行目（`.summary-row2`）に今日・明日の予定（自分のボードだけ）と、右寄せで `AI で課題バラシ` `AI の答えを取り込む` `一覧をテキストに`。予定のチップを押すと「これから 5 日の予定（Outlook）」: 日ごとに合計（会議・作業に使える・うち作業の枠）と、その日にかかる予定 1 件ずつ（時間 or 終日・種類（自分の予定／自分が主催／承諾／仮承諾／未返信／辞退／作業の枠／空き時間／別の場所で作業／終日）・会議に数える／数えない）。件名は出さない。種類と数える／数えないは `eventKind(e)` にまとめ、計算（`dayLoad`）と同じ決まりを使う。
+- **v19.6**: 個人ボードのサマリーを 2 行に。2 行目（`.summary-row2`）に今日・明日の予定（自分のボードだけ）と、右寄せで `AI で課題バラシ` `AI の答えを取り込む` `一覧をテキストに`。予定のチップを押すと「これから 5 日の予定（Outlook）」: 日ごとに合計（会議・作業に使える・うち作業の枠）と、その日にかかる予定 1 件ずつ（時間 or 終日・種類（自分の予定／自分が主催／承諾／仮承諾／未返信／辞退／作業の枠／空き時間／別の場所で作業／終日）・会議に数える／数えない）。件名も出す（v19.7。非公開は「（非公開の予定）」）。上に「○:○○ に読んだ予定です」と `今すぐ読み直す`（fresh）。右上の `再読み込み` も予定を読み直す。種類と数える／数えないは `eventKind(e)` にまとめ、計算（`dayLoad`）と同じ決まりを使う。
 
 ### 5.6 並び順と自分の作業順
 - 並び順の切り替え（サマリーの右、localStorage `designBoard.boardSort`）: `並び: いつもの順` / `並び: 余裕が少ない順`（値 `mine` / `slack`。古い値 `deadline` は `slack` とみなす）。
@@ -915,7 +915,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-day ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .cal-day li { display: flex; gap: 10px; }
 .cal-day li .t { font-family: var(--font-num); min-width: 8.5em; }
-.cal-day li .k { flex: 1; }
+.cal-day li .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-day li .n i { color: var(--ink-3); }
+.cal-day li .k { min-width: 9em; color: var(--ink-2); }
+.cal-top { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .cal-day li .c { font-size: 12px; }
 .cal-day li.on .c { color: var(--soon); font-weight: 700; }
 .cal-day li.off { color: var(--ink-3); }
@@ -1399,7 +1402,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <h3>今週の振り返り</h3>
       <p>個人ボードの上の <span class="ui">今週の振り返り</span> で、今週やり遂げた仕事・早く終えた仕事・初めての仕事・記録した作業時間・人を手伝った時間・ポイント、来週が締切の仕事が見られます。<strong>金曜に最初に開いたときは自動で出ます。</strong>最後の 3 つの問いは自分用のメモです（どこにも送りません。コピーして手元に残せます）。</p>
       <h3>今日・明日、作業に使える時間（Outlook）</h3>
-      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません（件名は PC の中で見分けるだけで、外には出しません）。この PC の中だけで使い、Redmine にも送りません。予定を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられます。</p>
+      <p>自分のボードの上に「今日 会議 4.5h → 作業 3h」「明日 会議 1h → 作業 6.5h」と出ます。会議が多い日は「思ったほど進まない」前提で計画できます。<strong>従来の Outlook を起動しているときだけ</strong>読めます（新しい Outlook では使えません）。数えるのは<strong>承諾した会議・自分が主催の会議・自分の予定</strong>だけです（仮承諾・未返信・辞退は数えません）。件名に「作業時間」「準備」「集中」などがある予定は、自分で確保した作業の枠として会議に数えません。件名はこの PC の中だけで使い、Redmine には送りません（非公開の予定の件名は画面にも出しません）。この PC の中だけで使い、Redmine にも送りません。予定を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられます。</p>
       <h3>月間ポイント</h3>
       <p>仕事を完了すると<strong>ポイント</strong>が貯まります。個人ボードの上の <span class="ui">今月 ○pt</span> を押すと内訳、全体タブにはチームの合計が出ます（人ごとの順位は出しません）。</p>
       <ul>
@@ -1528,6 +1531,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v19.7</b><span>2026-12-02</span></dt>
+        <dd><ul><li>予定を確かめる画面に件名を出すようにしました（非公開の予定は出しません）。「今すぐ読み直す」と、読んだ時刻も出ます</li><li>右上の「再読み込み」で、予定も Outlook からすぐ読み直すようにしました</li></ul></dd>
         <dt><b>v19.6</b><span>2026-12-02</span></dt>
         <dd><ul><li>予定（Outlook）を押すと、これから 5 日の予定を 1 件ずつ（時間・種類・会議に数えたか）確かめられるようにしました</li><li>予定と「AI で課題バラシ」のボタンを、ボードの上の 2 行目に移しました</li></ul></dd>
         <dt><b>v19.5</b><span>2026-12-02</span></dt>
@@ -1713,7 +1718,7 @@ const CONFIG = {
   // 定時（Outlook の会議から「作業に使える時間」を出すときに使う）。昼休みは会議があっても数えない
   workday: { start: '08:30', end: '17:30', lunch: ['12:00', '13:00'] },
   outlook: true,   // 従来の Outlook の予定から、今日・明日の会議時間を出す（false で出さない）
-  // 件名にこの言葉がある予定は、自分で確保した作業の枠として会議に数えない（件名は PC の中で見分けるだけで、外には出さない）
+  // 件名にこの言葉がある予定は、自分で確保した作業の枠として会議に数えない（件名はこの PC の中だけで使い、Redmine には送らない）
   focusWords: ['作業時間', '作業枠', '準備', '集中', 'ブロック', 'Focus'],
   // 進行中のカードで、ステータス（進捗）がこの営業日数以上動いていなければ「N日動きなし」と出す
   staleDays: 5,
