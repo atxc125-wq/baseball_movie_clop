@@ -978,7 +978,8 @@ a.btn { text-decoration: none; display: inline-block; }
         <li>大きい仕事は <span class="ui">課題バラシで分解する</span> で、その場で中身に分ける</li>
       </ol>
 
-      <h2 id="g-new"><span class="no">05</span>新規タスク・みんなでやる仕事</h2>
+            <p>メールで来たけれど<strong>もう済んでいる仕事</strong>は、<span class="ui">完了にする</span> で「担当完了」にできます（件名・締切なども一緒に保存。担当が空なら自分。続けて作業時間も記録できます）。</p>
+<h2 id="g-new"><span class="no">05</span>新規タスク・みんなでやる仕事</h2>
       <p>右上の <span class="ui pri">＋ 新規タスク</span> から作れます。バージョンが無ければ、その場で <span class="ui">＋ 新しいバージョン</span> も作れます（「番号_カテゴリ-個別名」の形になります。例：05_開発業務-EV電池ケース）。</p>
       <p>E-ラーニングのように<strong>全員がやる仕事</strong>は、担当を複数チェックすると人数分のチケットができます。「まとめ用の親チケット」を付けておくと、全体タブの「みんなでやる仕事」で、誰が終わって誰がまだかが分かります。</p>
 
@@ -1061,6 +1062,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v18.6</b><span>2026-12-02</span></dt>
+        <dd><ul><li>未整理の振り分けに「完了にする」を追加：もう済んだ仕事を、件名・締切などを保存して「担当完了」にできます（担当が空なら自分。作業時間も記録できます）</li><li>使い方ページの変更履歴の並びを直しました</li></ul></dd>
         <dt><b>v18.5</b><span>2026-11-26</span></dt>
         <dd><ul><li>AI で課題バラシは「まだ大きい仕事」だけを頼むようにしました（もうバラした親と、予定工数が 2 日以内の作業は二重にバラさない）</li></ul></dd>
         <dt><b>v18.4</b><span>2026-11-26</span></dt>
@@ -1172,7 +1175,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-11-26 23:41'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-02 07:38'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2955,6 +2958,8 @@ function renderTriageForm(issue) {
     h('div', { class: 'actions' },
       h('p', { class: 'hint' }, '登録すると担当者のボードの「未着手」に入ります。担当を複数選ぶと、2人目からは同じ内容のチケットを新しく作ります。'),
       h('button', { type: 'button', class: 'btn', title: 'チケットは削除せず「中止」にします（Power Automate の重複判定に使うため）', onclick: () => dismissInbox(issue) }, 'タスクではない'),
+      h('button', { type: 'button', class: 'btn', title: 'もう済んでいる仕事として、件名・締切などを保存して「担当完了」にします（担当が空なら自分）',
+        onclick: () => triageDone(issue, f) }, '完了にする'),
       h('button', { type: 'button', class: 'btn', title: '件名・締切・バージョンを保存して、このチケットを親にしてタスクを分解します（担当はなくてもかまいません）',
         onclick: () => triageToBara(issue, f) }, '課題バラシで分解する'),
       submit));
@@ -3244,6 +3249,39 @@ function closeEditor() {
 }
 
 // ノイズのメール（「教えてください」など）を中止にする。チケットは残す
+// 未整理のチケットを、もう済んだ仕事として「担当完了」にする（メールで来たがその場で片付いた、など）。
+// 入力欄の件名・締切・バージョン・説明・作業完了予定も保存する。担当が空なら自分、バージョンは空でもよい
+async function triageDone(issue, f) {
+  f.el.error.textContent = '';
+  if (!f.el.subject.value.trim()) { f.el.error.textContent = '件名を入力してください。'; f.el.subject.focus(); return; }
+  const ids = f.assignees();
+  if (ids.length > 1) { f.el.error.textContent = '完了にするときは、担当は 1 人だけ選んでください（済ませた人）。'; return; }
+  const done = statusForColumn('done');
+  if (!done) { f.el.error.textContent = '「担当完了」に当たるステータスが見つかりません。'; return; }
+  const st = statusById[done];
+  const fields = { ...f.collect(), assigned_to_id: ids[0] || state.me.id, status_id: done,
+    ...(CONFIG.syncDoneRatio && st.ratio != null ? { done_ratio: st.ratio } : {}) };
+  if (!fields.fixed_version_id) delete fields.fixed_version_id;
+  const before = { status_id: issue.status.id, assigned_to_id: (issue.assigned_to && issue.assigned_to.id) ?? '', fixed_version_id: (issue.fixed_version && issue.fixed_version.id) ?? '' };
+  try { await api.updateIssue(issue.id, withStartReset(issue, fields)); }
+  catch (err) {
+    f.el.error.textContent = err.partial ? err.message : `完了にできませんでした。${err.message}`
+      + (/ステータス/.test(err.message) ? '（Redmine のワークフローで、今のステータスから「担当完了」へ直接動かせない可能性があります）' : '');
+    return;
+  }
+  state.inbox = state.inbox.filter(i => i.id !== issue.id);
+  markTouched(issue.id);
+  render();
+  const who = memberList().find(m => m.id === fields.assigned_to_id);
+  toast(`#${issue.id} を${who ? `${who.name.split(/[ 　]/)[0]}さんの` : ''}「${st.name}」にしました`, { action: { label: '元に戻す', run: async () => {
+    try { await api.updateIssue(issue.id, before); await loadInbox(); state.inboxSel = issue.id; render(); }
+    catch (err) { toast(`元に戻せませんでした。${err.message}`, { error: true }); }
+  } } });
+  // 済ませた仕事の作業時間も、ついでに記録できるように
+  const doneIssue = { ...issue, subject: fields.subject, assigned_to: who ? { id: who.id, name: who.name } : { id: fields.assigned_to_id, name: '' } };
+  if (settings.askHours !== false && isTeamMember(fields.assigned_to_id)) askHours(doneIssue, st.name);
+}
+
 async function dismissInbox(issue) {
   try {
     await api.updateIssue(issue.id, { status_id: cancelStatusId() });
