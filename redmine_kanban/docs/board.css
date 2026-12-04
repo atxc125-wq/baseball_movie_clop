@@ -475,6 +475,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .rel-list .kind { color: var(--ink-2); white-space: nowrap; min-width: 9em; }
 .rel-list .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .repeat-field .row { display: flex; gap: 10px; align-items: center; }
+.est-field .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.triage .est-field .row input, .est-field input { flex: 0 0 76px; width: 76px; }
+.est-field .unit { font-size: 12px; color: var(--ink-3); margin-right: 6px; }
+.est-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.est-chips .btn-mini[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.est-field small { color: var(--ink-3); font-size: 11.5px; }
 .repeat-field select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 5px 8px; }
 .repeat-field small { color: var(--ink-3); }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }

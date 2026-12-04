@@ -871,6 +871,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .rel-list .kind { color: var(--ink-2); white-space: nowrap; min-width: 9em; }
 .rel-list .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .repeat-field .row { display: flex; gap: 10px; align-items: center; }
+.est-field .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.triage .est-field .row input, .est-field input { flex: 0 0 76px; width: 76px; }
+.est-field .unit { font-size: 12px; color: var(--ink-3); margin-right: 6px; }
+.est-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.est-chips .btn-mini[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.est-field small { color: var(--ink-3); font-size: 11.5px; }
 .repeat-field select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 5px 8px; }
 .repeat-field small { color: var(--ink-3); }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }
@@ -1566,6 +1572,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v20.1</b><span>2026-12-04</span></dt>
+        <dd><ul><li>未整理の振り分け・新規タスク・カードの編集に「予定工数」の欄を追加（1h〜5日のボタンでも入れられます。親タスクは子の合計になるので出しません）</li></ul></dd>
         <dt><b>v20</b><span>2026-12-02</span></dt>
         <dd><ul><li>今日の3つ：カードの ☀ で、今日（または明日）やる 3 つを選べます。全体タブに「みんなの今日の3つ」</li><li>拍手 👏：仲間の完了した仕事に「おつかれさま」を送れます（振り返りに、もらった拍手の数）</li><li>チームの目標：今月、締切までに終えた仕事の件数</li><li>月間ポイントを月が明けたら Redmine の Wiki に確定として記録し、過去の月も見られるようにしました</li></ul></dd>
         <dt><b>v19.7</b><span>2026-12-02</span></dt>

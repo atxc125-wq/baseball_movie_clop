@@ -476,6 +476,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .rel-list .kind { color: var(--ink-2); white-space: nowrap; min-width: 9em; }
 .rel-list .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .repeat-field .row { display: flex; gap: 10px; align-items: center; }
+.est-field .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.triage .est-field .row input, .est-field input { flex: 0 0 76px; width: 76px; }
+.est-field .unit { font-size: 12px; color: var(--ink-3); margin-right: 6px; }
+.est-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.est-chips .btn-mini[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.est-field small { color: var(--ink-3); font-size: 11.5px; }
 .repeat-field select { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 5px 8px; }
 .repeat-field small { color: var(--ink-3); }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }
@@ -1166,6 +1172,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v20.1</b><span>2026-12-04</span></dt>
+        <dd><ul><li>未整理の振り分け・新規タスク・カードの編集に「予定工数」の欄を追加（1h〜5日のボタンでも入れられます。親タスクは子の合計になるので出しません）</li></ul></dd>
         <dt><b>v20</b><span>2026-12-02</span></dt>
         <dd><ul><li>今日の3つ：カードの ☀ で、今日（または明日）やる 3 つを選べます。全体タブに「みんなの今日の3つ」</li><li>拍手 👏：仲間の完了した仕事に「おつかれさま」を送れます（振り返りに、もらった拍手の数）</li><li>チームの目標：今月、締切までに終えた仕事の件数</li><li>月間ポイントを月が明けたら Redmine の Wiki に確定として記録し、過去の月も見られるようにしました</li></ul></dd>
         <dt><b>v19.7</b><span>2026-12-02</span></dt>
@@ -2969,10 +2977,19 @@ function issueFields(issue, prefix, opts = {}) {
           h('option', { value: '' }, opts.parent ? '担当なし（親タスク）' : '選んでください'),
           memberOpts.map(m => h('option', { value: m.id, selected: issue.assigned_to && issue.assigned_to.id === m.id }, m.name))),
     plan: h('input', { type: 'date', id: prefix + 'Plan', value: issue.due_date || '' }),
+    est: h('input', { type: 'number', id: prefix + 'Est', min: '0', step: '0.5', inputmode: 'decimal', placeholder: '未定', value: issue.estimated_hours ?? '' }),
     desc: h('textarea', { id: prefix + 'Desc' }),
     preview: h('p', { class: 'preview' }),
     error: h('p', { class: 'error-msg', role: 'alert' }),
   };
+  // 予定工数（時間）。よく使う値はボタンで入れられる。親タスクは子の合計になるので出さない
+  const hpd = CONFIG.hoursPerDay || 8;
+  const estBtns = h('div', { class: 'est-chips' }, [1, 2, 4, hpd, hpd * 2, hpd * 3, hpd * 5].map(n => h('button', { type: 'button', class: 'btn-mini',
+    onclick: () => { el.est.value = String(n); markEst(); } }, n % hpd === 0 ? `${n / hpd}日` : `${n}h`)));
+  const markEst = () => estBtns.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === (Number(el.est.value) % hpd === 0 && el.est.value !== '' ? `${Number(el.est.value) / hpd}日` : `${el.est.value}h`))));
+  el.est.addEventListener('input', markEst);
+  markEst();
+  const estValue = () => (el.est.value === '' ? null : Number(el.est.value));
   el.desc.value = stripRepeat(issue.description);   // 「繰り返し: 毎週」の行は下の選択で扱う
   el.repeat = h('select', { id: prefix + 'Repeat' },
     [['', 'しない'], ['week', '毎週'], ['month', '毎月']].map(([v, l]) => h('option', { value: v, selected: (repeatOf(issue) || '') === v }, l)));
@@ -3076,6 +3093,10 @@ function issueFields(issue, prefix, opts = {}) {
         field(opts.multi ? (opts.optional ? '担当（空のままなら「未整理」に入ります。複数選ぶと人数分を作ります）' : '担当（複数選ぶと人数分のチケットを作ります）')
           : opts.parent ? '担当（親タスクなので空でもかまいません）' : '担当', el.assignee, !opts.optional && !opts.parent, prefix + 'Assignee')),
       opts.multi ? el.group : null,
+      opts.parent ? null : h('div', { class: 'field est-field' }, h('label', { for: el.est.id }, '予定工数'),
+        h('div', { class: 'row' }, el.est, h('span', { class: 'unit' }, '時間'), estBtns,
+          h('button', { type: 'button', class: 'btn-mini', onclick: () => { el.est.value = ''; markEst(); } }, '消す')),
+        h('small', {}, `空のままでもかまいません。ポイントの基本（1時間＝10pt、空なら10pt）と、日程の見積もりに使います${opts.multi ? '（人数分作るときは1人あたりの時間）' : ''}`)),
       h('div', { class: 'field repeat-field' }, h('label', { for: el.repeat.id }, '繰り返し'),
         h('div', { class: 'row' }, el.repeat, h('small', {}, '担当完了にすると、次の週（月）の分を同じ内容で自動で作ります'))),
       h('div', { class: 'field' }, h('label', { for: el.desc.id }, descLabel), el.desc, el.links),
@@ -3085,6 +3106,7 @@ function issueFields(issue, prefix, opts = {}) {
       el.error.textContent = '';
       const fail = (msg, x) => { el.error.textContent = msg; x.focus(); return false; };
       if (!el.subject.value.trim()) return fail('件名を入力してください。', el.subject);
+      if (!opts.parent && el.est.value !== '' && !(Number(el.est.value) >= 0)) return fail('予定工数は 0 以上の数字で入れてください（例: 2、0.5）。', el.est);
       if (opts.optional) return true;   // 新規タスク: 担当・バージョンは空でもよい（未整理に入る）
       if (!el.version.value) return fail('対象バージョンを選んでください。', el.version);
       if (!assignees().length && !opts.parent) return fail('担当を選んでください。', opts.multi ? el.assignee.querySelector('input') : el.assignee);
@@ -3096,12 +3118,14 @@ function issueFields(issue, prefix, opts = {}) {
       assigned_to_id: assignees()[0] ?? (opts.parent ? '' : undefined),   // 親タスクは担当なしにできる（'' で外す）
       description: withGrowth(withRepeat(el.desc.value, el.repeat.value), hasGrowth(issue)),   // 「初めての仕事」の印は残す
       due_date: el.plan.value || null,
+      ...(opts.parent ? {} : { estimated_hours: estValue() }),
     }),
     // 保存できたら画面側のチケットにも反映する
     applyTo(target, fields) {
       target.subject = fields.subject;
       target.description = fields.description;
       target.due_date = fields.due_date;
+      if ('estimated_hours' in fields) target.estimated_hours = fields.estimated_hours ?? undefined;
       const v = versionOpts.find(x => x.id === fields.fixed_version_id);
       target.fixed_version = v ? { id: v.id, name: v.name } : target.fixed_version;
       const m = memberOpts.find(x => x.id === fields.assigned_to_id);
@@ -3129,7 +3153,7 @@ async function createCopies(projectId, fields, assigneeIds, parentId = null) {
 }
 // まとめ用の親チケットに入れる内容（担当なし。子チケットがあるので未整理にも出ない）
 function parentFields(fields) {
-  const { assigned_to_id, ...rest } = fields;
+  const { assigned_to_id, estimated_hours, ...rest } = fields;   // 親の予定工数は子の合計になるので入れない
   return { ...rest, subject: `${fields.subject}（全員）` };   // 未整理には出さない（ALL_MEMBERS_RX）
 }
 const nameOf = id => (CONFIG.members.find(m => m.id === id) || { name: `ID ${id}` }).name;
@@ -3414,7 +3438,8 @@ async function openEditor(id) {
     const fields = f.collect();
     const changed = Object.fromEntries(Object.entries(fields).filter(([k, v]) => {
       const now = { subject: issue.subject, description: issue.description || '', due_date: issue.due_date || null,
-        fixed_version_id: issue.fixed_version && issue.fixed_version.id, assigned_to_id: (issue.assigned_to && issue.assigned_to.id) ?? '' }[k];
+        fixed_version_id: issue.fixed_version && issue.fixed_version.id, assigned_to_id: (issue.assigned_to && issue.assigned_to.id) ?? '',
+        estimated_hours: issue.estimated_hours ?? null }[k];
       return v !== now;
     }));
     if (notes.value.trim()) changed.notes = notes.value.trim();
@@ -3498,7 +3523,7 @@ async function triageDone(issue, f) {
   } } });
   // 済ませた仕事の作業時間も、ついでに記録できるように
   const doneIssue = { ...issue, subject: fields.subject, assigned_to: who ? { id: who.id, name: who.name } : { id: fields.assigned_to_id, name: '' } };
-  if (settings.askHours !== false && isTeamMember(fields.assigned_to_id)) askHours({ ...doneIssue, estimated_hours: issue.estimated_hours, fixed_version: issue.fixed_version }, st.name, true);
+  if (settings.askHours !== false && isTeamMember(fields.assigned_to_id)) askHours({ ...doneIssue, estimated_hours: fields.estimated_hours ?? issue.estimated_hours, fixed_version: issue.fixed_version }, st.name, true);
   clearPoints(fields.assigned_to_id);
 }
 
