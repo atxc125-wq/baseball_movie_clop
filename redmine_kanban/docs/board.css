@@ -607,7 +607,14 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-warn { background: var(--late); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 700; }
 .mt-hint { color: var(--ink-3); font-weight: 400; font-size: 11px; }
 .mt-tg { width: 1em; color: var(--ink-3); }
-.mt-empty { min-height: 34px; } .mt-empty .mt-left { color: var(--ink-3); font-size: 12px; }
+.mt-empty { min-height: 34px; }
+.mt-head .mt-left { gap: 5px; }
+.mt-sort { margin-left: 0; align-self: flex-start; }
+.mt-ver { min-height: 26px; }
+.mt-ver .mt-left { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 3px 12px 3px 20px; font-size: 12px; }
+.mt-ver .count { color: var(--ink-3); }
+.mt-ver .mt-left > * { margin-left: 0 !important; }
+.mt-nover { color: var(--ink-3); font-size: 12px; } .mt-empty .mt-left { color: var(--ink-3); font-size: 12px; }
 
 button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12px; }
 .focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
