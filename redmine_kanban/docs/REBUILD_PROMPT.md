@@ -952,6 +952,59 @@ a.btn { text-decoration: none; display: inline-block; }
 .chip.focus.all { background: var(--ok-bg); color: var(--ok); }
 .focus-lbl { font-size: 11px; color: var(--ink-3); }
 .toast > span { white-space: pre-line; }
+/* ---------- ミーティング表示 ---------- */
+.board.meeting { display: block; }
+.view-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-left: 4px; }
+.view-seg button { border: 0; background: var(--surface); font-size: 12px; padding: 1px 10px; cursor: pointer; color: var(--ink-2); }
+.view-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.mt { height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mt-body { flex: 1; min-height: 0; overflow: auto; }
+.mt-row { display: flex; min-height: 48px; border-bottom: 1px solid var(--line); width: max-content; min-width: 100%; }
+.mt-left { flex: none; width: 440px; box-sizing: border-box; position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 1px solid var(--line);
+  padding: 5px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; box-shadow: 2px 0 4px rgba(0,0,0,.05); }
+.mt-row.mrow { cursor: pointer; }
+.mt-row.mrow:hover .mt-left, .mt-row.mrow:focus-visible .mt-left { background: var(--surface-2); }
+.mt-row.mrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mt-row.warn .mt-left { box-shadow: inset 4px 0 0 var(--late), 2px 0 4px rgba(0,0,0,.05); }
+.mt-row.done .mt-t { color: var(--ink-3); }
+.mt-row.touched .mt-left { background: var(--soon-bg); }
+.mt-s { display: flex; gap: 6px; align-items: baseline; font-size: 13.5px; font-weight: 700; min-width: 0; }
+.mt-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-focus { color: var(--soon); } .mt-flag { color: var(--soon); }
+.mt-m { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.mt-m .due.late { color: var(--late); font-weight: 700; } .mt-m .due.soon { color: var(--soon); font-weight: 700; }
+.mt-sig { color: var(--soon); overflow: hidden; text-overflow: ellipsis; }
+.mt-prog { display: inline-flex; gap: 2px; }
+.mt-prog button { border: 1px solid var(--line); background: var(--surface); border-radius: 4px; font-size: 10.5px; padding: 0 4px; line-height: 16px; color: var(--ink-2); cursor: pointer; }
+.mt-prog button.filled { background: var(--accent-soft); }
+.mt-prog button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mt-track { position: relative; flex: none; overflow: hidden; }
+.mt-bar { top: 15px; cursor: pointer; }
+.mt-bar.behind { box-shadow: 0 0 0 2px var(--soon); }
+.mt-row .gdl { top: 13px; }
+.mt-note { position: absolute; top: 15px; padding-left: 6px; font-size: 11px; line-height: 18px; white-space: nowrap; color: var(--late); font-weight: 700; z-index: 2; }
+.mt-note.soon { color: var(--soon); } .mt-note.none { color: var(--ink-3); font-weight: 400; }
+.mt-out { position: absolute; top: 15px; left: 4px; font-size: 11px; line-height: 18px; color: var(--ink-3); white-space: nowrap; z-index: 2; }
+.mt-out.r { left: auto; right: 4px; }
+.mt-head { position: sticky; top: 0; z-index: 3; min-height: 40px; background: var(--surface-2); }
+.mt-head .mt-left { background: var(--surface-2); }
+.mt-scale { height: 40px; }
+.mt-wk { position: absolute; top: 3px; font-size: 11px; font-weight: 700; color: var(--ink-2); padding-left: 3px; border-left: 1px solid var(--ink-3); white-space: nowrap; }
+.mt-d { position: absolute; bottom: 3px; transform: translateX(-50%); white-space: nowrap; font-size: 10px; color: var(--ink-2); font-family: var(--font-num); }
+.mt-d.off { color: var(--ink-3); } .mt-d.today { color: var(--accent); font-weight: 700; }
+.mt-legend { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.mt-legend .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; background: var(--accent-mid); }
+.mt-legend .sw.late { background: var(--late); margin-left: 6px; }
+.mt-legend .dia { color: var(--late); margin-left: 6px; }
+.mt-grp { min-height: 32px; background: var(--surface-2); }
+.mt-grp .mt-left { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; background: var(--surface-2); font-weight: 700; font-size: 13px; }
+.mt-grp .count { font-weight: 400; color: var(--ink-3); }
+.mt-grp.fold { cursor: pointer; }
+.mt-warn { background: var(--late); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 700; }
+.mt-hint { color: var(--ink-3); font-weight: 400; font-size: 11px; }
+.mt-tg { width: 1em; color: var(--ink-3); }
+.mt-empty { min-height: 34px; } .mt-empty .mt-left { color: var(--ink-3); font-size: 12px; }
+
 button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12px; }
 .focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
@@ -1437,6 +1490,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>ミーティング表示</h3>
+      <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。行を押すといつもの編集画面が開きます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
       <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」と、選んであれば「みんなの明日の3つ」が並びます。選んだ明日の3つは、上の「☾ 明日の3つ」を押すといつでも見直せます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
       <h3>拍手 👏</h3>
@@ -1574,6 +1629,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v21</b><span>2026-12-08</span></dt>
+        <dd><ul><li>個人のボードに「ミーティング表示」を追加：進行中・未着手を 1 件 1 行で並べ、右に日程（バー・締切 ◆・今日の線）。予定が締切を超える・予定の日を過ぎたものは赤／黄で目立たせます。担当完了は畳んで、上司完了は出しません</li></ul></dd>
         <dt><b>v20.2</b><span>2026-12-08</span></dt>
         <dd><ul><li>明日の3つを選んであれば、「今日」の表示中でも上に「☾ 明日の3つ（日付） n/3」を出すようにしました（押すと中身を表示）</li><li>全体タブに「みんなの明日の3つ」も並べるようにしました</li></ul></dd>
         <dt><b>v20.1</b><span>2026-12-04</span></dt>
