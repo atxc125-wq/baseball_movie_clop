@@ -951,6 +951,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .chip.focus { background: var(--soon-bg); color: var(--soon); border-color: transparent; }
 .chip.focus.all { background: var(--ok-bg); color: var(--ok); }
 .focus-lbl { font-size: 11px; color: var(--ink-3); }
+.toast > span { white-space: pre-line; }
+button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12px; }
 .focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
 .focus-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -1436,7 +1438,7 @@ a.btn { text-decoration: none; display: inline-block; }
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
       <h3>今日の3つ</h3>
-      <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」が並びます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
+      <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」と、選んであれば「みんなの明日の3つ」が並びます。選んだ明日の3つは、上の「☾ 明日の3つ」を押すといつでも見直せます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
       <h3>拍手 👏</h3>
       <p>ほかの人のボードで、完了したカードの <span class="ui">👏</span> を押すと、そのチケットに「👏 おつかれさまでした！」のコメントが付きます。もらった拍手の数は、その人の「今週の振り返り」に出ます。</p>
       <h3>今週の振り返り</h3>
@@ -1572,6 +1574,8 @@ a.btn { text-decoration: none; display: inline-block; }
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v20.2</b><span>2026-12-08</span></dt>
+        <dd><ul><li>明日の3つを選んであれば、「今日」の表示中でも上に「☾ 明日の3つ（日付） n/3」を出すようにしました（押すと中身を表示）</li><li>全体タブに「みんなの明日の3つ」も並べるようにしました</li></ul></dd>
         <dt><b>v20.1</b><span>2026-12-04</span></dt>
         <dd><ul><li>未整理の振り分け・新規タスク・カードの編集に「予定工数」の欄を追加（1h〜5日のボタンでも入れられます。親タスクは子の合計になるので出しません）</li></ul></dd>
         <dt><b>v20</b><span>2026-12-02</span></dt>

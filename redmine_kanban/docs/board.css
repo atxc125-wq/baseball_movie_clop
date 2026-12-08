@@ -555,6 +555,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .chip.focus { background: var(--soon-bg); color: var(--soon); border-color: transparent; }
 .chip.focus.all { background: var(--ok-bg); color: var(--ok); }
 .focus-lbl { font-size: 11px; color: var(--ink-3); }
+.toast > span { white-space: pre-line; }
+button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12px; }
 .focus-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .focus-seg button { border: 0; background: var(--surface); font-size: 11px; padding: 1px 8px; cursor: pointer; color: var(--ink-2); }
 .focus-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
