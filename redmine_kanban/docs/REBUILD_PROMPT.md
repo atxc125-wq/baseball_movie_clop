@@ -755,6 +755,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .editor .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .editor .head a { font-size: 12px; color: var(--accent); }
 .editor textarea#eNotes { min-height: 52px; }
+.st-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.st-seg button { border: 0; border-right: 1px solid var(--line); background: var(--surface); padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+.st-seg button:last-child { border-right: 0; }
+.st-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 /* 編集画面: 説明は低めに（必要なら右下で広げられる）。保存ボタンの行は下に貼り付けて、いつでも押せるように */
 .editor textarea#eDesc { min-height: 84px; height: 84px; }
 .dialog.editor > .actions { position: sticky; bottom: -20px; margin: 0 -22px -20px; padding: 10px 22px 14px; background: var(--surface); border-top: 1px solid var(--line); z-index: 3; }
@@ -1680,6 +1684,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v23.2</b><span>2026-12-09</span></dt>
+        <dd><ul><li>チケットの編集画面でステータスを変えられるようにしました（未着手・0〜80%。日程表やミーティング表示から開いたときにも使えます）</li><li>ミーティング表示: 未着手の行にも進み具合のボタンを出し、その場で進行中にできるようにしました（「未」で未着手に戻せます）</li></ul></dd>
         <dt><b>v23.1</b><span>2026-12-09</span></dt>
         <dd><ul><li>締切を来年にすると、今年の日付に戻ってしまう不具合を直しました。今日から 3 か月以上離れた締切は、件名に年を付けて【27/7/1】のように書きます（近い締切は今までどおり【12/18】）。カードの締切も、遠いものは「締切 27/7/1(木)」と年を出します</li></ul></dd>
         <dt><b>v23</b><span>2026-12-09</span></dt>

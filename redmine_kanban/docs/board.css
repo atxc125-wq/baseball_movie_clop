@@ -359,6 +359,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .editor .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .editor .head a { font-size: 12px; color: var(--accent); }
 .editor textarea#eNotes { min-height: 52px; }
+.st-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.st-seg button { border: 0; border-right: 1px solid var(--line); background: var(--surface); padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+.st-seg button:last-child { border-right: 0; }
+.st-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 /* 編集画面: 説明は低めに（必要なら右下で広げられる）。保存ボタンの行は下に貼り付けて、いつでも押せるように */
 .editor textarea#eDesc { min-height: 84px; height: 84px; }
 .dialog.editor > .actions { position: sticky; bottom: -20px; margin: 0 -22px -20px; padding: 10px 22px 14px; background: var(--surface); border-top: 1px solid var(--line); z-index: 3; }

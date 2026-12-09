@@ -365,6 +365,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .editor .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .editor .head a { font-size: 12px; color: var(--accent); }
 .editor textarea#eNotes { min-height: 52px; }
+.st-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.st-seg button { border: 0; border-right: 1px solid var(--line); background: var(--surface); padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+.st-seg button:last-child { border-right: 0; }
+.st-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 /* 編集画面: 説明は低めに（必要なら右下で広げられる）。保存ボタンの行は下に貼り付けて、いつでも押せるように */
 .editor textarea#eDesc { min-height: 84px; height: 84px; }
 .dialog.editor > .actions { position: sticky; bottom: -20px; margin: 0 -22px -20px; padding: 10px 22px 14px; background: var(--surface); border-top: 1px solid var(--line); z-index: 3; }
@@ -1286,6 +1290,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v23.2</b><span>2026-12-09</span></dt>
+        <dd><ul><li>チケットの編集画面でステータスを変えられるようにしました（未着手・0〜80%。日程表やミーティング表示から開いたときにも使えます）</li><li>ミーティング表示: 未着手の行にも進み具合のボタンを出し、その場で進行中にできるようにしました（「未」で未着手に戻せます）</li></ul></dd>
         <dt><b>v23.1</b><span>2026-12-09</span></dt>
         <dd><ul><li>締切を来年にすると、今年の日付に戻ってしまう不具合を直しました。今日から 3 か月以上離れた締切は、件名に年を付けて【27/7/1】のように書きます（近い締切は今までどおり【12/18】）。カードの締切も、遠いものは「締切 27/7/1(木)」と年を出します</li></ul></dd>
         <dt><b>v23</b><span>2026-12-09</span></dt>
@@ -1443,7 +1449,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-09 07:53'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-09 08:41'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2786,11 +2792,14 @@ function renderMeeting(visible) {
 
     const inFocus = i.assigned_to && focusList(i.assigned_to.id, focusDay('today')).includes(i.id);
     let prog = null;
-    if (col === 'doing') {
-      const cur = statusById[i.status.id].ratio;
+    if (col === 'doing' || col === 'todo') {   // 未着手 → 進行中（0〜80%）、戻すときは「未」
+      const cur = col === 'todo' ? -1 : statusById[i.status.id].ratio;
+      const todoId = statusForColumn('todo');
       prog = h('span', { class: 'mt-prog', role: 'group', 'aria-label': '進捗' },
+        todoId ? h('button', { type: 'button', draggable: 'false', class: 'todo-b', 'aria-pressed': String(col === 'todo'), title: '未着手にする',
+          onclick: ev => { ev.stopPropagation(); if (col !== 'todo') changeStatus(i.id, todoId, { undoable: true }); } }, '未') : null,
         CONFIG.statuses.filter(x => x.col === 'doing').map(st => h('button', { type: 'button', draggable: 'false', class: st.ratio < cur ? 'filled' : '', 'aria-pressed': String(st.id === i.status.id),
-          title: `進捗を ${st.name} にする`, onclick: ev => { ev.stopPropagation(); if (st.id !== i.status.id) changeStatus(i.id, st.id); } }, st.ratio)));
+          title: `進捗を ${st.name} にする`, onclick: ev => { ev.stopPropagation(); if (st.id !== i.status.id) changeStatus(i.id, st.id, { undoable: col === 'todo' }); } }, st.ratio)));
     }
     const sig = cardSignals(i);
     const r = h('div', { class: ['mt-row', 'mrow', col, due.level === 2 || late || behind ? 'warn' : '', state.touched === i.id ? 'touched' + touchPulse() : ''].join(' ').trim(),
@@ -3541,7 +3550,7 @@ function issueFields(issue, prefix, opts = {}) {
     // 画面に並べる部品（説明欄のラベルだけ呼び出し側で決める）
     rows: descLabel => [
       h('div', { class: 'grid2' },
-        field('本来の締切（件名の先頭に【M/D】で入ります。3 か月以上先は【27/7/1】のように年つき）', el.deadline),
+        field('本来の締切（件名の先頭に【M/D】で入ります）', el.deadline),
         field('作業完了予定（Redmine の期日）', el.plan)),
       field('件名', el.subject, true),
       el.preview,
@@ -3844,6 +3853,16 @@ async function openEditor(id) {
   };
   f.el.plan.addEventListener('input', checkStart);
   checkStart();
+  // ステータス: 未着手と進行中（0〜80%）はここで変えられる。担当完了・上司完了はボードの列やドラッグで（次の人に回す・ポイントなどの流れがあるため）
+  let newStatus = issue.status.id;
+  const curCol = colOf(issue);
+  const stSteps = [statusForColumn('todo'), ...CONFIG.statuses.filter(x => x.col === 'doing').map(x => x.id)].filter(Boolean).map(id => statusById[id]);
+  const stBox = ['todo', 'doing'].includes(curCol) && stSteps.length > 1 ? h('div', { class: 'field' },
+    h('span', { class: 'label' }, 'ステータス（保存で変わります）'),
+    h('div', { class: 'seg st-seg', role: 'group', 'aria-label': 'ステータス' }, stSteps.map(st => h('button', { type: 'button', 'aria-pressed': String(st.id === issue.status.id),
+      title: st.name,
+      onclick: e => { newStatus = st.id; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } },
+      st.col === 'todo' ? '未着手' : `${st.ratio ?? ''}%`)))) : null;
   // つながり（Redmine の関連）。開いたあと裏で読み、あれば一覧と「外す」を出す
   const relBox = h('div', { class: 'field rel-list', hidden: true });
   loadEditorRels(issue.id, relBox);
@@ -3860,8 +3879,9 @@ async function openEditor(id) {
       h('h2', {}, `#${issue.id} を編集`),
       url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, 'Redmine で開く') : null),
     h('p', { class: 'meta' },
-      h('span', {}, `ステータス: ${issue.status.name}`),
+      stBox ? null : h('span', {}, `ステータス: ${issue.status.name}`),
       chain.length ? h('span', {}, `親: ${chain.join(' › ')}`) : null),
+    stBox,
     ...f.rows('説明'),
     startNote,
     h('div', { class: 'field' },
@@ -3901,6 +3921,12 @@ async function openEditor(id) {
     }));
     if (notes.value.trim()) changed.notes = notes.value.trim();
     if (flagBox && flagBox.checked !== isFlagged(issue)) changed.priority_id = (flagBox.checked ? fp.on : fp.off).id;
+    const prevStatus = issue.status;
+    if (newStatus !== issue.status.id) {
+      changed.status_id = newStatus;
+      const ns = statusById[newStatus];
+      if (CONFIG.syncDoneRatio && ns.ratio != null) changed.done_ratio = ns.ratio;
+    }
     if (!Object.keys(changed).length) { closeEditor(); toast('変更はありませんでした'); return; }
     // 作業完了予定（期日）を開始日より前にすると Redmine が受け付けないので、開始日を空に戻す（日程は作業順・課題バラシで決め直せる）
     const startReset = changed.due_date && issue.start_date && changed.due_date < issue.start_date;
@@ -3914,6 +3940,13 @@ async function openEditor(id) {
       markTouched(issue.id);
       if (startReset) issue.start_date = null;
       if (changed.priority_id) { const pr = state.priorities.find(x => x.id === changed.priority_id); issue.priority = { id: pr.id, name: pr.name }; }
+      if (changed.status_id) {   // ボードで列を動かしたときと同じく、親のステータスを合わせ、進行中なら作業時間を聞く
+        const ns = statusById[changed.status_id];
+        issue.status = { id: changed.status_id, name: ns.name };
+        if (changed.done_ratio != null) issue.done_ratio = changed.done_ratio;
+        if (issue.parent) syncParentsAndReport(issue.parent.id);
+        if (settings.askHours !== false && issue.assigned_to && isTeamMember(issue.assigned_to.id) && ns.col === 'doing' && prevStatus.id !== changed.status_id) askHours(issue, ns.name, false);
+      }
       issue.updated_on = new Date().toISOString();
       state.editorSaved = true;
       closeEditor();
