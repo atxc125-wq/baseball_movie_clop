@@ -990,6 +990,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-note.soon { color: var(--soon); } .mt-note.none { color: var(--ink-3); font-weight: 400; }
 .mt-out { position: absolute; top: 15px; left: 4px; font-size: 11px; line-height: 18px; color: var(--ink-3); white-space: nowrap; z-index: 2; }
 .mt-out.r { left: auto; right: 4px; }
+.mt-out.warn { color: var(--late); font-weight: 700; }
 .mt-head { position: sticky; top: 0; z-index: 3; min-height: 40px; background: var(--surface-2); }
 .mt-head .mt-left { background: var(--surface-2); }
 .mt-scale { height: 40px; }
@@ -1641,6 +1642,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v21.3</b><span>2026-12-09</span></dt>
+        <dd><ul><li>ミーティング表示: 予定の日がずっと前（表示している6週間より前）のとき、「予定を過ぎています」などの文字が重なっていたのを直しました。文字は1か所にまとめ、右に入らなければバーの左に出します</li></ul></dd>
         <dt><b>v21.2</b><span>2026-12-09</span></dt>
         <dd><ul><li>ミーティング表示で行をドラッグできるようにしました。画面の下に出る「担当完了」「中止」に入れられます（担当完了はカンバンと同じく、次の人に回す・作業時間・ポイントも出ます）</li></ul></dd>
         <dt><b>v21.1</b><span>2026-12-08</span></dt>

@@ -600,6 +600,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-note.soon { color: var(--soon); } .mt-note.none { color: var(--ink-3); font-weight: 400; }
 .mt-out { position: absolute; top: 15px; left: 4px; font-size: 11px; line-height: 18px; color: var(--ink-3); white-space: nowrap; z-index: 2; }
 .mt-out.r { left: auto; right: 4px; }
+.mt-out.warn { color: var(--late); font-weight: 700; }
 .mt-head { position: sticky; top: 0; z-index: 3; min-height: 40px; background: var(--surface-2); }
 .mt-head .mt-left { background: var(--surface-2); }
 .mt-scale { height: 40px; }
@@ -1247,6 +1248,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v21.3</b><span>2026-12-09</span></dt>
+        <dd><ul><li>ミーティング表示: 予定の日がずっと前（表示している6週間より前）のとき、「予定を過ぎています」などの文字が重なっていたのを直しました。文字は1か所にまとめ、右に入らなければバーの左に出します</li></ul></dd>
         <dt><b>v21.2</b><span>2026-12-09</span></dt>
         <dd><ul><li>ミーティング表示で行をドラッグできるようにしました。画面の下に出る「担当完了」「中止」に入れられます（担当完了はカンバンと同じく、次の人に回す・作業時間・ポイントも出ます）</li></ul></dd>
         <dt><b>v21.1</b><span>2026-12-08</span></dt>
@@ -1390,7 +1393,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-09 00:39'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-09 01:21'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2668,12 +2671,15 @@ function renderMeeting(visible) {
     const behind = !!(e && e < today && !done);             // 予定の日を過ぎても終わっていない
     const track = h('div', { class: 'mt-track', style: `width:${width}px` }, ...backdrop());
     if (dl && dl >= from && dl < addDays(from, days)) track.append(h('div', { class: 'gdl', style: `left:${x(dl)}px;width:${dw}px`, title: `締切 ${jpDate(dl)}` }, '◆'));
-    const outL = [], outR = [];   // 表示している 6 週間の外にあるもの（左右の端にまとめて書く）
-    if (dl && !(dl >= from && dl < addDays(from, days))) (dl < from ? outL : outR).push(`◆ ${jpDate(dl)}`);
-    if (!s) track.append(h('span', { class: 'mt-note none', style: `left:${x(today)}px` }, '日程なし'));
-    else {
-      const end = addDays(from, days - 1);
-      const a = s < from ? from : s, b = e > end ? end : e;
+    // 文字は 1 か所にまとめて、バーと ◆ の右に置く（重ならないように）。6 週間の外にあるものは ← / → を付けて同じ文に入れる
+    const end = addDays(from, days - 1);
+    const inRange = d => d >= from && d <= end;
+    const textL = [], textR = [];
+    let cls = '';
+    if (dl && !inRange(dl)) (dl < from ? textL : textR).push(`◆ ${jpDate(dl)}`);
+    let a = null, b = null;
+    if (s) {
+      a = s < from ? from : s; b = e > end ? end : e;
       const ratio = done ? 100 : col === 'todo' ? 0 : (statusById[i.status.id].ratio || 0);
       if (b >= a) {
         track.append(h('div', { class: 'gbar mt-bar ' + col + (late ? ' late' : '') + (behind ? ' behind' : ''), style: `left:${x(a)}px;width:${x(b) - x(a) + dw}px`,
@@ -2681,15 +2687,27 @@ function renderMeeting(visible) {
           h('div', { class: 'gfill', style: `width:${ratio}%` }),
           late && dl < b ? h('div', { class: 'glate', style: `left:${Math.max(0, x(addDays(dl, 1)) - x(a))}px;right:0` }) : null));
       }
-      const note = late ? [`締切を ${Math.round((e - dl) / DAY)} 日超える予定`, ''] : behind ? [`予定 ${jpDate(e)} を過ぎています`, ' soon'] : null;
-      const dlx = dl && dl >= from && dl < addDays(from, days) ? x(dl) + dw : 0;   // 文字が ◆ と重ならないように
-      const nx = Math.max(b >= a ? x(b) + dw : s > end ? width : 0, dlx);
-      if (note) track.append(h('span', { class: 'mt-note' + note[1], style: `left:${Math.min(nx, width - 150)}px` }, note[0]));
-      if (s > end) outR.unshift(`${jpDate(s)}〜`);
-      if (e < from) outL.unshift(`${jpDate(e)} まで`);
+      if (e < from) textL.unshift(behind ? `予定 ${jpDate(e)} を過ぎています` : `${jpDate(e)} まで`);
+      else if (s > end) textR.unshift(`${jpDate(s)}〜`);
+      if (late) { (s > end ? textR : textL).push(`締切を ${Math.round((e - dl) / DAY)} 日超える予定`); cls = ''; }
+      else if (behind && e >= from) { textL.push(`予定 ${jpDate(e)} を過ぎています`); cls = ' soon'; }
+      else if (behind) cls = ' soon';
+    } else textL.push('日程なし'), cls = ' none';
+    if (textR.length) track.append(h('span', { class: 'mt-out r' + (late && s > end ? ' warn' : ''), title: textR.join(' ') }, `${textR.join('　')} →`));
+    if (textL.length) {
+      const text = (e && e < from) || (dl && dl < from) ? `← ${textL.join('　')}` : textL.join('　');
+      const dlx = dl && inRange(dl) ? x(dl) + dw : 0;
+      const bx = a && b && b >= a ? x(b) + dw : 0;
+      const at = Math.max(bx, dlx, s ? 0 : x(today));
+      const est = [...text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 12);   // だいたいの文字幅
+      const rightRoom = (textR.length ? width - 160 : width) - at;
+      let style = `left:${at}px`;
+      if (est > rightRoom) {   // 右に入らなければ、バー（と ◆）の左に寄せる。どちらも入らなければ右端に
+        const leftEdge = Math.min(a && b && b >= a ? x(a) : width, dl && inRange(dl) ? x(dl) : width);
+        style = leftEdge >= est ? `right:${width - leftEdge}px;padding:0 6px 0 0` : 'right:4px';
+      }
+      track.append(h('span', { class: 'mt-note' + cls, style, title: text }, text));
     }
-    if (outL.length) track.append(h('span', { class: 'mt-out' }, `← ${outL.join('　')}`));
-    if (outR.length) track.append(h('span', { class: 'mt-out r' }, `${outR.join('　')} →`));
 
     const inFocus = i.assigned_to && focusList(i.assigned_to.id, focusDay('today')).includes(i.id);
     let prog = null;

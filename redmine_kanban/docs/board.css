@@ -594,6 +594,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-note.soon { color: var(--soon); } .mt-note.none { color: var(--ink-3); font-weight: 400; }
 .mt-out { position: absolute; top: 15px; left: 4px; font-size: 11px; line-height: 18px; color: var(--ink-3); white-space: nowrap; z-index: 2; }
 .mt-out.r { left: auto; right: 4px; }
+.mt-out.warn { color: var(--late); font-weight: 700; }
 .mt-head { position: sticky; top: 0; z-index: 3; min-height: 40px; background: var(--surface-2); }
 .mt-head .mt-left { background: var(--surface-2); }
 .mt-scale { height: 40px; }
