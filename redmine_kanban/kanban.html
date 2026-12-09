@@ -364,7 +364,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .editor .meta { margin: 0; font-size: 12px; color: var(--ink-3); display: flex; gap: 6px 14px; flex-wrap: wrap; }
 .editor .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .editor .head a { font-size: 12px; color: var(--accent); }
-.editor textarea#eNotes { min-height: 70px; }
+.editor textarea#eNotes { min-height: 52px; }
+/* 編集画面: 説明は低めに（必要なら右下で広げられる）。保存ボタンの行は下に貼り付けて、いつでも押せるように */
+.editor textarea#eDesc { min-height: 84px; height: 84px; }
+.dialog.editor > .actions { position: sticky; bottom: -20px; margin: 0 -22px -20px; padding: 10px 22px 14px; background: var(--surface); border-top: 1px solid var(--line); z-index: 3; }
 .card { cursor: pointer; }
 .new-version { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 8px; border-radius: 6px; background: var(--surface-2); border: 1px dashed var(--line); }
 .new-version select { width: auto !important; }
@@ -1254,6 +1257,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v22.3</b><span>2026-12-09</span></dt>
+        <dd><ul><li>チケットの編集画面: 説明欄を低めにし（右下をつかめば広げられます）、「保存」「閉じる」の行を画面の下に固定して、いつでも押せるようにしました</li></ul></dd>
         <dt><b>v22.2</b><span>2026-12-09</span></dt>
         <dd><ul><li>ミーティング表示: 左右にスライドしたとき、日程側の文字（「予定を過ぎています」など）や ◆ が件名の欄に重なって見えていたのを直しました（件名の欄を前に出しました）</li></ul></dd>
         <dt><b>v22.1</b><span>2026-12-09</span></dt>
@@ -1405,7 +1410,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-09 01:47'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-09 01:48'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
