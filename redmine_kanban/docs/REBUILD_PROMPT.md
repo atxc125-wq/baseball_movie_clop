@@ -1158,6 +1158,32 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gnone { position: absolute; top: 9px; font-size: 12px; color: var(--ink-3); white-space: nowrap; padding-left: 4px; }
 .grow:has(.gnone) .gtrack { cursor: pointer; }
 .gempty { padding: 30px; color: var(--ink-3); }
+/* 週・月表示 */
+.gscale { margin-left: 0; }
+.gd.gwk, .gd.gmo { text-align: left; padding-left: 3px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
+.gd.gwk b, .gd.gmo b { display: inline; }
+.ggrid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+/* 日程表から仕事を足す */
+.gc.gcc { position: sticky; }
+.gadd-b { position: absolute; right: 4px; bottom: 2px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+  font-size: 14px; line-height: 17px; padding: 0; cursor: pointer; opacity: 0; transition: opacity .1s; }
+.grow:hover .gadd-b, .gadd-b:focus-visible { opacity: 1; }
+.gadd-b:hover { background: var(--accent); color: var(--accent-ink); }
+.gaddrow { min-height: 30px; }
+.gc.gaddc { width: 590px; left: 0; display: flex; align-items: center; background: var(--surface); }
+.gaddrow .btn-mini { color: var(--accent); border-style: dashed; }
+.gaddform { background: var(--accent-soft); }
+.gc.gaddf { width: 590px; left: 0; white-space: normal; overflow: visible; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--accent-soft); }
+.gadd-l1, .gadd-l2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.gadd-l1 input[type="text"] { flex: 1; min-width: 0; border: 1px solid var(--accent); border-radius: 6px; padding: 5px 8px; font-size: 13px; background: var(--surface); }
+.gadd-l2 input, .gadd-l2 select { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font-size: 12px; background: var(--surface); }
+.gadd-l2 input[type="number"] { width: 52px; }
+.gadd-l2 label { display: inline-flex; gap: 4px; align-items: center; color: var(--ink-2); }
+.gadd-span { font-weight: 700; color: var(--accent); }
+.gadd-ver { color: var(--ink-3); }
+.gadd-err { color: var(--late); font-weight: 700; }
+.btn-mini.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.gpreview { cursor: default; opacity: .7; border: 1px dashed var(--accent); }
 .gtable { position: relative; }
 .glinks { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
 .glinks path { fill: none; stroke: var(--ink-2); stroke-width: 1.5; opacity: .75; }
@@ -1612,6 +1638,9 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>日付のないチケットは、置きたい日を押すと予定工数の長さで置きます。ダブルクリックで編集画面。</li>
         <li>前後のつながりは<strong>線</strong>で結びます。前の仕事が終わる前に始まっているもの（日程が合っていないもの）は<strong>赤い線</strong>です。「つながりの線」で消せます。</li>
         <li>日付を変えても<strong>行の並びは変わりません</strong>（いじったタスクがどこかへ行かない）。変えた行は黄色になります。並び直したいときは、左上で範囲を選び直してください。</li>
+        <li><span class="ui">日 ／ 週 ／ 月</span> で表示の単位を切り替えます。週は半年、月は1年くらいを見渡せるので、<strong>年単位の計画</strong>に使えます（3 年先まで広がります）。どの単位でもバーは同じように動かせます。</li>
+        <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
+        <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
       <p>「全体」タブは、Teams の画面共有でそのまま見せられるように、1画面に収めています。</p>
@@ -1651,6 +1680,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v23</b><span>2026-12-09</span></dt>
+        <dd><ul><li>日程表を「日・週・月」で切り替えられるようにしました（週は半年、月は1年くらいを見渡せ、3年先まで広がります）</li><li>日程表から仕事を足せるようにしました：行にマウスを乗せると出る ＋ で、その仕事の次の日から始まる仕事を、同じバージョン・同じ親・同じ担当で作れます（前の仕事とつなぐこともできます）。バージョンで見ているときは、バージョンの終わりにも「＋ このバージョンに仕事を追加」</li></ul></dd>
         <dt><b>v22.3</b><span>2026-12-09</span></dt>
         <dd><ul><li>チケットの編集画面: 説明欄を低めにし（右下をつかめば広げられます）、「保存」「閉じる」の行を画面の下に固定して、いつでも押せるようにしました</li></ul></dd>
         <dt><b>v22.2</b><span>2026-12-09</span></dt>

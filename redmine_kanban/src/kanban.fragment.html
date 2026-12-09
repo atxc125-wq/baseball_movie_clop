@@ -763,6 +763,32 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gnone { position: absolute; top: 9px; font-size: 12px; color: var(--ink-3); white-space: nowrap; padding-left: 4px; }
 .grow:has(.gnone) .gtrack { cursor: pointer; }
 .gempty { padding: 30px; color: var(--ink-3); }
+/* 週・月表示 */
+.gscale { margin-left: 0; }
+.gd.gwk, .gd.gmo { text-align: left; padding-left: 3px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
+.gd.gwk b, .gd.gmo b { display: inline; }
+.ggrid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+/* 日程表から仕事を足す */
+.gc.gcc { position: sticky; }
+.gadd-b { position: absolute; right: 4px; bottom: 2px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+  font-size: 14px; line-height: 17px; padding: 0; cursor: pointer; opacity: 0; transition: opacity .1s; }
+.grow:hover .gadd-b, .gadd-b:focus-visible { opacity: 1; }
+.gadd-b:hover { background: var(--accent); color: var(--accent-ink); }
+.gaddrow { min-height: 30px; }
+.gc.gaddc { width: 590px; left: 0; display: flex; align-items: center; background: var(--surface); }
+.gaddrow .btn-mini { color: var(--accent); border-style: dashed; }
+.gaddform { background: var(--accent-soft); }
+.gc.gaddf { width: 590px; left: 0; white-space: normal; overflow: visible; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--accent-soft); }
+.gadd-l1, .gadd-l2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.gadd-l1 input[type="text"] { flex: 1; min-width: 0; border: 1px solid var(--accent); border-radius: 6px; padding: 5px 8px; font-size: 13px; background: var(--surface); }
+.gadd-l2 input, .gadd-l2 select { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font-size: 12px; background: var(--surface); }
+.gadd-l2 input[type="number"] { width: 52px; }
+.gadd-l2 label { display: inline-flex; gap: 4px; align-items: center; color: var(--ink-2); }
+.gadd-span { font-weight: 700; color: var(--accent); }
+.gadd-ver { color: var(--ink-3); }
+.gadd-err { color: var(--late); font-weight: 700; }
+.btn-mini.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.gpreview { cursor: default; opacity: .7; border: 1px dashed var(--accent); }
 .gtable { position: relative; }
 .glinks { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
 .glinks path { fill: none; stroke: var(--ink-2); stroke-width: 1.5; opacity: .75; }
@@ -1212,6 +1238,9 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>日付のないチケットは、置きたい日を押すと予定工数の長さで置きます。ダブルクリックで編集画面。</li>
         <li>前後のつながりは<strong>線</strong>で結びます。前の仕事が終わる前に始まっているもの（日程が合っていないもの）は<strong>赤い線</strong>です。「つながりの線」で消せます。</li>
         <li>日付を変えても<strong>行の並びは変わりません</strong>（いじったタスクがどこかへ行かない）。変えた行は黄色になります。並び直したいときは、左上で範囲を選び直してください。</li>
+        <li><span class="ui">日 ／ 週 ／ 月</span> で表示の単位を切り替えます。週は半年、月は1年くらいを見渡せるので、<strong>年単位の計画</strong>に使えます（3 年先まで広がります）。どの単位でもバーは同じように動かせます。</li>
+        <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
+        <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
       <p>「全体」タブは、Teams の画面共有でそのまま見せられるように、1画面に収めています。</p>
@@ -1251,6 +1280,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v23</b><span>2026-12-09</span></dt>
+        <dd><ul><li>日程表を「日・週・月」で切り替えられるようにしました（週は半年、月は1年くらいを見渡せ、3年先まで広がります）</li><li>日程表から仕事を足せるようにしました：行にマウスを乗せると出る ＋ で、その仕事の次の日から始まる仕事を、同じバージョン・同じ親・同じ担当で作れます（前の仕事とつなぐこともできます）。バージョンで見ているときは、バージョンの終わりにも「＋ このバージョンに仕事を追加」</li></ul></dd>
         <dt><b>v22.3</b><span>2026-12-09</span></dt>
         <dd><ul><li>チケットの編集画面: 説明欄を低めにし（右下をつかめば広げられます）、「保存」「閉じる」の行を画面の下に固定して、いつでも押せるようにしました</li></ul></dd>
         <dt><b>v22.2</b><span>2026-12-09</span></dt>
@@ -6782,6 +6813,11 @@ const G = { scope: null, issues: new Map(), extra: new Map(), busy: false, lastE
 const GANTT_DONE_KEY = 'designBoard.ganttShowDone';
 const GDAY = 26;   // 1 日の幅（px）
 function gShowDone() { try { return localStorage.getItem(GANTT_DONE_KEY) === '1'; } catch (_) { return false; } }
+// 表示の単位: 日 / 週 / 月（長い計画は週・月で）。1 日あたりの幅（px）を変えるだけで、日付の扱いは同じ
+const GANTT_SCALE_KEY = 'designBoard.ganttScale';
+const G_SCALES = { day: { dw: 26, label: '日' }, week: { dw: 8, label: '週' }, month: { dw: 3, label: '月' } };
+function gScale() { let v = G.scaleOverride || 'day'; try { v = localStorage.getItem(GANTT_SCALE_KEY) || v; } catch (_) { /* この画面の間だけ */ } return G_SCALES[v] ? v : 'day'; }
+const gDW = () => G_SCALES[gScale()].dw;
 const GANTT_LINK_KEY = 'designBoard.ganttLinks';
 function gShowLinks() { try { return localStorage.getItem(GANTT_LINK_KEY) !== '0'; } catch (_) { return true; } }
 
@@ -6821,19 +6857,23 @@ function gRows() {
     || path(a).localeCompare(path(b), 'ja') || start(a) - start(b) || a.id - b.id);
 }
 function gRange(rows) {
-  const today = startOfToday();
-  let from = addDays(today, -14), to = addDays(today, 42);
+  const today = startOfToday(), sc = gScale();
+  // 日: 2週前〜6週後（半年先まで広げる）/ 週: 4週前〜半年後 / 月: 2か月前〜1年後（週・月は 3 年先まで広げる）
+  const base = { day: [-14, 42], week: [-28, 182], month: [-61, 365] }[sc];
+  const lim = sc === 'day' ? [-90, 180] : [-365, 365 * 3];
+  let from = addDays(today, base[0]), to = addDays(today, base[1]);
   for (const i of rows) {
     for (const d of [parseDate(i.start_date), parseDate(i.due_date), parseTitle(i.subject).deadline]) {
       if (!d) continue;
-      if (d < from && d >= addDays(today, -90)) from = d;
-      if (d > to && d <= addDays(today, 180)) to = d;
+      if (d < from && d >= addDays(today, lim[0])) from = d;
+      if (d > to && d <= addDays(today, lim[1])) to = d;
     }
   }
-  from = addDays(from, -((from.getDay() + 6) % 7));   // 月曜から
-  return { from, days: Math.round((addDays(to, 7) - from) / DAY) + 1 };
+  if (sc === 'month') { from = new Date(from.getFullYear(), from.getMonth(), 1); to = new Date(to.getFullYear(), to.getMonth() + 2, 0); }
+  else { from = addDays(from, -((from.getDay() + 6) % 7)); to = addDays(to, sc === 'week' ? 28 : 7); }   // 月曜から
+  return { from, days: Math.round((to - from) / DAY) + 1 };
 }
-const gX = (d, from) => Math.round((d - from) / DAY) * GDAY;
+const gX = (d, from) => Math.round((d - from) / DAY) * gDW();
 // 締切と予定の関係。「締切まであと 2 日」「締切を 3 日超過」（暦の日数）
 function gDeadlineText(dl, due) {
   if (!dl || !due) return '';
@@ -6859,7 +6899,8 @@ function renderGantt() {
   const today = startOfToday();
   const rows = gRows();
   const { from, days } = gRange(rows);
-  const width = days * GDAY;
+  const dw = gDW(), sc = gScale();
+  const width = days * dw;
 
   // 範囲の切り替え: 担当者（基本）/ チーム全員 / バージョン
   const versions = [...state.versions].sort((a, b) => (parseVersion(a.name).prio ?? 999) - (parseVersion(b.name).prio ?? 999) || a.name.localeCompare(b.name, 'ja'));
@@ -6871,7 +6912,7 @@ function renderGantt() {
   scopeSel.addEventListener('change', () => {
     const v = scopeSel.value;
     G.scope = v === 't' ? { kind: 'team' } : { kind: v[0] === 'u' ? 'user' : 'version', id: Number(v.slice(1)) };
-    G.frozen = new Map(); G.flash = new Set(); G.scroll = null;   // 範囲を変えたら並べ直して、今日の位置から
+    G.frozen = new Map(); G.flash = new Set(); G.scroll = null; G.resetScroll = true;   // 範囲を変えたら並べ直して、今日の位置から
     gReload();
   });
   const doneBox = h('input', { type: 'checkbox', checked: gShowDone() });
@@ -6880,26 +6921,47 @@ function renderGantt() {
   doneBox.addEventListener('change', () => { try { localStorage.setItem(GANTT_DONE_KEY, doneBox.checked ? '1' : '0'); } catch (_) { /* 保存できなくても続ける */ } renderGantt(); });
   // 描き直しても、見ていた位置（縦・横のスクロール）はそのまま
   const old = root.querySelector('.gwrap');
-  if (old) G.scroll = { top: old.scrollTop, left: old.scrollLeft };
+  if (old && !G.resetScroll) G.scroll = { top: old.scrollTop, left: old.scrollLeft };   // 範囲や単位を変えたときは今日の位置から
   const wrap = h('div', { class: 'gwrap' });
-  const toToday = () => { wrap.scrollLeft = Math.max(0, gX(today, from) - 3 * GDAY); };
-  const top = h('div', { class: 'gtop' }, scopeSel,
+  const toToday = () => { wrap.scrollLeft = Math.max(0, gX(today, from) - (sc === 'day' ? 3 * dw : sc === 'week' ? 14 * dw : 31 * dw)); };
+  const scaleSeg = h('span', { class: 'view-seg gscale', role: 'group', 'aria-label': '表示の単位' },
+    Object.entries(G_SCALES).map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(k === sc), title: k === 'day' ? '1 日ずつ' : k === 'week' ? '1 週ずつ（半年くらいを見渡す）' : '1 か月ずつ（年単位の計画）',
+      onclick: () => { if (k === sc) return; try { localStorage.setItem(GANTT_SCALE_KEY, k); } catch (_) { /* この画面の間だけ */ } G.scroll = null; G.resetScroll = true; G.scaleOverride = k; renderGantt(); } }, v.label)));
+  const top = h('div', { class: 'gtop' }, scopeSel, scaleSeg,
     h('label', { class: 'opt' }, doneBox, '完了も表示'),
     h('label', { class: 'opt', title: '前後のつながり（Redmine の先行）を線で結ぶ。前の仕事が終わる前に始まっているものは赤' }, linkBox, 'つながりの線'),
     h('button', { type: 'button', class: 'btn-mini', onclick: toToday }, '今日'),
     h('span', { class: 'sp' }),
     h('span', { class: 'glegend' },
       h('span', {}, h('i', { class: 'dia' }, '◆'), '締切'), h('span', {}, h('i', { class: 'sw late' }), '締切を越えた予定'),
-      h('span', {}, h('i', { class: 'sw off' }), '休み'), h('span', { class: 'hint' }, 'バーをドラッグで日付を変更（端をつかむと開始・終わりだけ）。後ろにつながる仕事も一緒にずれます。ダブルクリックで編集')));
+      h('span', {}, h('i', { class: 'sw off' }), '休み'), h('span', { class: 'hint' }, 'バーをドラッグで日付を変更（端をつかむと開始・終わりだけ）。後ろにつながる仕事も一緒にずれます。ダブルクリックで編集。行の ＋ でその下に仕事を追加')));
 
   // 見出し: 月 / 日
-  const dayCells = [], monthCells = [];
+  // 日: 上に年月・下に日 / 週: 上に年月・下に週の月曜 / 月: 上に年・下に月
+  const dayCells = [], monthCells = [], grid = [];
   for (let k = 0; k < days; k++) {
     const d = addDays(from, k);
-    const off = isOffDay(d);
-    dayCells.push(h('div', { class: 'gd' + (off ? ' off' : '') + (d.getDay() === 1 ? ' wk' : '') + (isoDate(d) === isoDate(today) ? ' today' : ''), style: `left:${k * GDAY}px` },
-      h('b', {}, d.getDate()), h('span', {}, '日月火水木金土'[d.getDay()])));
-    if (k === 0 || d.getDate() === 1) monthCells.push(h('div', { class: 'gm', style: `left:${k * GDAY}px` }, `${d.getFullYear()}年${d.getMonth() + 1}月`));
+    const isToday = isoDate(d) === isoDate(today);
+    if (sc === 'day') {
+      dayCells.push(h('div', { class: 'gd' + (isOffDay(d) ? ' off' : '') + (d.getDay() === 1 ? ' wk' : '') + (isToday ? ' today' : ''), style: `left:${k * dw}px` },
+        h('b', {}, d.getDate()), h('span', {}, '日月火水木金土'[d.getDay()])));
+      if (k === 0 || d.getDate() === 1) monthCells.push(h('div', { class: 'gm', style: `left:${k * dw}px` }, `${d.getFullYear()}年${d.getMonth() + 1}月`));
+    } else if (sc === 'week') {
+      if (d.getDay() === 1) {
+        const thisWeek = today >= d && today < addDays(d, 7);
+        dayCells.push(h('div', { class: 'gd gwk wk' + (thisWeek ? ' today' : ''), style: `left:${k * dw}px;width:${7 * dw}px` }, h('b', {}, `${d.getMonth() + 1}/${d.getDate()}`)));
+        grid.push(k * dw);
+      }
+      if (k === 0 || d.getDate() === 1) monthCells.push(h('div', { class: 'gm', style: `left:${k * dw}px` }, `${d.getFullYear()}年${d.getMonth() + 1}月`));
+    } else {
+      if (d.getDate() === 1) {
+        const n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        const thisMonth = today.getFullYear() === d.getFullYear() && today.getMonth() === d.getMonth();
+        dayCells.push(h('div', { class: 'gd gmo wk' + (thisMonth ? ' today' : ''), style: `left:${k * dw}px;width:${n * dw}px` }, h('b', {}, `${d.getMonth() + 1}月`)));
+        grid.push(k * dw);
+      }
+      if (k === 0 || (d.getDate() === 1 && d.getMonth() === 0)) monthCells.push(h('div', { class: 'gm', style: `left:${k * dw}px` }, `${d.getFullYear()}年`));
+    }
   }
   const multi = G.scope.kind !== 'user';
   const head = h('div', { class: 'grow ghead' },
@@ -6915,33 +6977,148 @@ function renderGantt() {
     const uid = i.assigned_to && i.assigned_to.id;
     // 休み（土日・休日・その人の休み）の網掛け
     const shade = [];
-    for (let k = 0; k < days; k++) {
-      const d = addDays(from, k);
-      const lv = uid && leaveOn(uid, d);
-      if (isOffDay(d) || lv) shade.push(h('div', { class: 'goff' + (lv && lv.kind === 'half' ? ' half' : ''), style: `left:${k * GDAY}px`, title: lv ? lv.name : '' }));
-    }
+    if (sc === 'day') {
+      for (let k = 0; k < days; k++) {
+        const d = addDays(from, k);
+        const lv = uid && leaveOn(uid, d);
+        if (isOffDay(d) || lv) shade.push(h('div', { class: 'goff' + (lv && lv.kind === 'half' ? ' half' : ''), style: `left:${k * dw}px`, title: lv ? lv.name : '' }));
+      }
+    } else shade.push(...grid.map(x => h('div', { class: 'ggrid', style: `left:${x}px` })));   // 週・月は区切りの線だけ
     const track = h('div', { class: 'gtrack', style: `width:${width}px` }, shade,
-      h('div', { class: 'gtoday', style: `left:${gX(today, from) + GDAY / 2}px` }));
+      h('div', { class: 'gtoday', style: `left:${gX(today, from) + dw / 2}px` }));
     gDrawBar(track, i, from);
     return h('div', { class: 'grow' + (newVer ? ' gfirst' : newPath ? ' gsub' : '') + (isDoneCol(colOf(i)) ? ' done' : '') + (G.flash.has(i.id) || state.touched === i.id ? ' flash' : ''), 'data-id': i.id },
       h('div', { class: 'gc ga', title: i.fixed_version ? i.fixed_version.name : '' }, newVer ? ver : ''),
       h('div', { class: 'gc gb', title: path }, newPath ? path : ''),
       h('div', { class: 'gc gcc', title: `#${i.id} ${i.subject}`, ondblclick: () => gOpenEditor(i.id) },
         h('span', { class: 'gs' }, parseTitle(i.subject).text),
-        h('span', { class: 'gsub-t' }, `#${i.id}`, multi && i.assigned_to ? `・${i.assigned_to.name.split(/[ 　]/)[0]}` : '', `・${i.status.name}`)),
+        h('span', { class: 'gsub-t' }, `#${i.id}`, multi && i.assigned_to ? `・${i.assigned_to.name.split(/[ 　]/)[0]}` : '', `・${i.status.name}`),
+        G.busy ? null : h('button', { type: 'button', class: 'gadd-b', title: 'この下に仕事を追加（この仕事が終わった次の日から始まる形で作ります）',
+          onclick: ev => { ev.stopPropagation(); gStartAdd({ after: i, version: i.fixed_version || null }); } }, '＋')),
       track);
   });
+  // 追加の入力行と、（バージョンで見ているとき）バージョンの終わりの「＋ 仕事を追加」を差し込む
+  const verKey = i => (i && i.fixed_version ? i.fixed_version.id : 0);
+  const withAdds = [];
+  body.forEach((row, k) => {
+    const i = rows[k];
+    withAdds.push(row);
+    if (G.adding && G.adding.after && G.adding.after.id === i.id && !G.adding.atEnd) withAdds.push(gAddForm(from, width));
+    const last = k === rows.length - 1 || verKey(rows[k + 1]) !== verKey(i);
+    if (last && G.scope.kind === 'version') {
+      const lastInVer = rows.filter(x => verKey(x) === verKey(i)).reduce((m, x) => (!m || (x.due_date || '') > (m.due_date || '') ? x : m), null);
+      withAdds.push(G.adding && G.adding.atEnd && verKey(G.adding.after) === verKey(i) ? gAddForm(from, width)
+        : gAddRow('＋ このバージョンに仕事を追加（いちばん後ろの仕事の次から）', () => gStartAdd({ after: lastInVer, version: i.fixed_version || null, atEnd: true }), width));
+    }
+  });
+  // バージョンで見ていて、まだ仕事がないときは、最初の仕事を足せるように
+  const emptyVer = !rows.length && G.scope.kind === 'version' && !G.busy;
+  const firstAdd = emptyVer ? (G.adding ? gAddForm(from, width)
+    : gAddRow('＋ このバージョンに最初の仕事を追加', () => gStartAdd({ after: null, version: state.versions.find(v => v.id === G.scope.id) || { id: G.scope.id } }), width)) : null;
   wrap.replaceChildren(h('div', { class: 'gtable', style: `--gw:${width}px` }, head,
-    rows.length ? body : h('div', { class: 'gempty' }, G.busy ? '読み込み中…' : '表示するチケットがありません')));
+    rows.length ? withAdds : emptyVer ? [h('div', { class: 'gempty' }, 'このバージョンにはまだ仕事がありません'), firstAdd] : h('div', { class: 'gempty' }, G.busy ? '読み込み中…' : '表示するチケットがありません')));
   root.replaceChildren(...[top, wrap, G.busy ? h('div', { class: 'gbusy' }, '保存中…') : null].filter(Boolean));
   if (gShowLinks()) gDrawLinks(wrap.firstChild);
-  if (G.scroll) { wrap.scrollTop = G.scroll.top; wrap.scrollLeft = G.scroll.left; } else toToday();
+  if (G.scroll && !G.resetScroll) { wrap.scrollTop = G.scroll.top; wrap.scrollLeft = G.scroll.left; }
+  else { toToday(); if (!G.busy) G.resetScroll = false; }
+  const addInput = wrap.querySelector('.gaddf input[type="text"]');
+  if (addInput && G.adding && G.adding.focus) { G.adding.focus = false; addInput.focus({ preventScroll: true }); }
   // 直前に変えた行が見えていなければ、そこまで縦にスクロールする
   const hit = G.flash.size && wrap.querySelector(`.grow.flash`);
   if (hit && !G.busy) {
     const wr = wrap.getBoundingClientRect(), hr = hit.getBoundingClientRect();
     if (hr.top < wr.top + 44 || hr.bottom > wr.bottom) wrap.scrollTop += hr.top - wr.top - wr.height / 3;
   }
+}
+
+/* ---------- 日程表から仕事を足す ----------
+ *  行の ＋ : その仕事の下に。開始日 = その仕事の作業完了予定の翌営業日、同じバージョン・同じ親・同じ担当で作る（担当は変えられる）。
+ *           「前の仕事とつなぐ」で Redmine の先行（前の仕事 → 新しい仕事）も付ける（日程を動かしたとき一緒にずれる）
+ *  バージョンで見ているとき: バージョンの終わりに「＋ このバージョンに仕事を追加」（いちばん後ろに終わる仕事の次から）
+ */
+G.adding = null;
+function gStartAdd(opt) {
+  const base = opt.after;
+  const uid0 = base && base.assigned_to ? base.assigned_to.id : G.scope.kind === 'user' ? G.scope.id : '';
+  const bdue = base && (parseDate(base.due_date) || parseDate(base.start_date));
+  const start = nextWorkday(bdue ? addDays(bdue, 1) : startOfToday(), uid0 || undefined);
+  G.adding = { ...opt, start: isoDate(start), days: 5, assignee: uid0, link: !!(base && bdue), focus: true, subject: '' };
+  renderGantt();
+}
+function gAddRow(label, onclick, width) {
+  return h('div', { class: 'grow gaddrow' },
+    h('div', { class: 'gc gaddc' }, h('button', { type: 'button', class: 'btn-mini', onclick }, label)),
+    h('div', { class: 'gtrack', style: `width:${width}px` }));
+}
+function gAddForm(from, width) {
+  const A = G.adding, base = A.after;
+  const subject = h('input', { type: 'text', value: A.subject, placeholder: '仕事の名前（例: 構想設計）', 'aria-label': '件名' });
+  const start = h('input', { type: 'date', value: A.start, 'aria-label': '開始日' });
+  const days = h('input', { type: 'number', min: '1', step: '1', value: A.days, 'aria-label': '日数（営業日）' });
+  const who = h('select', { 'aria-label': '担当' }, h('option', { value: '' }, '担当なし（未整理に入ります）'),
+    memberList().map(m => h('option', { value: m.id, selected: String(m.id) === String(A.assignee) }, m.name)));
+  const link = base ? h('input', { type: 'checkbox', checked: A.link }) : null;
+  const span = h('span', { class: 'gadd-span' });
+  const err = h('span', { class: 'gadd-err' });
+  const uid = () => (who.value ? Number(who.value) : undefined);
+  const range = () => {
+    const s = start.value ? nextWorkday(parseDate(start.value), uid()) : null;
+    return s ? [s, addWorkdays(s, Math.max(1, Number(days.value) || 1) - 1, uid())] : [null, null];
+  };
+  const preview = h('div', { class: 'gbar todo gpreview' });
+  const upd = () => {
+    Object.assign(A, { subject: subject.value, start: start.value, days: Number(days.value) || 1, assignee: who.value, link: link ? link.checked : false });
+    const [s, e] = range();
+    span.textContent = s ? `${jpDate(s)}〜${jpDate(e)}` : '開始日を入れてください';
+    preview.hidden = !s;
+    if (s) { preview.style.left = `${gX(s, from)}px`; preview.style.width = `${Math.max(6, gX(e, from) - gX(s, from) + gDW())}px`; }
+  };
+  [subject, start, days, who, link].filter(Boolean).forEach(x => x.addEventListener('input', upd));
+  who.addEventListener('change', upd);
+  const go = h('button', { type: 'button', class: 'btn-mini primary' }, '作成');
+  const cancel = () => { G.adding = null; renderGantt(); };
+  const create = async () => {
+    const text = subject.value.trim();
+    if (!text) { err.textContent = '仕事の名前を入れてください'; subject.focus(); return; }
+    const [s, e] = range();
+    if (!s) { err.textContent = '開始日を入れてください'; start.focus(); return; }
+    const todo = statusForColumn('todo');
+    const fields = { subject: text, start_date: isoDate(s), due_date: isoDate(e),
+      ...(A.version && A.version.id ? { fixed_version_id: A.version.id } : {}),
+      ...(base && base.parent && !A.atEnd ? { parent_issue_id: base.parent.id } : {}),
+      ...(uid() ? { assigned_to_id: uid() } : {}),
+      ...(todo ? { status_id: todo } : {}) };
+    const pid = (base && base.project && base.project.id) || projectForNew();
+    if (!pid) { err.textContent = 'チケットを作るプロジェクトが決まっていません'; return; }
+    go.disabled = true; go.textContent = '作成中…';
+    let c;
+    try { c = await api.createIssue(pid, fields); }
+    catch (ex) { err.textContent = `作れませんでした。${ex.message}`; go.disabled = false; go.textContent = '作成'; return; }
+    let note = '';
+    if (base && link && link.checked) {
+      try { await api.addRelation(base.id, c.id); note = `（「${parseTitle(base.subject).text}」の後につなぎました）`; }
+      catch (ex) { note = `（つなぐことはできませんでした: ${ex.message}）`; }
+    }
+    G.adding = null; G.flash = new Set([c.id]);
+    markTouched(c.id);
+    toast(`#${c.id}「${text}」を ${jpDate(s)}〜${jpDate(e)} で作りました${note}${uid() ? '' : '。担当なしなので「未整理」にも出ます'}`);
+    await gReload();
+    if (!uid()) loadInbox().then(renderTabs).catch(() => {});
+  };
+  go.addEventListener('click', create);
+  subject.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); create(); } if (ev.key === 'Escape') cancel(); });
+  const row = h('div', { class: 'grow gaddform' },
+    h('div', { class: 'gc gaddf' },
+      h('div', { class: 'gadd-l1' }, subject, go, h('button', { type: 'button', class: 'btn-mini', onclick: cancel }, 'やめる')),
+      h('div', { class: 'gadd-l2' },
+        h('label', {}, '開始', start), h('label', {}, days, '営業日'), span,
+        who,
+        link ? h('label', { title: 'Redmine の「先行」でつなぐ。前の仕事の日程を動かすと、この仕事も一緒にずれます' }, link, '前の仕事とつなぐ') : null,
+        A.version && A.version.name ? h('span', { class: 'gadd-ver' }, parseVersion(A.version.name).label) : null,
+        err)),
+    h('div', { class: 'gtrack', style: `width:${width}px` }, preview));
+  upd();
+  return row;
 }
 
 // 前後のつながりを線で結ぶ（両方の行が出ているものだけ）。前の仕事の終わり → 後の仕事の始まりへ矢印。
@@ -6988,12 +7165,12 @@ function gDrawBar(track, i, from) {
   let s = parseDate(i.start_date), e = parseDate(i.due_date);
   if (s && !e) e = s;
   if (e && !s) s = e;
-  if (dl) track.append(h('div', { class: 'gdl', style: `left:${gX(dl, from)}px`, title: `締切 ${jpDate(dl)}` }, '◆'));
+  if (dl) track.append(h('div', { class: 'gdl', style: `left:${gX(dl, from) + gDW() / 2 - 13}px`, title: `締切 ${jpDate(dl)}` }, '◆'));
   if (!s) {
     track.append(h('div', { class: 'gnone', style: `left:${gX(startOfToday(), from)}px` }, '日付なし — 置きたい日を押す'));
     track.onclick = ev => {
       if (G.busy || ev.target.closest('.gbar')) return;
-      const k = Math.floor((ev.clientX - track.getBoundingClientRect().left) / GDAY);
+      const k = Math.floor((ev.clientX - track.getBoundingClientRect().left) / gDW());
       const day = addDays(from, k), hpd = CONFIG.hoursPerDay || 8, uid = i.assigned_to && i.assigned_to.id;
       const start = nextWorkday(day, uid);
       gCommit(i, start, addWorkdays(start, Math.max(1, Math.ceil((i.estimated_hours || hpd) / hpd)) - 1, uid));
@@ -7003,7 +7180,7 @@ function gDrawBar(track, i, from) {
   track.onclick = null;
   const late = dl && e > dl;
   const ratio = isDoneCol(colOf(i)) ? 100 : colOf(i) === 'todo' ? 0 : (statusById[i.status.id].ratio || 0);
-  const bar = h('div', { class: 'gbar ' + (colOf(i) || '') + (late ? ' late' : ''), style: `left:${gX(s, from)}px;width:${gX(e, from) - gX(s, from) + GDAY}px`,
+  const bar = h('div', { class: 'gbar ' + (colOf(i) || '') + (late ? ' late' : ''), style: `left:${gX(s, from)}px;width:${Math.max(6, gX(e, from) - gX(s, from) + gDW())}px`,
     title: `${jpDate(s)}〜${jpDate(e)}${dl ? '\n' + gDeadlineText(dl, e) : ''}` },
     h('div', { class: 'gfill', style: `width:${ratio}%` }),
     late ? h('div', { class: 'glate', style: `left:${gX(addDays(dl, 1), from) - gX(s, from)}px;right:0` }) : null,
@@ -7019,7 +7196,8 @@ function gStartDrag(ev, bar, i, from, s0, e0) {
   if (G.busy || ev.button !== 0) return;
   ev.preventDefault();
   const r = bar.getBoundingClientRect();
-  const mode = ev.clientX - r.left < 8 ? 'start' : r.right - ev.clientX < 8 ? 'end' : 'move';
+  const edge = Math.min(8, r.width / 4);   // 月表示などでバーが細いときは、端の幅も狭く
+  const mode = ev.clientX - r.left < edge ? 'start' : r.right - ev.clientX < edge ? 'end' : 'move';
   const x0 = ev.clientX;
   const dl = parseTitle(i.subject).deadline;
   let s = s0, e = e0, moved = false;
@@ -7036,13 +7214,13 @@ function gStartDrag(ev, bar, i, from, s0, e0) {
     gTip.style.left = `${cx + 14}px`; gTip.style.top = `${cy + 14}px`;
   };
   const move = mv => {
-    const n = Math.round((mv.clientX - x0) / GDAY);
+    const n = Math.round((mv.clientX - x0) / gDW());
     if (n) moved = true;
     s = mode === 'end' ? s0 : addDays(s0, n);
     e = mode === 'start' ? e0 : addDays(e0, n);
     if (s > e) { if (mode === 'start') s = e; else e = s; }
     bar.style.left = `${gX(s, from)}px`;
-    bar.style.width = `${gX(e, from) - gX(s, from) + GDAY}px`;
+    bar.style.width = `${Math.max(6, gX(e, from) - gX(s, from) + gDW())}px`;
     bar.classList.toggle('late', !!(dl && e > dl));
     const lt = bar.querySelector('.glate'); if (lt) lt.remove();
     if (dl && e > dl) bar.append(h('div', { class: 'glate', style: `left:${Math.max(0, gX(addDays(dl, 1), from) - gX(s, from))}px;right:0` }));
