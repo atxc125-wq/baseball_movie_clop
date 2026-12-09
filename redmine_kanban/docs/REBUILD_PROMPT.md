@@ -964,7 +964,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt { height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .mt-body { flex: 1; min-height: 0; overflow: auto; }
 .mt-row { display: flex; min-height: 48px; border-bottom: 1px solid var(--line); width: max-content; min-width: 100%; }
-.mt-left { flex: none; width: 440px; box-sizing: border-box; position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 1px solid var(--line);
+.mt-left { flex: none; width: 440px; box-sizing: border-box; position: sticky; left: 0; z-index: 5; background: var(--surface); border-right: 1px solid var(--line);
   padding: 5px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; box-shadow: 2px 0 4px rgba(0,0,0,.05); }
 .mt-row.mrow { cursor: pointer; }
 .mt-row.mrow:hover .mt-left, .mt-row.mrow:focus-visible .mt-left { background: var(--surface-2); }
@@ -991,7 +991,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-out { position: absolute; top: 15px; left: 4px; font-size: 11px; line-height: 18px; color: var(--ink-3); white-space: nowrap; z-index: 2; }
 .mt-out.r { left: auto; right: 4px; }
 .mt-out.warn { color: var(--late); font-weight: 700; }
-.mt-head { position: sticky; top: 0; z-index: 3; min-height: 40px; background: var(--surface-2); }
+.mt-head { position: sticky; top: 0; z-index: 6; min-height: 40px; background: var(--surface-2); }
 .mt-head .mt-left { background: var(--surface-2); }
 .mt-scale { height: 40px; }
 .mt-wk { position: absolute; top: 3px; font-size: 11px; font-weight: 700; color: var(--ink-2); padding-left: 3px; border-left: 1px solid var(--ink-3); white-space: nowrap; }
@@ -1648,6 +1648,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v22.2</b><span>2026-12-09</span></dt>
+        <dd><ul><li>ミーティング表示: 左右にスライドしたとき、日程側の文字（「予定を過ぎています」など）や ◆ が件名の欄に重なって見えていたのを直しました（件名の欄を前に出しました）</li></ul></dd>
         <dt><b>v22.1</b><span>2026-12-09</span></dt>
         <dd><ul><li>ミーティング表示: バーをつかむと日程を変えられるようにしました（日程表と同じく、両端で長さを変え、後ろにつながる仕事も一緒にずれます。「元に戻す」あり）</li><li>「担当完了」「中止」へのドラッグは件名をつかみます。空いたところをつかむと左右にスライドします</li></ul></dd>
         <dt><b>v22</b><span>2026-12-09</span></dt>
