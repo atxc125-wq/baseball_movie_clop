@@ -241,6 +241,10 @@ button { cursor: pointer; }
   box-shadow: var(--shadow); z-index: 5;
 }
 .cancel-zone.drag-over { background: var(--late-bg); }
+/* ミーティング表示のときだけ、中止の左に「担当完了」を出す */
+.cancel-zone.done-zone { left: auto; right: calc(50% + 130px); transform: none; border-color: var(--ok); color: var(--ok); }
+.cancel-zone.done-zone.drag-over { background: var(--ok-bg); }
+.mt-row.dragging { opacity: .45; }
 
 /* ---------- トースト ---------- */
 .toasts {
@@ -991,6 +995,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
   </div>
 </div>
 
+<div class="cancel-zone done-zone" id="doneZone" hidden>ここにドロップすると「担当完了」</div>
 <div class="cancel-zone" id="cancelZone" hidden>ここにドロップすると「中止」</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -1098,7 +1103,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
       <h3>ミーティング表示</h3>
-      <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
+      <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。行をドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
       <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」と、選んであれば「みんなの明日の3つ」が並びます。選んだ明日の3つは、上の「☾ 明日の3つ」を押すといつでも見直せます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
       <h3>拍手 👏</h3>
@@ -1236,6 +1241,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v21.2</b><span>2026-12-09</span></dt>
+        <dd><ul><li>ミーティング表示で行をドラッグできるようにしました。画面の下に出る「担当完了」「中止」に入れられます（担当完了はカンバンと同じく、次の人に回す・作業時間・ポイントも出ます）</li></ul></dd>
         <dt><b>v21.1</b><span>2026-12-08</span></dt>
         <dd><ul><li>ミーティング表示の並びを「期限順」と「バージョン順」から選べるようにしました（バージョン順のときは、バージョンごとに見出しを入れ、中は期限順）</li></ul></dd>
         <dt><b>v21</b><span>2026-12-08</span></dt>
@@ -2683,12 +2690,12 @@ function renderMeeting(visible) {
     if (col === 'doing') {
       const cur = statusById[i.status.id].ratio;
       prog = h('span', { class: 'mt-prog', role: 'group', 'aria-label': '進捗' },
-        CONFIG.statuses.filter(x => x.col === 'doing').map(st => h('button', { type: 'button', class: st.ratio < cur ? 'filled' : '', 'aria-pressed': String(st.id === i.status.id),
+        CONFIG.statuses.filter(x => x.col === 'doing').map(st => h('button', { type: 'button', draggable: 'false', class: st.ratio < cur ? 'filled' : '', 'aria-pressed': String(st.id === i.status.id),
           title: `進捗を ${st.name} にする`, onclick: ev => { ev.stopPropagation(); if (st.id !== i.status.id) changeStatus(i.id, st.id); } }, st.ratio)));
     }
     const sig = cardSignals(i);
     const r = h('div', { class: ['mt-row', 'mrow', col, due.level === 2 || late || behind ? 'warn' : '', state.touched === i.id ? 'touched' + touchPulse() : ''].join(' ').trim(),
-      'data-id': i.id, tabindex: '0', title: 'クリックで編集',
+      'data-id': i.id, tabindex: '0', title: 'クリックで編集 / ドラッグして下の「担当完了」「中止」に入れられます', draggable: 'true',
       onclick: ev => { if (!ev.target.closest('button, a')) openEditor(i.id); },
       onkeydown: ev => { if (ev.key === 'Enter' && ev.target === ev.currentTarget) openEditor(i.id); } },
       h('div', { class: 'mt-left' },
@@ -2850,6 +2857,7 @@ function renderChrome() {
 
 function render() {
   $('cancelZone').hidden = true;
+  $('doneZone').hidden = true;
   const inbox = state.view === INBOX, dash = state.view === DASH, bara = state.view === BARA, gantt = state.view === GANTT;
   $('board').hidden = inbox || dash || bara || gantt;
   $('inbox').hidden = !inbox;
@@ -7010,7 +7018,7 @@ let dragId = null;
 const board = $('board');
 
 board.addEventListener('dragstart', e => {
-  const card = e.target.closest && e.target.closest('.card');
+  const card = e.target.closest && e.target.closest('.card, .mt-row.mrow');   // ミーティング表示の行も
   if (!card) return;
   dragId = Number(card.dataset.id);
   e.dataTransfer.effectAllowed = 'move';
@@ -7019,6 +7027,8 @@ board.addEventListener('dragstart', e => {
   const issue = state.issues.get(dragId);
   board.querySelectorAll('.col').forEach(c => { const r = canMove(issue, c.dataset.col); if (!r.ok && !r.quiet) c.classList.add('drag-denied'); });
   $('cancelZone').hidden = false;
+  // ミーティング表示には列がないので、下に「担当完了」の置き場所を出す（もう担当完了・上司完了のものには出さない）
+  $('doneZone').hidden = !card.classList.contains('mt-row') || !issue || isDoneCol(colOf(issue));
 });
 // ドロップ後に描き直すと元のカードが消えて dragend が来ないことがあるので、終わりの片付けをまとめる
 function endDrag() {
@@ -7026,12 +7036,16 @@ function endDrag() {
   board.querySelectorAll('.dragging, .drag-over, .drag-denied, .drop-before, .drop-end').forEach(el => el.classList.remove('dragging', 'drag-over', 'drag-denied', 'drop-before', 'drop-end'));
   $('cancelZone').hidden = true;
   $('cancelZone').classList.remove('drag-over');
+  $('doneZone').hidden = true;
+  $('doneZone').classList.remove('drag-over');
 }
 board.addEventListener('dragend', () => {
   dragId = null;
   board.querySelectorAll('.dragging, .drag-over, .drag-denied, .drop-before, .drop-end').forEach(el => el.classList.remove('dragging', 'drag-over', 'drag-denied', 'drop-before', 'drop-end'));
   $('cancelZone').hidden = true;
   $('cancelZone').classList.remove('drag-over');
+  $('doneZone').hidden = true;
+  $('doneZone').classList.remove('drag-over');
 });
 // 同じ列の中で上下に動かしたときの差し込み位置（この下にあるいちばん近いカード。なければ列の最後）
 function dropBefore(col, y) {
@@ -7075,6 +7089,15 @@ board.addEventListener('drop', e => {
   moveToColumn(id, col.dataset.col);
 });
 
+const doneZone = $('doneZone');
+doneZone.addEventListener('dragover', e => { e.preventDefault(); doneZone.classList.add('drag-over'); });
+doneZone.addEventListener('dragleave', () => doneZone.classList.remove('drag-over'));
+doneZone.addEventListener('drop', e => {
+  e.preventDefault();
+  const id = dragId;
+  endDrag();
+  if (id != null) moveToColumn(id, 'done');   // カンバンで担当完了の列に入れたのと同じ（次の人に回す・作業時間・繰り返し・ポイントも）
+});
 const cancelZone = $('cancelZone');
 cancelZone.addEventListener('dragover', e => { e.preventDefault(); cancelZone.classList.add('drag-over'); });
 cancelZone.addEventListener('dragleave', () => cancelZone.classList.remove('drag-over'));

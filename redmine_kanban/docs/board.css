@@ -240,6 +240,10 @@ button { cursor: pointer; }
   box-shadow: var(--shadow); z-index: 5;
 }
 .cancel-zone.drag-over { background: var(--late-bg); }
+/* ミーティング表示のときだけ、中止の左に「担当完了」を出す */
+.cancel-zone.done-zone { left: auto; right: calc(50% + 130px); transform: none; border-color: var(--ok); color: var(--ok); }
+.cancel-zone.done-zone.drag-over { background: var(--ok-bg); }
+.mt-row.dragging { opacity: .45; }
 
 /* ---------- トースト ---------- */
 .toasts {
