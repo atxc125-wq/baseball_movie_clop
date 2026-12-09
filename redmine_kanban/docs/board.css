@@ -614,7 +614,11 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-tg { width: 1em; color: var(--ink-3); }
 .mt-empty { min-height: 34px; }
 .mt-head .mt-left { gap: 5px; }
-.mt-sort { margin-left: 0; align-self: flex-start; }
+.mt-sort { margin-left: 0; }
+.mt-hrow { display: flex; gap: 8px; align-items: center; }
+.mt-body.panning { cursor: grabbing; user-select: none; }
+.mt-body .mt-track { cursor: grab; }
+.mt-row .mt-left[draggable="true"] { cursor: pointer; }
 .mt-ver { min-height: 26px; }
 .mt-ver .mt-left { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 3px 12px 3px 20px; font-size: 12px; }
 .mt-ver .count { color: var(--ink-3); }
