@@ -593,7 +593,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-prog button.filled { background: var(--accent-soft); }
 .mt-prog button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 .mt-track { position: relative; flex: none; overflow: hidden; }
-.mt-bar { top: 15px; cursor: pointer; }
+.mt-bar { top: 15px; }
 .mt-bar.behind { box-shadow: 0 0 0 2px var(--soon); }
 .mt-row .gdl { top: 13px; }
 .mt-note { position: absolute; top: 15px; padding-left: 6px; font-size: 11px; line-height: 18px; white-space: nowrap; color: var(--late); font-weight: 700; z-index: 2; }
@@ -624,7 +624,9 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-hrow { display: flex; gap: 8px; align-items: center; }
 .mt-body.panning { cursor: grabbing; user-select: none; }
 .mt-body .mt-track { cursor: grab; }
-.mt-row .mt-left[draggable="true"] { cursor: pointer; }
+.mt-s[draggable="true"] { cursor: grab; }
+.mt-bar { cursor: grab; }
+.board.mt-busy .mt-bar { pointer-events: none; opacity: .6; }
 .mt-ver { min-height: 26px; }
 .mt-ver .mt-left { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 3px 12px 3px 20px; font-size: 12px; }
 .mt-ver .count { color: var(--ink-3); }
@@ -1114,7 +1116,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
       <h3>ミーティング表示</h3>
-      <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、つかんで左右にスライドできます（「今日」で戻ります）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。行の左側（件名のところ）をドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
+      <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、空いたところをつかんで左右にスライドできます（「今日」で戻ります）。バーをつかむと日程を変えられます（両端で長さ。後ろにつながる仕事も一緒にずれます）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。件名をつかんでドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
       <p>カードの <span class="ui">☀</span> を押すと「今日やる 3 つ」に入ります（1 人 3 つまで）。夕方のミーティングでは、上の <span class="ui">明日</span> に切り替えて「明日の3つ」を選んでおくと、翌朝そのまま始められます（15 時を過ぎると自動で「明日」になります）。選んだカードは左に黄色の線、上に「☀ 今日の3つ 1/3」と達成の数が出ます。全体タブには「みんなの今日の3つ」と、選んであれば「みんなの明日の3つ」が並びます。選んだ明日の3つは、上の「☾ 明日の3つ」を押すといつでも見直せます。保存先は Redmine の Wiki（TaskBoard_Focus）なので、だれの PC から選んでも同じです。</p>
       <h3>拍手 👏</h3>
@@ -1252,6 +1254,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v22.1</b><span>2026-12-09</span></dt>
+        <dd><ul><li>ミーティング表示: バーをつかむと日程を変えられるようにしました（日程表と同じく、両端で長さを変え、後ろにつながる仕事も一緒にずれます。「元に戻す」あり）</li><li>「担当完了」「中止」へのドラッグは件名をつかみます。空いたところをつかむと左右にスライドします</li></ul></dd>
         <dt><b>v22</b><span>2026-12-09</span></dt>
         <dd><ul><li>ミーティング表示を日程表と同じく、日付の幅を決めて左右にスライドして見る形にしました（範囲は仕事の日付に合わせて広がります）。日程の部分をつかんで左右に動かせます。「今日」で今日のところに戻ります</li><li>行を「担当完了」「中止」に入れるドラッグは、行の左側（件名のところ）をつかみます</li></ul></dd>
         <dt><b>v21.3</b><span>2026-12-09</span></dt>
@@ -1399,7 +1403,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-09 01:29'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-09 01:31'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2697,10 +2701,13 @@ function renderMeeting(visible) {
       a = s < from ? from : s; b = e > end ? end : e;
       const ratio = done ? 100 : col === 'todo' ? 0 : (statusById[i.status.id].ratio || 0);
       if (b >= a) {
-        track.append(h('div', { class: 'gbar mt-bar ' + col + (late ? ' late' : '') + (behind ? ' behind' : ''), style: `left:${x(a)}px;width:${x(b) - x(a) + dw}px`,
-          title: `${jpDate(s)}〜${jpDate(e)}${dl ? '\n' + gDeadlineText(dl, e) : ''}` },
+        const bar = h('div', { class: 'gbar mt-bar ' + col + (late ? ' late' : '') + (behind ? ' behind' : ''), style: `left:${x(a)}px;width:${x(b) - x(a) + dw}px`,
+          title: `${jpDate(s)}〜${jpDate(e)}${dl ? '\n' + gDeadlineText(dl, e) : ''}\nつかんで動かすと日程を変えます（両端で長さ）` },
           h('div', { class: 'gfill', style: `width:${ratio}%` }),
-          late && dl < b ? h('div', { class: 'glate', style: `left:${Math.max(0, x(addDays(dl, 1)) - x(a))}px;right:0` }) : null));
+          late && dl < b ? h('div', { class: 'glate', style: `left:${Math.max(0, x(addDays(dl, 1)) - x(a))}px;right:0` }) : null,
+          h('div', { class: 'gh l' }), h('div', { class: 'gh r' }));
+        bar.addEventListener('pointerdown', ev => mtStartDrag(ev, bar, i, x, dw, s, e));
+        track.append(bar);
       }
       if (e < from) textL.unshift(behind ? `予定 ${jpDate(e)} を過ぎています` : `${jpDate(e)} まで`);
       else if (s > end) textR.unshift(`${jpDate(s)}〜`);
@@ -2734,11 +2741,11 @@ function renderMeeting(visible) {
     }
     const sig = cardSignals(i);
     const r = h('div', { class: ['mt-row', 'mrow', col, due.level === 2 || late || behind ? 'warn' : '', state.touched === i.id ? 'touched' + touchPulse() : ''].join(' ').trim(),
-      'data-id': i.id, tabindex: '0', title: 'クリックで編集 / 左側をドラッグして下の「担当完了」「中止」に入れられます / 日程の部分をつかむと左右にスライド',
+      'data-id': i.id, tabindex: '0', title: 'クリックで編集 / 件名をつかむと「担当完了」「中止」へ / バーをつかむと日程を変更 / 空いたところをつかむと左右にスライド',
       onclick: ev => { if (!ev.target.closest('button, a')) openEditor(i.id); },
       onkeydown: ev => { if (ev.key === 'Enter' && ev.target === ev.currentTarget) openEditor(i.id); } },
-      h('div', { class: 'mt-left', draggable: 'true' },
-        h('div', { class: 'mt-s' },
+      h('div', { class: 'mt-left' },
+        h('div', { class: 'mt-s', draggable: 'true', title: '件名をつかむと、下の「担当完了」「中止」に入れられます' },
           inFocus ? h('span', { class: 'mt-focus', title: '今日の3つ' }, '☀') : null,
           isFlagged(i) ? h('span', { class: 'mt-flag', title: '優先' }, '★') : null,
           h('span', { class: 'mt-t' }, parseTitle(i.subject).text)),
@@ -2792,11 +2799,70 @@ function renderMeeting(visible) {
       ...groups));
   return h('div', { class: 'mt' }, body);
 }
-// 日程の部分をつかんで左右にスライド（行の左側はドラッグで「担当完了」「中止」に入れる用）
+// 日程の部分をつかんで左右にスライド（バーは日程の調整、件名は「担当完了」「中止」へのドラッグ）
+// ミーティング表示のバーを動かして日程を変える（日程表と同じ。後ろにつながる仕事も一緒にずらし、締切を越えたら知らせる）
+const MT = { busy: false };
+const MT_CTX = {
+  // 後ろの仕事は、ボードに読み込んであればそのチケットを直す（画面にすぐ出るように）。つながりも一緒に読む
+  async fetch(ids) {
+    const got = await api.issuesByIds(ids, 'relations');
+    return got.map(x => { const mine = state.issues.get(x.id); if (mine) { mine.relations = x.relations; return mine; } return x; });
+  },
+  busy: on => { MT.busy = on; $('board').classList.toggle('mt-busy', on); if (!on) renderBoard(); },
+  flash: () => {},
+};
+function mtStartDrag(ev, bar, i, x, dw, s0, e0) {
+  if (MT.busy || ev.button !== 0) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const r = bar.getBoundingClientRect();
+  const mode = ev.clientX - r.left < 8 ? 'start' : r.right - ev.clientX < 8 ? 'end' : 'move';
+  const x0 = ev.clientX, dl = parseTitle(i.subject).deadline;
+  let s = s0, e = e0, moved = false;
+  bar.setPointerCapture(ev.pointerId);
+  bar.classList.add('dragging');
+  const show = (cx, cy) => {
+    const lines = [`${jpDate(s)} 〜 ${jpDate(e)}（${Math.round((e - s) / DAY) + 1} 日）`];
+    if (dl) lines.push(gDeadlineText(dl, e));
+    gTip.replaceChildren(...lines.map((t, k) => h('div', { class: k && /超過/.test(t) ? 'bad' : k && /あと/.test(t) ? 'ok' : '' }, t)));
+    gTip.hidden = false;
+    gTip.style.left = `${cx + 14}px`; gTip.style.top = `${cy + 14}px`;
+  };
+  const move = mv => {
+    const n = Math.round((mv.clientX - x0) / dw);
+    if (n) moved = true;
+    s = mode === 'end' ? s0 : addDays(s0, n);
+    e = mode === 'start' ? e0 : addDays(e0, n);
+    if (s > e) { if (mode === 'start') s = e; else e = s; }
+    bar.style.left = `${x(s)}px`;
+    bar.style.width = `${x(e) - x(s) + dw}px`;
+    bar.classList.toggle('late', !!(dl && e > dl));
+    const lt = bar.querySelector('.glate'); if (lt) lt.remove();
+    if (dl && e > dl) bar.append(h('div', { class: 'glate', style: `left:${Math.max(0, x(addDays(dl, 1)) - x(s))}px;right:0` }));
+    show(mv.clientX, mv.clientY);
+  };
+  const up = async () => {
+    bar.removeEventListener('pointermove', move);
+    bar.removeEventListener('pointerup', up);
+    bar.removeEventListener('pointercancel', up);
+    bar.classList.remove('dragging');
+    gTip.hidden = true;
+    if (!moved) return;   // 動かさなかったら、ふつうのクリック（編集画面）
+    // 離したときのクリックで編集画面が開かないように
+    bar.closest('.mt-row').addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+    if (isoDate(s) === isoDate(s0) && isoDate(e) === isoDate(e0)) { renderBoard(); return; }
+    // 後ろの仕事をずらすために、動かしたチケットのつながりを読んでおく
+    try { const [full] = await api.issuesByIds([i.id], 'relations'); if (full) i.relations = full.relations; } catch (_) { i.relations = i.relations || []; }
+    commitDates(i, s, e, MT_CTX);
+  };
+  bar.addEventListener('pointermove', move);
+  bar.addEventListener('pointerup', up);
+  bar.addEventListener('pointercancel', up);
+  show(ev.clientX, ev.clientY);
+}
 function mtPan(body) {
   let st = null;
   body.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !e.target.closest('.mt-track') || e.target.closest('button, a')) return;
+    if (e.button !== 0 || !e.target.closest('.mt-track') || e.target.closest('button, a, .mt-bar')) return;
     st = { x: e.clientX, left: body.scrollLeft, moved: false, id: e.pointerId };
   });
   body.addEventListener('pointermove', e => {
@@ -7009,8 +7075,15 @@ const gNext = x => (x.relations || []).map(r => (r.relation_type === 'precedes' 
 function gWorkLen(s, e, uid) { let n = 0; for (let d = new Date(s); d <= e; d = addDays(d, 1)) if (!isOffDay(d, uid)) n++; return Math.max(1, n); }
 
 // 日付を書く。後ろにつながる仕事は、前の仕事の終わりの翌営業日より前に始まっているものだけ、長さ（営業日）を保って後ろへずらす
-async function gCommit(issue, start, due) {
-  G.busy = true; renderGantt();
+// 日程表の文脈: 読み込んだチケット・描き直し
+const G_CTX = {
+  fetch: gFetch,
+  busy: on => { G.busy = on; renderGantt(); },
+  flash: ids => { G.flash = new Set(ids); },
+};
+const gCommit = (issue, start, due) => commitDates(issue, start, due, G_CTX);
+async function commitDates(issue, start, due, ctx) {
+  ctx.busy(true);
   const plan = new Map([[issue.id, { issue, start, due }]]);
   try {
     const queue = [issue.id];
@@ -7019,7 +7092,7 @@ async function gCommit(issue, start, due) {
       const p = plan.get(id);
       const nexts = gNext(p.issue);
       if (!nexts.length) continue;
-      const got = new Map((await gFetch(nexts.map(n => n.id))).map(x => [x.id, x]));
+      const got = new Map((await ctx.fetch(nexts.map(n => n.id))).map(x => [x.id, x]));
       for (const n of nexts) {
         const x = got.get(n.id);
         if (!x || isDoneCol(colOf(x)) || colOf(x) === 'cancelled') continue;
@@ -7050,24 +7123,24 @@ async function gCommit(issue, start, due) {
   } catch (e) {
     toast(`日付を変えられませんでした。${e.message.replace(/^Redmine がエラーを返しました \(422\)\s*/, 'Redmine が受け付けませんでした: ')}`, { error: true });
   }
-  G.flash = new Set(done.map(c => c.issue.id));
+  ctx.flash(done.map(c => c.issue.id));
   markTouched(issue.id);
   if (done.length) {
     const lateOnes = done.filter(c => { const dl = parseTitle(c.issue.subject).deadline; return dl && c.due && c.due > dl; });
     const msg = `${jpDate(start)}〜${jpDate(due)} にしました` + (done.length > 1 ? `（後ろの仕事 ${done.length - 1} 件も一緒にずらしました）` : '')
       + (lateOnes.length ? `。⚠ 締切を越えています: ${lateOnes.map(c => `「${parseTitle(c.issue.subject).text}」${gDeadlineText(parseTitle(c.issue.subject).deadline, c.due).replace(/^締切 \S+ を /, '')}`).join('、')}` : '');
-    toast(msg, { error: lateOnes.length > 0, action: { label: '元に戻す', run: () => gUndo(before.slice(0, done.length)) } });
+    toast(msg, { error: lateOnes.length > 0, action: { label: '元に戻す', run: () => gUndo(before.slice(0, done.length), ctx) } });
   }
-  G.busy = false; renderGantt();
+  ctx.busy(false);
 }
-async function gUndo(before) {
-  G.busy = true; renderGantt();
+async function gUndo(before, ctx = G_CTX) {
+  ctx.busy(true);
   try {
     // 戻すときも前の仕事から（前の仕事を早めてから、後ろの仕事を早める）
     for (const [issue, f] of before) { await api.updateIssue(issue.id, f); Object.assign(issue, f); }
     toast('元に戻しました');
   } catch (e) { toast(`元に戻せませんでした。${e.message}`, { error: true }); }
-  G.busy = false; renderGantt();
+  ctx.busy(false);
 }
 function gOpenEditor(id) {
   const issue = G.issues.get(id);

@@ -587,7 +587,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-prog button.filled { background: var(--accent-soft); }
 .mt-prog button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 .mt-track { position: relative; flex: none; overflow: hidden; }
-.mt-bar { top: 15px; cursor: pointer; }
+.mt-bar { top: 15px; }
 .mt-bar.behind { box-shadow: 0 0 0 2px var(--soon); }
 .mt-row .gdl { top: 13px; }
 .mt-note { position: absolute; top: 15px; padding-left: 6px; font-size: 11px; line-height: 18px; white-space: nowrap; color: var(--late); font-weight: 700; z-index: 2; }
@@ -618,7 +618,9 @@ a.btn { text-decoration: none; display: inline-block; }
 .mt-hrow { display: flex; gap: 8px; align-items: center; }
 .mt-body.panning { cursor: grabbing; user-select: none; }
 .mt-body .mt-track { cursor: grab; }
-.mt-row .mt-left[draggable="true"] { cursor: pointer; }
+.mt-s[draggable="true"] { cursor: grab; }
+.mt-bar { cursor: grab; }
+.board.mt-busy .mt-bar { pointer-events: none; opacity: .6; }
 .mt-ver { min-height: 26px; }
 .mt-ver .mt-left { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 3px 12px 3px 20px; font-size: 12px; }
 .mt-ver .count { color: var(--ink-3); }
