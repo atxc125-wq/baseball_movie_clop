@@ -1256,7 +1256,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
         <li><strong>親子の付け替え</strong>：行の件名をつかんでドラッグします。ほかの行の <b>件名</b> に落とすと、その仕事の子になります（その仕事はまとめ用の親になり、行ではなく親チケットの列に出ます）。ほかの行の <b>親チケット（バージョン）の列</b> に落とすと、その行と同じ親の中に入ります。親のある仕事をつかんだときは、下に <span class="ui">ここに落とすと「親から外す」</span> が出ます。入れる先が別のバージョンなら、バージョンもそろえます。親と子の間に前後のつながりがあると Redmine が受け付けないので、そのつながりは外します。どれもお知らせの <span class="ui">元に戻す</span> で戻せます。</li>
         <li>行の並び順を <span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日。今まで通り）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
-        <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。左に一覧（開始・作業完了予定・締切・締切との差など）、右に色を塗ったガント（進んだ分は濃い青、締切を越えた予定は赤、◆が締切）。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
+        <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。1 件を「予定」「実績」の 2 段で出します。予定の段は開始〜作業完了予定を薄い黄色（締切を越えたマスは薄い赤、◆が締切）、実績の段は Redmine に作業時間を記録した日をグレーで塗り、マスの中に時間を書きます。左の一覧には、予定の時間（予定工数）と実績の時間の合計、実績の始まり（完了したものは終わりも）を出します。実績が予定工数を超えたら赤字です。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
       <p>「全体」タブは、Teams の画面共有でそのまま見せられるように、1画面に収めています。</p>
@@ -1296,6 +1296,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v25.1</b><span>2026-12-10</span></dt>
+        <dd><ul><li>Excel 出力を「予定・実績」の 2 段にしました。予定は薄い黄色、実績は作業時間を記録した日をグレーで塗り、時間も書きます（予定工数を超えた実績は赤字）</li></ul></dd>
         <dt><b>v25</b><span>2026-12-10</span></dt>
         <dd><ul><li>日程表で親子をドラッグで付け替えられるようにしました。件名をつかんで、ほかの行の件名に落とすと「その子に」、親チケットの列に落とすと「その親の中に」、下の置き場所に落とすと「親から外す」。別のバージョンへ入れるときはバージョンもそろえ、元に戻すこともできます</li></ul></dd>
         <dt><b>v24.1</b><span>2026-12-10</span></dt>
@@ -7004,7 +7006,7 @@ const xEsc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,
 const xCol = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };   // 0 → A
 const xSerial = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / DAY);
 
-function gExportXlsx() {
+async function gExportXlsx() {
   const rows = gRows();
   if (!rows.length) { toast('書き出す仕事がありません'); return; }
   const sc = gScale(), today = startOfToday();
@@ -7019,6 +7021,21 @@ function gExportXlsx() {
     if (!lo || d < lo) lo = d;
     if (!hi || d > hi) hi = d;
   }
+  // 実績 = Redmine に記録した作業時間（その仕事に、誰かが記録した日と時間）。読めなければ実績は空で出す
+  const ids = new Set(rows.map(i => i.id)), spent = new Map();   // id → Map(日付 → 時間)
+  let spentNote = '';
+  try {
+    const es = await api.timeEntries({ from: isoDate(addDays(lo && lo < today ? lo : today, -90)), to: isoDate(today) });
+    for (const x of es) {
+      if (!x.issue || !ids.has(x.issue.id)) continue;
+      if (!spent.has(x.issue.id)) spent.set(x.issue.id, new Map());
+      const m = spent.get(x.issue.id);
+      m.set(x.spent_on, (m.get(x.spent_on) || 0) + Number(x.hours || 0));
+      const d = parseDate(x.spent_on);
+      if (!lo || d < lo) lo = d;
+      if (!hi || d > hi) hi = d;
+    }
+  } catch (e) { spentNote = `（作業時間を読めなかったので、実績は空です: ${e.message}）`; }
   if (!lo) { lo = today; hi = addDays(today, 27); }
   const periods = [];   // { s, e }（両端を含む）
   if (sc === 'day') {
@@ -7046,7 +7063,9 @@ function gExportXlsx() {
     const font = idx(fonts, `<font>${o.b ? '<b/>' : ''}<sz val="${o.sz || 10}"/>${o.color ? `<color rgb="FF${o.color}"/>` : ''}<name val="Meiryo UI"/><family val="2"/><charset val="128"/></font>`);
     const fill = o.fill ? idx(fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${o.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
     const line = c => `<color rgb="FF${c}"/>`;
-    const border = o.bd ? idx(borders, `<border><left style="thin">${line('E5E7EB')}</left><right style="thin">${line('E5E7EB')}</right><top style="${o.bdTop ? 'medium' : 'thin'}">${line(o.bdTop ? '9CA3AF' : 'E5E7EB')}</top><bottom style="thin">${line('E5E7EB')}</bottom><diagonal/></border>`) : 0;
+    // bdTop: バージョンの変わり目（太め）/ mid: 予定と実績の間（点線）/ pair: 仕事の区切り（少し濃い線）
+    const topS = o.bdTop ? ['medium', '9CA3AF'] : o.pair ? ['thin', 'B6BCC6'] : o.mid ? ['hair', 'D1D5DB'] : ['thin', 'E5E7EB'];
+    const border = o.bd ? idx(borders, `<border><left style="thin">${line('E5E7EB')}</left><right style="thin">${line('E5E7EB')}</right><top style="${topS[0]}">${line(topS[1])}</top><bottom style="thin">${line('E5E7EB')}</bottom><diagonal/></border>`) : 0;
     const al = o.al || o.wrap || o.v ? `<alignment${o.al ? ` horizontal="${o.al}"` : ''} vertical="${o.v || 'center'}"${o.wrap ? ' wrapText="1"' : ''}/>` : '';
     xfs.push(`<xf numFmtId="${o.date ? 164 : 0}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0"${o.date ? ' applyNumberFormat="1"' : ''}${font ? ' applyFont="1"' : ''}${fill ? ' applyFill="1"' : ''}${border ? ' applyBorder="1"' : ''}${al ? ' applyAlignment="1">' + al + '</xf>' : '/>'}`);
     memo.set(key, xfs.length - 1);
@@ -7065,16 +7084,17 @@ function gExportXlsx() {
     sheetRows.get(r).push([c, x]);
   };
   const merges = [];
-  const LEFT = ['バージョン', '親チケット', '#', '件名', '担当', '状態', '進捗', '開始', '作業完了予定', '締切', '締切との差'];
-  const LW = [16, 18, 6.5, 36, 10, 9, 5.5, 10.5, 10.5, 10.5, 11];
+  const LEFT = ['バージョン', '親チケット', '#', '件名', '担当', '状態', '進捗', '', '開始', '終わり', '時間', '締切', '締切との差'];
+  const LW = [16, 18, 6.5, 34, 10, 9, 5.5, 5, 10.5, 10.5, 6, 10.5, 11];
+  const SPAN2 = [0, 1, 2, 3, 4, 5, 6, 11, 12];   // 予定・実績の 2 段をつなげる列
   const T0 = LEFT.length;   // ガントの最初の列
   const HEAD1 = 3, HEAD2 = 4, FIRST = 5;
   const unit = G_SCALES[sc].label;
 
   put(1, 0, `日程表　${scopeName}`, st({ b: true, sz: 14 }));
-  put(2, 0, `${isoDate(today).replace(/-/g, '/')} 出力・${unit}単位・${G_SORTS[gSort()]}・${rows.length} 件`, st({ color: '6B7280' }));
+  put(2, 0, `${isoDate(today).replace(/-/g, '/')} 出力・${unit}単位・${G_SORTS[gSort()]}・${rows.length} 件${spentNote}`, st({ color: spentNote ? 'DC2626' : '6B7280' }));
   // 凡例（色の付いた ■ を 1 つのセルに並べる）
-  const legend = [['93C5FD', '予定'], ['3B82F6', '進んだ分'], ['9CA3AF', '未着手'], ['4ADE80', '完了'], ['F87171', '締切を越えた予定'], ['DC2626', '締切', '◆']];
+  const legend = [['FFE699', '予定（開始〜作業完了予定）'], ['BFBFBF', '実績（作業時間を記録した日。数字は時間）'], ['F8B4B4', '締切を越えた予定'], ['DC2626', '締切', '◆'], ['BAE6FD', '今日']];
   if (!sheetRows.has(2)) sheetRows.set(2, []);
   sheetRows.get(2).push([3, `<c r="D2" s="${st({ color: '374151' })}" t="inlineStr"><is>${legend.map(([c, label, mark]) =>
     `<r><rPr><b/><sz val="11"/><color rgb="FF${c}"/><rFont val="Meiryo UI"/></rPr><t>${mark || '■'}</t></r><r><rPr><sz val="10"/><color rgb="FF374151"/><rFont val="Meiryo UI"/></rPr><t xml:space="preserve">${label}　</t></r>`).join('')}</is></c>`]);
@@ -7088,7 +7108,7 @@ function gExportXlsx() {
     const isNow = today >= p.s && today <= p.e;
     const off = sc === 'day' && isOffDay(p.s);
     const label = sc === 'day' ? `${p.s.getDate()}\n${'日月火水木金土'[p.s.getDay()]}` : sc === 'week' ? `${p.s.getMonth() + 1}/${p.s.getDate()}` : `${p.s.getMonth() + 1}月`;
-    put(HEAD2, T0 + k, label, st({ b: isNow, sz: 9, fill: isNow ? 'FDE68A' : off ? 'E5E7EB' : 'F9FAFB', bd: true, al: 'center', wrap: true, color: off ? '6B7280' : null }));
+    put(HEAD2, T0 + k, label, st({ b: isNow, sz: 9, fill: isNow ? 'BAE6FD' : off ? 'E5E7EB' : 'F9FAFB', bd: true, al: 'center', wrap: true, color: off ? '6B7280' : null }));
     const last = k === periods.length - 1 || groupKey(periods[k + 1]) !== groupKey(p);
     if (last) {
       // 列が少ないところは短く（隣の見出しと重ならないように）: 2026年12月 → 12月 → なし
@@ -7102,12 +7122,14 @@ function gExportXlsx() {
     }
   });
 
-  // ---- 1 件 1 行 ----
+  // ---- 1 件 2 段（上 = 予定、下 = 実績）----
   let prevVer = null;
+  const hr = v => Math.round(v * 100) / 100;
   rows.forEach((i, n) => {
-    const r = FIRST + n;
+    const r = FIRST + n * 2, r2 = r + 1;
     const verName = i.fixed_version ? i.fixed_version.name : '（バージョンなし）';
     const top = n > 0 && verName !== prevVer && gSort() === 'version';   // バージョン順のとき、バージョンが変わるところに太めの線
+    const pair = n > 0 && !top;
     prevVer = verName;
     const col = colOf(i), done = isDoneCol(col);
     const dl = parseTitle(i.subject).deadline;
@@ -7116,44 +7138,50 @@ function gExportXlsx() {
     if (e && !s) s = e;
     const ratio = done ? 100 : col === 'todo' ? 0 : (statusById[i.status.id].ratio || 0);
     const diff = dl && e ? Math.round((dl - e) / DAY) : null;
-    const txt = st({ bd: true, bdTop: top, color: done ? '6B7280' : null });
-    const dateS = st({ bd: true, bdTop: top, date: true, al: 'center', color: done ? '6B7280' : null });
-    put(r, 0, verName, txt);
-    put(r, 1, ancestors(i).join(' › '), txt);
-    put(r, 2, i.id, st({ bd: true, bdTop: top, al: 'center', color: '6B7280' }));
-    put(r, 3, parseTitle(i.subject).text, txt);
-    put(r, 4, i.assigned_to ? i.assigned_to.name : '', txt);
-    put(r, 5, i.status.name, txt);
-    put(r, 6, done ? '' : `${ratio}%`, st({ bd: true, bdTop: top, al: 'right' }));
-    put(r, 7, s ? xSerial(s) : '', dateS);
-    put(r, 8, e ? xSerial(e) : '', dateS);
-    put(r, 9, dl ? xSerial(dl) : '', st({ bd: true, bdTop: top, date: true, al: 'center', color: 'DC2626' }));
-    put(r, 10, diff === null || done ? '' : diff >= 0 ? `あと ${diff} 日` : `${-diff} 日超過`, st({ bd: true, bdTop: top, b: diff !== null && diff < 0, color: diff !== null && diff < 0 ? 'DC2626' : '374151' }));
-    // バーの色: 締切を越えた日があれば赤 → 進んだ分（始まりから進捗% の日数）→ 予定（未着手は灰色・完了は緑）
-    const cut = s ? addDays(s, Math.round((Math.round((e - s) / DAY) + 1) * ratio / 100)) : null;
+    const days = spent.get(i.id) || new Map();
+    const dkeys = [...days.keys()].sort();
+    const total = [...days.values()].reduce((x, y) => x + y, 0);
+    const gray = done ? '6B7280' : null;
+    const A = (o = {}) => st({ bd: true, bdTop: top, pair, v: 'center', ...o });   // 上の段（2 段つなげる列も）
+    const B = (o = {}) => st({ bd: true, mid: true, ...o });                    // 下の段
+    // 2 段つなげる列
+    const left = [verName, ancestors(i).join(' › '), i.id, parseTitle(i.subject).text, i.assigned_to ? i.assigned_to.name : '', i.status.name, done ? '' : `${ratio}%`];
+    left.forEach((v, c) => put(r, c, v, A({ color: c === 2 ? '6B7280' : gray, al: c === 2 ? 'center' : c === 6 ? 'right' : null, wrap: c === 3 })));
+    put(r, 11, dl ? xSerial(dl) : '', A({ date: true, al: 'center', color: 'DC2626' }));
+    put(r, 12, diff === null || done ? '' : diff >= 0 ? `あと ${diff} 日` : `${-diff} 日超過`, A({ b: diff !== null && diff < 0, color: diff !== null && diff < 0 ? 'DC2626' : '374151' }));
+    for (const c of SPAN2) { put(r2, c, '', B()); merges.push(`${xCol(c)}${r}:${xCol(c)}${r2}`); }
+    // 予定の段 / 実績の段
+    put(r, 7, '予定', A({ al: 'center', sz: 9, color: '92400E' }));
+    put(r, 8, s ? xSerial(s) : '', A({ date: true, al: 'center', color: gray }));
+    put(r, 9, e ? xSerial(e) : '', A({ date: true, al: 'center', color: gray }));
+    put(r, 10, i.estimated_hours ? hr(i.estimated_hours) : '', A({ al: 'right', color: gray }));
+    put(r2, 7, '実績', B({ al: 'center', sz: 9, color: '4B5563' }));
+    put(r2, 8, dkeys.length ? xSerial(parseDate(dkeys[0])) : '', B({ date: true, al: 'center' }));
+    put(r2, 9, dkeys.length && done ? xSerial(parseDate(dkeys[dkeys.length - 1])) : '', B({ date: true, al: 'center' }));   // 終わりは完了したものだけ
+    put(r2, 10, total ? hr(total) : '', B({ al: 'right', b: !!(i.estimated_hours && total > i.estimated_hours), color: i.estimated_hours && total > i.estimated_hours ? 'DC2626' : null }));
     periods.forEach((p, k) => {
       const isNow = today >= p.s && today <= p.e;
       const off = sc === 'day' && isOffDay(p.s, i.assigned_to && i.assigned_to.id);
-      let fill = isNow ? 'FEF9C3' : off ? 'F3F4F6' : null;
-      if (s && s <= p.e && e >= p.s) {
-        const a = s > p.s ? s : p.s, b = e < p.e ? e : p.e;
-        if (done) fill = 'BBF7D0';
-        else if (dl && b > dl) fill = 'FCA5A5';
-        else if (b < cut) fill = '3B82F6';   // 週・月の 1 マスは、全部進んでいるときだけ濃い色
-        else fill = col === 'todo' ? 'E5E7EB' : 'DBEAFE';
-      }
+      const bg = isNow ? 'E0F2FE' : off ? 'F3F4F6' : null;
+      // 予定: 開始〜作業完了予定を薄い黄色。締切を越えたマスは薄い赤。締切のマスに ◆
+      let fill = bg;
+      if (s && s <= p.e && e >= p.s) fill = dl && (e < p.e ? e : p.e) > dl ? 'F8B4B4' : 'FFE699';
       const hasDl = dl && dl >= p.s && dl <= p.e;
-      put(r, T0 + k, hasDl ? '◆' : '', st({ fill, bd: true, bdTop: top, al: 'center', b: hasDl, color: hasDl ? (fill === 'FCA5A5' || fill === '3B82F6' ? 'FFFFFF' : 'DC2626') : null, sz: 9 }));
+      put(r, T0 + k, hasDl ? '◆' : '', A({ fill, al: 'center', b: hasDl, color: hasDl ? 'DC2626' : null, sz: 9 }));
+      // 実績: 作業時間を記録した日をグレー。マスの中は時間の合計
+      let h = 0;
+      for (let d = p.s; d <= p.e; d = addDays(d, 1)) h += days.get(isoDate(d)) || 0;
+      put(r2, T0 + k, h ? hr(h) : '', B({ fill: h ? 'BFBFBF' : bg, al: 'center', sz: 8, color: '1F2937' }));
     });
   });
 
   // ---- シート ----
-  const lastRow = FIRST + rows.length - 1, lastCol = T0 + periods.length - 1;
+  const lastRow = FIRST + rows.length * 2 - 1, lastCol = T0 + periods.length - 1;
   const tw = sc === 'day' ? 3.3 : sc === 'week' ? 5.2 : 5.5;
   const cols = LW.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')
     + `<col min="${T0 + 1}" max="${lastCol + 1}" width="${tw}" customWidth="1"/>`;
   const rowXml = [...sheetRows.keys()].sort((a, b) => a - b).map(r => {
-    const ht = r === 1 ? ' ht="22" customHeight="1"' : r === HEAD2 && sc === 'day' ? ' ht="28" customHeight="1"' : r >= FIRST ? ' ht="18" customHeight="1"' : '';
+    const ht = r === 1 ? ' ht="22" customHeight="1"' : r === HEAD2 && sc === 'day' ? ' ht="28" customHeight="1"' : r >= FIRST ? ' ht="17" customHeight="1"' : '';
     return `<row r="${r}"${ht}>${sheetRows.get(r).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</row>`;
   }).join('');
   const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -7164,7 +7192,6 @@ function gExportXlsx() {
     + '<sheetFormatPr defaultRowHeight="16"/>'
     + `<cols>${cols}</cols>`
     + `<sheetData>${rowXml}</sheetData>`
-    + `<autoFilter ref="A${HEAD2}:${xCol(T0 - 1)}${lastRow}"/>`
     + (merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '')
     + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
     + '<pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
@@ -7183,8 +7210,7 @@ function gExportXlsx() {
   const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
     + `<sheets><sheet name="${SHEET}" sheetId="1" r:id="rId1"/></sheets>`
-    + `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${SHEET}'!$A$${HEAD2}:$${xCol(T0 - 1)}$${lastRow}</definedName>`
-    + `<definedName name="_xlnm.Print_Titles" localSheetId="0">'${SHEET}'!$${HEAD1}:$${HEAD2}</definedName></definedNames>`
+    + `<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'${SHEET}'!$${HEAD1}:$${HEAD2}</definedName></definedNames>`
     + '</workbook>';
   const blob = xlsxZip([
     ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -7204,7 +7230,7 @@ function gExportXlsx() {
   const a = h('a', { href: URL.createObjectURL(blob), download: `日程表_${safe}_${unit}_${isoDate(today).replace(/-/g, '')}.xlsx` });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  toast(`Excel に書き出しました（${rows.length} 件・${unit}単位）`);
+  toast(`Excel に書き出しました（${rows.length} 件・${unit}単位・予定と実績の 2 段）`);
 }
 
 function renderGantt() {
@@ -7247,7 +7273,7 @@ function renderGantt() {
     h('label', { class: 'opt' }, doneBox, '完了も表示'),
     h('label', { class: 'opt', title: '前後のつながり（Redmine の先行）を線で結ぶ。前の仕事が終わる前に始まっているものは赤' }, linkBox, 'つながりの線'),
     h('button', { type: 'button', class: 'btn-mini', onclick: toToday }, '今日'),
-    h('button', { type: 'button', class: 'btn-mini', title: 'いま出ている行を、表示中の単位（日・週・月）で Excel に書き出す。バージョンを選んでから押すと、そのバージョンの日程表になります', disabled: G.busy || !rows.length, onclick: gExportXlsx }, 'Excel に出力'),
+    h('button', { type: 'button', class: 'btn-mini', title: 'いま出ている行を、表示中の単位（日・週・月）で Excel に書き出す。バージョンを選んでから押すと、そのバージョンの日程表になります', disabled: G.busy || !rows.length, onclick: ev => { const b = ev.currentTarget; b.disabled = true; gExportXlsx().catch(e => toast(`Excel に書き出せませんでした。${e.message}`, { error: true })).finally(() => { b.disabled = false; }); } }, 'Excel に出力'),
     h('span', { class: 'sp' }),
     h('span', { class: 'glegend' },
       h('span', {}, h('i', { class: 'dia' }, '◆'), '締切'), h('span', {}, h('i', { class: 'sw late' }), '締切を越えた予定'),
