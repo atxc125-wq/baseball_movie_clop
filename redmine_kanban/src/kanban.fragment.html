@@ -244,6 +244,8 @@ button { cursor: pointer; }
 /* ミーティング表示のときだけ、中止の左に「担当完了」を出す */
 .cancel-zone.done-zone { left: auto; right: calc(50% + 130px); transform: none; border-color: var(--ok); color: var(--ok); }
 .cancel-zone.done-zone.drag-over { background: var(--ok-bg); }
+.cancel-zone.gunp { border-color: var(--accent); color: var(--accent); }
+.cancel-zone.gunp.drag-over { background: var(--accent-soft); }
 .mt-row.dragging { opacity: .45; }
 
 /* ---------- トースト ---------- */
@@ -740,6 +742,11 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gc.gb { width: 180px; left: 150px; color: var(--ink-2); }
 .gc.gcc { width: 260px; left: 330px; display: flex; flex-direction: column; justify-content: center; cursor: default; box-shadow: 2px 0 4px rgba(0,0,0,.06); }
 .gc.gcc .gs { overflow: hidden; text-overflow: ellipsis; }
+.gc.gcc[draggable="true"] { cursor: grab; }
+.grow.gdragging .gc.gcc { opacity: .5; }
+.grow.gdrop-c .gc.gcc { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+.grow.gdrop-s .gc.ga, .grow.gdrop-s .gc.gb { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+.grow.gdrop-x .gc { cursor: not-allowed; }
 .gc.gcc .gsub-t { font-size: 11px; color: var(--ink-3); }
 .grow.gsub .gc.gb, .grow.gsub .gc.gcc, .grow.gsub .gtrack { border-top: 1px solid var(--line); }
 .ghead { position: sticky; top: 0; z-index: 3; min-height: 44px; background: var(--surface-2); }
@@ -1247,6 +1254,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><span class="ui">日 ／ 週 ／ 月</span> で表示の単位を切り替えます。週は半年、月は1年くらいを見渡せるので、<strong>年単位の計画</strong>に使えます（3 年先まで広がります）。どの単位でもバーは同じように動かせます。</li>
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
+        <li><strong>親子の付け替え</strong>：行の件名をつかんでドラッグします。ほかの行の <b>件名</b> に落とすと、その仕事の子になります（その仕事はまとめ用の親になり、行ではなく親チケットの列に出ます）。ほかの行の <b>親チケット（バージョン）の列</b> に落とすと、その行と同じ親の中に入ります。親のある仕事をつかんだときは、下に <span class="ui">ここに落とすと「親から外す」</span> が出ます。入れる先が別のバージョンなら、バージョンもそろえます。親と子の間に前後のつながりがあると Redmine が受け付けないので、そのつながりは外します。どれもお知らせの <span class="ui">元に戻す</span> で戻せます。</li>
         <li>行の並び順を <span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日。今まで通り）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
         <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。左に一覧（開始・作業完了予定・締切・締切との差など）、右に色を塗ったガント（進んだ分は濃い青、締切を越えた予定は赤、◆が締切）。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
@@ -1288,6 +1296,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v25</b><span>2026-12-10</span></dt>
+        <dd><ul><li>日程表で親子をドラッグで付け替えられるようにしました。件名をつかんで、ほかの行の件名に落とすと「その子に」、親チケットの列に落とすと「その親の中に」、下の置き場所に落とすと「親から外す」。別のバージョンへ入れるときはバージョンもそろえ、元に戻すこともできます</li></ul></dd>
         <dt><b>v24.1</b><span>2026-12-10</span></dt>
         <dd><ul><li>日程表の並び順を選べるようにしました（バージョン順 / 着手順 / 締切順）。選んだ並びは覚えておき、Excel の出力もこの並びになります</li></ul></dd>
         <dt><b>v24</b><span>2026-12-10</span></dt>
@@ -7299,7 +7309,7 @@ function renderGantt() {
     return h('div', { class: 'grow' + (!grouped ? ' gflat' : newVer ? ' gfirst' : newPath ? ' gsub' : '') + (isDoneCol(colOf(i)) ? ' done' : '') + (G.flash.has(i.id) || state.touched === i.id ? ' flash' : ''), 'data-id': i.id },
       h('div', { class: 'gc ga', title: i.fixed_version ? i.fixed_version.name : '' }, newVer ? ver : ''),
       h('div', { class: 'gc gb', title: path }, newPath ? path : ''),
-      h('div', { class: 'gc gcc', title: `#${i.id} ${i.subject}`, ondblclick: () => gOpenEditor(i.id) },
+      h('div', { class: 'gc gcc', title: `#${i.id} ${i.subject}\n件名をつかんで、ほかの行の件名に落とすと その子に / 親チケットの列に落とすと その親の中に`, draggable: G.busy ? null : 'true', ondblclick: () => gOpenEditor(i.id) },
         h('span', { class: 'gs' }, parseTitle(i.subject).text),
         h('span', { class: 'gsub-t' }, `#${i.id}`, multi && i.assigned_to ? `・${i.assigned_to.name.split(/[ 　]/)[0]}` : '', `・${i.status.name}`),
         G.busy ? null : h('button', { type: 'button', class: 'gadd-b', title: 'この下に仕事を追加（この仕事が終わった次の日から始まる形で作ります）',
@@ -7328,6 +7338,7 @@ function renderGantt() {
     rows.length ? withAdds : emptyVer ? [h('div', { class: 'gempty' }, 'このバージョンにはまだ仕事がありません'), firstAdd] : h('div', { class: 'gempty' }, G.busy ? '読み込み中…' : '表示するチケットがありません')));
   root.replaceChildren(...[top, wrap, G.busy ? h('div', { class: 'gbusy' }, '保存中…') : null].filter(Boolean));
   if (gShowLinks()) gDrawLinks(wrap.firstChild);
+  gWireParentDnD(wrap, root);
   if (G.scroll && !G.resetScroll) { wrap.scrollTop = G.scroll.top; wrap.scrollLeft = G.scroll.left; }
   else { toToday(); if (!G.busy) G.resetScroll = false; }
   const addInput = wrap.querySelector('.gaddf input[type="text"]');
@@ -7468,6 +7479,134 @@ function gDrawLinks(table) {
 }
 
 // 1 行のバー・締切・進捗を描く。日付がなければ「押した日に置く」
+/* ---------- 日程表で親子を付け替える（件名をドラッグ）----------
+ *  ほかの行の「件名」に落とす      → その仕事の子にする（その仕事はまとめ用の親になり、行は親チケットの列に出る）
+ *  ほかの行の「親チケット」列に落とす → その行と同じ親の中に入れる（親がない行なら、親から外す）
+ *  下の「親から外す」に落とす       → 親なしにする
+ *  入れる先が別のバージョンなら、バージョンもそろえる。前後のつながりが親と子の間にあると Redmine が受け付けないので先に外す。
+ *  どれも「元に戻す」で戻せる
+ */
+let gDragId = null;
+function gDropPlan(id, targetId, kind) {
+  const i = G.issues.get(id), t = targetId ? G.issues.get(targetId) : null;
+  if (!i) return null;
+  const cur = i.parent ? i.parent.id : null;
+  if (kind === 'none') return cur ? { parent: null, version: undefined, text: '親から外す', done: '親から外しました' } : { deny: 'もともと親はありません' };
+  if (!t || t.id === id) return null;
+  const ver = (t.fixed_version && t.fixed_version.id) || null, myVer = (i.fixed_version && i.fixed_version.id) || null;
+  const verChange = ver !== myVer ? (t.fixed_version || null) : undefined;
+  const verNote = verChange !== undefined ? `（バージョンも「${verChange ? parseVersion(verChange.name).label : 'なし'}」に）` : '';
+  if (kind === 'child') {
+    if (cur === t.id) return { deny: 'もうこの仕事の子です' };
+    return { parent: t.id, version: verChange, makesParent: t, text: `「${parseTitle(t.subject).text}」の子にする${verNote}`, done: `「${parseTitle(t.subject).text}」の子にしました${verNote}` };
+  }
+  const tp = t.parent ? t.parent.id : null;
+  if (tp === cur && verChange === undefined) return { deny: tp ? 'もう同じ親の中です' : 'どちらも親がありません' };
+  const name = tp ? ancestors(t).slice(-1)[0] || `#${tp}` : null;
+  return { parent: tp, version: verChange, text: tp ? `「${name}」の中に入れる${verNote}` : `親から外す${verNote}`, done: tp ? `「${name}」の中に入れました${verNote}` : `親から外しました${verNote}` };
+}
+async function gApplyParent(id, plan) {
+  const i = G.issues.get(id);
+  const before = { parent_issue_id: i.parent ? i.parent.id : '' };
+  const fields = { parent_issue_id: plan.parent || '' };
+  if (plan.version !== undefined) { before.fixed_version_id = (i.fixed_version && i.fixed_version.id) || ''; fields.fixed_version_id = plan.version ? plan.version.id : ''; }
+  // 親になる仕事の日付・ステータスは子に合わせて変わることがあるので、戻せるように控える
+  const mp = plan.makesParent;
+  const tb = mp ? { id: mp.id, f: { start_date: mp.start_date || '', due_date: mp.due_date || '', status_id: mp.status.id, ...(mp.done_ratio != null ? { done_ratio: mp.done_ratio } : {}) } } : null;
+  const removed = [];
+  G.busy = true; renderGantt();
+  try {
+    // 新しい親（と、その上の親）との前後のつながりは外す（Redmine は親子の間のつながりを許さない）
+    if (plan.parent) {
+      const up = new Set([plan.parent]);
+      for (let x = state.parents.get(plan.parent) || (G.issues.get(plan.parent) && { parentId: (G.issues.get(plan.parent).parent || {}).id }), g = 0; x && x.parentId && g < 10; x = state.parents.get(x.parentId), g++) up.add(x.parentId);
+      for (const r of i.relations || []) {
+        const other = r.issue_id === id ? r.issue_to_id : r.issue_id;
+        if (!up.has(other) || !['precedes', 'follows'].includes(r.relation_type)) continue;
+        await api.removeRelation(r.id);
+        removed.push(r.relation_type === 'precedes' ? [r.issue_id, r.issue_to_id] : [r.issue_to_id, r.issue_id]);
+      }
+      if (plan.makesParent) state.parents.set(plan.makesParent.id, { subject: plan.makesParent.subject, parentId: plan.makesParent.parent && plan.makesParent.parent.id });
+    }
+    await api.updateIssue(id, fields);
+    G.flash = new Set([id]); markTouched(id);
+    if (plan.parent) syncParentsAndReport(plan.parent);
+    const undo = async () => {
+      G.busy = true; renderGantt();
+      try {
+        await api.updateIssue(id, before);
+        if (tb) await api.updateIssue(tb.id, tb.f);
+        for (const [a, b] of removed) { try { await api.addRelation(a, b); } catch (_) { /* つなぎ直せなくても続ける */ } }
+        G.flash = new Set([id]);
+        toast('元に戻しました');
+      } catch (e) { toast(`元に戻せませんでした。${e.message}`, { error: true }); }
+      G.frozen = new Map(); await gReload();
+    };
+    toast(`#${id} を${plan.done}`
+      + (removed.length ? `。親子の間の前後のつながり ${removed.length} 件は外しました` : '')
+      + (plan.makesParent ? `。「${parseTitle(plan.makesParent.subject).text}」はまとめ用の親になったので、行ではなく親チケットの列に出ます` : ''),
+      { action: { label: '元に戻す', run: undo } });
+  } catch (e) {
+    toast(`親を変えられませんでした。${e.message}`, { error: true });
+  }
+  G.frozen = new Map();   // 並べ直して、新しいまとまりの中に出す
+  await gReload();
+}
+function gWireParentDnD(wrap, root) {
+  if (G.busy) return;
+  const zone = h('div', { class: 'cancel-zone gunp', hidden: true }, 'ここに落とすと「親から外す」');
+  root.append(zone);
+  const clear = () => { wrap.querySelectorAll('.gdrop-c, .gdrop-s, .gdrop-x, .gdragging').forEach(el => el.classList.remove('gdrop-c', 'gdrop-s', 'gdrop-x', 'gdragging')); gTip.hidden = true; };
+  const target = ev => {
+    const cell = ev.target.closest && ev.target.closest('.gc');
+    const row = cell && cell.closest('.grow[data-id]');
+    if (!row || gDragId == null) return null;
+    const kind = cell.classList.contains('gcc') ? 'child' : (cell.classList.contains('gb') || cell.classList.contains('ga')) ? 'sibling' : null;
+    return kind && { row, kind, plan: gDropPlan(gDragId, Number(row.dataset.id), kind) };
+  };
+  const tip = (ev, text, bad) => {
+    gTip.replaceChildren(h('div', { class: bad ? 'bad' : '' }, text)); gTip.hidden = false;
+    gTip.style.left = `${ev.clientX + 14}px`; gTip.style.top = `${ev.clientY + 14}px`;
+  };
+  wrap.addEventListener('dragstart', ev => {
+    const cell = ev.target.closest && ev.target.closest('.gc.gcc');
+    const row = cell && cell.closest('.grow[data-id]');
+    if (!row || G.busy) return;
+    gDragId = Number(row.dataset.id);
+    ev.dataTransfer.effectAllowed = 'move';
+    ev.dataTransfer.setData('text/plain', String(gDragId));
+    row.classList.add('gdragging');
+    const i = G.issues.get(gDragId);
+    zone.hidden = !(i && i.parent);
+  });
+  wrap.addEventListener('dragover', ev => {
+    clear();
+    const hit = target(ev);
+    if (!hit || !hit.plan) return;
+    if (hit.plan.deny) { hit.row.classList.add('gdrop-x'); tip(ev, hit.plan.deny, true); return; }
+    ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
+    hit.row.classList.add(hit.kind === 'child' ? 'gdrop-c' : 'gdrop-s');
+    tip(ev, hit.plan.text);
+  });
+  wrap.addEventListener('dragleave', ev => { if (!wrap.contains(ev.relatedTarget)) clear(); });
+  wrap.addEventListener('drop', ev => {
+    const hit = target(ev), id = gDragId;
+    clear(); zone.hidden = true; gDragId = null;
+    if (!hit || !hit.plan || hit.plan.deny) return;
+    ev.preventDefault();
+    gApplyParent(id, hit.plan);
+  });
+  wrap.addEventListener('dragend', () => { clear(); zone.hidden = true; gDragId = null; });
+  zone.addEventListener('dragover', ev => { if (gDragId == null) return; ev.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', ev => {
+    ev.preventDefault();
+    const id = gDragId; zone.hidden = true; gDragId = null; clear();
+    const plan = id != null && gDropPlan(id, null, 'none');
+    if (plan && !plan.deny) gApplyParent(id, plan);
+  });
+}
+
 function gDrawBar(track, i, from) {
   track.querySelectorAll('.gbar, .gdl, .gnone').forEach(el => el.remove());
   const dl = parseTitle(i.subject).deadline;

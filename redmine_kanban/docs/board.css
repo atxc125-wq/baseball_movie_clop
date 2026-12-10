@@ -243,6 +243,8 @@ button { cursor: pointer; }
 /* ミーティング表示のときだけ、中止の左に「担当完了」を出す */
 .cancel-zone.done-zone { left: auto; right: calc(50% + 130px); transform: none; border-color: var(--ok); color: var(--ok); }
 .cancel-zone.done-zone.drag-over { background: var(--ok-bg); }
+.cancel-zone.gunp { border-color: var(--accent); color: var(--accent); }
+.cancel-zone.gunp.drag-over { background: var(--accent-soft); }
 .mt-row.dragging { opacity: .45; }
 
 /* ---------- トースト ---------- */
@@ -739,6 +741,11 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gc.gb { width: 180px; left: 150px; color: var(--ink-2); }
 .gc.gcc { width: 260px; left: 330px; display: flex; flex-direction: column; justify-content: center; cursor: default; box-shadow: 2px 0 4px rgba(0,0,0,.06); }
 .gc.gcc .gs { overflow: hidden; text-overflow: ellipsis; }
+.gc.gcc[draggable="true"] { cursor: grab; }
+.grow.gdragging .gc.gcc { opacity: .5; }
+.grow.gdrop-c .gc.gcc { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+.grow.gdrop-s .gc.ga, .grow.gdrop-s .gc.gb { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+.grow.gdrop-x .gc { cursor: not-allowed; }
 .gc.gcc .gsub-t { font-size: 11px; color: var(--ink-3); }
 .grow.gsub .gc.gb, .grow.gsub .gc.gcc, .grow.gsub .gtrack { border-top: 1px solid var(--line); }
 .ghead { position: sticky; top: 0; z-index: 3; min-height: 44px; background: var(--surface-2); }
