@@ -837,6 +837,9 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .bara svg.arrows path.line { stroke: var(--ink-3); stroke-width: 1.8; fill: none; }
 .bara svg.arrows path.line.crit { stroke: var(--late); stroke-width: 2.4; }
 .bara svg.arrows g:hover path.line { stroke: var(--late); stroke-width: 2.6; stroke-dasharray: 5 3; }
+.bara svg.arrows g.ins path.line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.bara svg.arrows g.ins .head { fill: var(--accent); }
+.bara svg.arrows g.ins-no path.line { stroke: var(--ink-3); stroke-dasharray: 2 3; }
 .bara svg.arrows .head { fill: var(--ink-3); }
 .bara svg.arrows .head.crit { fill: var(--late); }
 .bara .flow { display: grid; gap: 14px 44px; align-items: start; justify-items: start; }
@@ -1240,7 +1243,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>箱の <span class="ui">＋</span>（左・右・下）で前・後・中の仕事を追加</li>
         <li>枠のいちばん下の <span class="ui">＋ ここに追加</span> で、同じ階層に（つながりのない）仕事を追加</li>
         <li>足した仕事は、<strong>上の仕事（親）の締切を引き継ぎます</strong>（名前に【12/1】のように書けばそちら）</li>
-        <li>箱をドラッグして、相手の左端なら前、右端なら後、真ん中なら中に入れる</li>
+        <li>箱をドラッグして、相手の左端なら前、右端なら後、真ん中なら中に入れる（すでに後ろ・前に仕事があると枝分かれになります）</li>
+        <li>箱を<strong>矢印の線の上</strong>に落とすと、<strong>その 2 つの間に入れます</strong>（A → B が A → 入れた仕事 → B に）。別の流れの途中から持ってきたときは、抜けたところの前後をつなぎ直します。違う枠の線なら、後ろの仕事と同じ枠に移ります。「工数を入れたら日程も反映」がオンなら日程も直します。お知らせの「元に戻す」で戻せます</li>
         <li><span class="ui">予定工数 ＋</span> で予定時間を入れると、<strong>一番長い流れ</strong>（順番にしかできない仕事の合計）が赤く出ます</li>
       </ul>
       <p>矢印は Redmine の「先行」として保存されるので、ガントチャートにも同じ矢印が出ます。前の仕事が遅れると、後ろの仕事の日程も Redmine が自動でずらします。</p>
@@ -1261,7 +1265,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
         <li><strong>親子の付け替え</strong>：行の件名をつかんでドラッグします。ほかの行の <b>件名</b> に落とすと、その仕事の子になります（その仕事はまとめ用の親になり、行ではなく親チケットの列に出ます）。ほかの行の <b>親チケット（バージョン）の列</b> に落とすと、その行と同じ親の中に入ります。親のある仕事をつかんだときは、下に <span class="ui">ここに落とすと「親から外す」</span> が出ます。入れる先が別のバージョンなら、バージョンもそろえます。親と子の間に前後のつながりがあると Redmine が受け付けないので、そのつながりは外します。どれもお知らせの <span class="ui">元に戻す</span> で戻せます。</li>
-        <li>行の並び順を <span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日。今まで通り）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
+        <li>行の並び順を <span class="ui">つながり順</span>（課題バラシで作った前後のつながりの順。親チケットのまとまりも、親どうしのつながりや流れの早い順に並びます）・<span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
         <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。1 件を「予定」「実績」の 2 段で出します。予定の段は開始〜作業完了予定を薄い黄色（締切を越えたマスは薄い赤、◆が締切）、実績の段は Redmine に作業時間を記録した日をグレーで塗り、マスの中に時間を書きます。左の一覧には、予定の時間（予定工数）と実績の時間の合計、実績の始まり（完了したものは終わりも）を出します。実績が予定工数を超えたら赤字です。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
@@ -1302,6 +1306,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v26</b><span>2026-12-10</span></dt>
+        <dd><ul><li>課題バラシ: 箱を矢印の線の上に落とすと、その 2 つの間に入るようにしました（A → B が A → 入れた仕事 → B に。別の流れから持ってきたときは、抜けたところをつなぎ直します）</li><li>日程表: 並び順に「つながり順」を追加しました。課題バラシで作った前後のつながりの順に並び、親チケットのまとまりも流れの早い順（親どうしのつながりも見ます）に並びます</li></ul></dd>
         <dt><b>v25.1</b><span>2026-12-10</span></dt>
         <dd><ul><li>Excel 出力を「予定・実績」の 2 段にしました。予定は薄い黄色、実績は作業時間を記録した日をグレーで塗り、時間も書きます（予定工数を超えた実績は赤字）</li></ul></dd>
         <dt><b>v25</b><span>2026-12-10</span></dt>
@@ -1469,7 +1475,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-10 05:22'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-10 10:30'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -6541,9 +6547,9 @@ function bDrawArrows(cp) {
     }
     const g = document.createElementNS(NS, 'g');
     const mk = (cls, dd) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dd); p.setAttribute('class', cls); return p; };
-    const title = document.createElementNS(NS, 'title'); title.textContent = `#${r.from} → #${r.to}（クリックで外す）`;
+    const title = document.createElementNS(NS, 'title'); title.textContent = `#${r.from} → #${r.to}（クリックで外す。箱をこの線に落とすと間に入れる）`;
     const hit = mk('hit', d);
-    if (typeof r.id === 'number') hit.addEventListener('click', () => bRemoveRel(r));
+    if (typeof r.id === 'number') { hit.addEventListener('click', () => bRemoveRel(r)); hit.setAttribute('data-rel', r.id); g.setAttribute('data-rel', r.id); }
     g.append(title, mk('line' + (crit.has(r.id) ? ' crit' : ''), d), mk('head' + (crit.has(r.id) ? ' crit' : ''), `M${x2 + 6},${y2} l-8,-4.5 v9 z`), hit);
     parts.push(g);
   }
@@ -6761,6 +6767,47 @@ function bDrop(id, target, zone) {
     if (!B.rels.some(r => r.from === from && r.to === to)) await addPrecedes(from, to);
   }, zone === 'l' ? `${bTitle(target)}の前に入れました` : `${bTitle(target)}の後に入れました`);
 }
+// 線（A → B）の上に落とした: A と B の間に入れる（A → X → B）。X が別の流れの途中にあったときは、
+// 抜けたところを前後でつなぎ直す（P → X → S だったら P → S）。必要なら B と同じ枠に移す。「元に戻す」で戻せる
+function bInsertCheck(id, r) {
+  if (id === r.from || id === r.to) return 'この線の端の仕事です';
+  if (bInSubtree(r.from, id) || bInSubtree(r.to, id)) return '自分の中の仕事の間には入れられません';
+  if (B.issues.get(id) && bKids(id).length && (bInSubtree(id, r.from) || bInSubtree(id, r.to))) return '親と中の仕事どうしはつなげません';
+  const others = B.rels.filter(x => x.id !== r.id && x.from !== id && x.to !== id);
+  const reach = (a, b) => { const seen = new Set(), st = [a]; while (st.length) { const x = st.pop(); if (x === b) return true; if (seen.has(x)) continue; seen.add(x); others.filter(y => y.from === x).forEach(y => st.push(y.to)); } return false; };
+  if (reach(r.to, r.from)) return 'つなぐと輪になってしまうので、入れられません';
+  return null;
+}
+function bInsertOnLine(id, relId) {
+  const r = B.rels.find(x => x.id === relId);
+  if (!r) return;
+  const why = bInsertCheck(id, r);
+  if (why) { toast(why, { error: true }); return; }
+  const x = B.issues.get(id);
+  const tParent = B.issues.get(r.to).parent ? B.issues.get(r.to).parent.id : null;
+  const cur = x.parent ? x.parent.id : null;
+  const log = { removed: [], added: [], parent: cur !== tParent ? cur : undefined };
+  return bRun(async () => {
+    // 1) いまの流れから抜く（前と後ろをつなぎ直す）
+    const ins = B.rels.filter(y => y.to === id), outs = B.rels.filter(y => y.from === id);
+    for (const y of [...ins, ...outs]) { await api.removeRelation(y.id); log.removed.push([y.from, y.to]); }
+    for (const p of ins) for (const s of outs) {
+      if (B.rels.some(y => y.from === p.from && y.to === s.to) || p.from === r.from && s.to === r.to) continue;
+      try { const a = await api.addRelation(p.from, s.to); log.added.push(a && a.id); } catch (_) { /* つなぎ直せないもの（親子など）は飛ばす */ }
+    }
+    // 2) 入れる先の枠へ（B と同じ枠）
+    if (cur !== tParent) await bMoveInto(id, tParent);
+    // 3) A → B を外して A → X → B
+    await api.removeRelation(r.id); log.removed.push([r.from, r.to]);
+    const a1 = await addPrecedes(r.from, id); log.added.push(a1 && a1.id);
+    const a2 = await addPrecedes(id, r.to); log.added.push(a2 && a2.id);
+    B.selected = id;
+  }, `${bTitle(id)}を ${bTitle(r.from)} と ${bTitle(r.to)} の間に入れました`, async () => {
+    for (const rid of log.added.filter(Boolean)) { try { await api.removeRelation(rid); } catch (_) { /* もうないものは飛ばす */ } }
+    if (log.parent !== undefined) await api.updateIssue(id, { parent_issue_id: log.parent || '' });
+    for (const [a, b] of log.removed) { try { await api.addRelation(a, b); } catch (_) { /* つなげないものは飛ばす */ } }
+  }).then(() => { if (bAutoSchedule() && B.issues.has(id)) return bApplySchedule(bDownstream(id), '日程も自動で直しました: '); });
+}
 function bOpenEditor(id) {
   const issue = B.issues.get(id);
   if (!issue || issue.temp) return;
@@ -6779,7 +6826,7 @@ function bZone(box, e) {
   const x = (e.clientX - r.left) / r.width;
   return x < edge ? 'l' : x > 1 - edge ? 'r' : 'c';
 }
-function bClearZones() { $('bara').querySelectorAll('.zone-l, .zone-r, .zone-c, .drop-into').forEach(el => el.classList.remove('zone-l', 'zone-r', 'zone-c', 'drop-into')); bTip.hidden = true; }
+function bClearZones() { $('bara').querySelectorAll('.zone-l, .zone-r, .zone-c, .drop-into, .ins, .ins-no').forEach(el => el.classList.remove('zone-l', 'zone-r', 'zone-c', 'drop-into', 'ins', 'ins-no')); bTip.hidden = true; }
 function bShowTip(text, e) { bTip.textContent = text; bTip.hidden = false; bTip.style.left = `${e.clientX + 14}px`; bTip.style.top = `${e.clientY + 14}px`; }
 function bBindCanvas(inner) {
   inner.addEventListener('dragstart', e => {
@@ -6795,13 +6842,22 @@ function bBindCanvas(inner) {
     if (bDragId == null) return;
     e.preventDefault();
     bClearZones();
+    const line = e.target.closest && e.target.closest('g[data-rel]');
+    if (line) {
+      const r = B.rels.find(x => x.id === Number(line.getAttribute('data-rel')));
+      const why = r && bInsertCheck(bDragId, r);
+      if (r) { line.classList.add(why ? 'ins-no' : 'ins'); bShowTip(why || `↔ この間に入れる（${bTitle(r.from)} → ここ → ${bTitle(r.to)}）`, e); }
+      return;
+    }
     const box = e.target.closest('.bx');
     if (box && Number(box.dataset.id) !== bDragId && Number(box.dataset.id) > 0) {
       const z = bZone(box, e);
       const isRoot = box.classList.contains('root');
       if (isRoot && z !== 'c') return;
       box.classList.add('zone-' + z);
-      bShowTip({ l: '← この前に入れる', r: 'この後に入れる →', c: '↓ この中に入れる（子）' }[z], e);
+      const tid = Number(box.dataset.id);
+      const branch = z === 'r' ? B.rels.some(x => x.from === tid) : z === 'l' ? B.rels.some(x => x.to === tid) : false;
+      bShowTip({ l: '← この前に入れる', r: 'この後に入れる →', c: '↓ この中に入れる（子）' }[z] + (branch ? '（枝分かれになります。間に入れるときは線の上へ）' : ''), e);
       return;
     }
     const flow = e.target.closest('.flow[data-parent]');
@@ -6815,6 +6871,8 @@ function bBindCanvas(inner) {
     if (bDragId == null) return;
     e.preventDefault();
     const id = bDragId; bDragId = null;
+    const line = e.target.closest && e.target.closest('g[data-rel]');
+    if (line) { bClearZones(); return void bInsertOnLine(id, Number(line.getAttribute('data-rel'))); }
     const box = e.target.closest('.bx');
     const zone = box && (box.classList.contains('zone-l') ? 'l' : box.classList.contains('zone-r') ? 'r' : box.classList.contains('zone-c') ? 'c' : null);
     bClearZones();
@@ -6907,6 +6965,10 @@ async function loadGantt() {
   const containers = await api.withChildren(list.map(i => i.id));
   list = list.filter(i => !containers.has(i.id));
   await loadAncestors(list);
+  // 親どうしの前後のつながり（課題バラシで枠どうしをつないだもの）も読む。「つながり順」で並べるのに使う
+  G.parentRels = [];
+  const pids = [...new Set(list.flatMap(i => { const out = []; for (let id = i.parent && i.parent.id, g = 0; id && g < 10; g++) { out.push(id); id = (state.parents.get(id) || {}).parentId; } return out; }))];
+  if (pids.length) { try { for (const p of await api.issuesByIds(pids, 'relations')) G.parentRels.push(...(p.relations || [])); } catch (_) { /* 読めなければ子どうしのつながりだけで並べる */ } }
   // 前後のつながりも一緒に読む（後ろの仕事を一緒にずらすため）。付かない Redmine ではつながりなしで出す
   let withRel = list;
   try { const got = await api.issuesByIds(list.map(i => i.id), 'relations'); if (got.every(i => Array.isArray(i.relations))) withRel = got; } catch (_) { /* つながりなし */ }
@@ -6923,10 +6985,11 @@ async function gReload() {
 
 // 行の並び（選べる）:
 //   バージョン順 = バージョン（番号順）→ 親チケット → 開始日（まとまりごとに区切り線）
+//   つながり順 = バージョン → 親チケット（流れの早い親から）→ 前後のつながりの順（課題バラシで作った順番）。同じ段は開始日順
 //   着手順 = 開始日の早い順（同じ日は締切の早い順）/ 締切順 = 本来の締切の早い順（締切なしは後ろ。同じ日は開始日順）
 // 開始日は読み込んだときの控え（frozen）で並べるので、バーを動かしても行は動かない
 const GANTT_SORT_KEY = 'designBoard.ganttSort';
-const G_SORTS = { version: 'バージョン順', start: '着手順', deadline: '締切順' };
+const G_SORTS = { flow: 'つながり順', version: 'バージョン順', start: '着手順', deadline: '締切順' };
 function gSort() { let v = G.sortOverride || 'version'; try { v = localStorage.getItem(GANTT_SORT_KEY) || v; } catch (_) { /* この画面の間だけ */ } return G_SORTS[v] ? v : 'version'; }
 function gRows() {
   const ver = i => (i.fixed_version ? i.fixed_version.name : '');
@@ -6936,7 +6999,40 @@ function gRows() {
   const byVer = (a, b) => ((parseVersion(ver(a)).prio ?? 999) - (parseVersion(ver(b)).prio ?? 999)) || (ver(a) || '￿').localeCompare(ver(b) || '￿', 'ja');
   const cmp = { version: (a, b) => byVer(a, b) || path(a).localeCompare(path(b), 'ja') || start(a) - start(b),
     start: (a, b) => start(a) - start(b) || dl(a) - dl(b) || byVer(a, b),
-    deadline: (a, b) => dl(a) - dl(b) || start(a) - start(b) || byVer(a, b) }[gSort()];
+    deadline: (a, b) => dl(a) - dl(b) || start(a) - start(b) || byVer(a, b),
+    flow: null }[gSort()];
+  if (!cmp) {
+    // つながり順: 前の仕事がいくつ続いているか（いちばん長い流れの何番目か）を段とする。
+    // 親どうしのつながり（親 A → 親 B）は、A の中の仕事 → B の中の仕事 とみなす
+    const rows = [...G.issues.values()].filter(i => gShowDone() || !isDoneCol(colOf(i)));
+    const ids = new Set(rows.map(i => i.id));
+    const chain = i => { const out = [i.id]; for (let id = i.parent && i.parent.id, g = 0; id && g < 10; g++) { out.push(id); id = (state.parents.get(id) || {}).parentId; } return out; };
+    const under = new Map();   // チケット（親も） → その中の行
+    for (const i of rows) for (const x of chain(i)) { if (!under.has(x)) under.set(x, []); under.get(x).push(i.id); }
+    const preds = new Map(rows.map(i => [i.id, new Set()]));
+    const addEdge = (a, b) => { for (const x of under.get(a) || []) for (const y of under.get(b) || []) if (x !== y && ids.has(y)) preds.get(y).add(x); };
+    const seen = new Set();
+    for (const r of [...rows.flatMap(i => i.relations || []), ...(G.parentRels || [])]) {
+      if (seen.has(r.id)) continue; seen.add(r.id);
+      if (r.relation_type === 'precedes') addEdge(r.issue_id, r.issue_to_id);
+      else if (r.relation_type === 'follows') addEdge(r.issue_to_id, r.issue_id);
+    }
+    const memo = new Map(), onPath = new Set();
+    const rank = id => {
+      if (memo.has(id)) return memo.get(id);
+      onPath.add(id);
+      let v = 0;
+      for (const p of preds.get(id) || []) if (!onPath.has(p)) v = Math.max(v, rank(p) + 1);
+      onPath.delete(id); memo.set(id, v); return v;
+    };
+    // 親のまとまりの順: まとまりの中でいちばん早い段（同じなら早い開始日）
+    const groupKey = i => `${ver(i)}\u0000${path(i)}`;
+    const head = new Map();
+    for (const i of rows) { const k = groupKey(i), v = [rank(i.id), start(i)], cur = head.get(k); if (!cur || v[0] < cur[0] || (v[0] === cur[0] && v[1] < cur[1])) head.set(k, v); }
+    const hd = i => head.get(groupKey(i));
+    return rows.sort((a, b) => byVer(a, b) || hd(a)[0] - hd(b)[0] || hd(a)[1] - hd(b)[1] || path(a).localeCompare(path(b), 'ja')
+      || rank(a.id) - rank(b.id) || start(a) - start(b) || a.id - b.id);
+  }
   return [...G.issues.values()].filter(i => gShowDone() || !isDoneCol(colOf(i))).sort((a, b) => cmp(a, b) || a.id - b.id);
 }
 function gRange(rows) {
@@ -7134,7 +7230,7 @@ async function gExportXlsx() {
   rows.forEach((i, n) => {
     const r = FIRST + n * 2, r2 = r + 1;
     const verName = i.fixed_version ? i.fixed_version.name : '（バージョンなし）';
-    const top = n > 0 && verName !== prevVer && gSort() === 'version';   // バージョン順のとき、バージョンが変わるところに太めの線
+    const top = n > 0 && verName !== prevVer && ['version', 'flow'].includes(gSort());   // バージョン順・つながり順のとき、バージョンが変わるところに太めの線
     const pair = n > 0 && !top;
     prevVer = verName;
     const col = colOf(i), done = isDoneCol(col);
@@ -7322,7 +7418,7 @@ function renderGantt() {
     const ver = i.fixed_version ? parseVersion(i.fixed_version.name).label : '（バージョンなし）';
     const path = ancestors(i).join(' › ');
     // バージョン順はまとまりの最初の行にだけ出して区切り線。着手順・締切順は毎行に出す（線なし）
-    const grouped = gSort() === 'version';
+    const grouped = gSort() === 'version' || gSort() === 'flow';
     const newVer = !grouped || ver !== prevVer, newPath = newVer || path !== prevPath;
     prevVer = ver; prevPath = path;
     const uid = i.assigned_to && i.assigned_to.id;

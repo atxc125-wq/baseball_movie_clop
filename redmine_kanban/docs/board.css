@@ -831,6 +831,9 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .bara svg.arrows path.line { stroke: var(--ink-3); stroke-width: 1.8; fill: none; }
 .bara svg.arrows path.line.crit { stroke: var(--late); stroke-width: 2.4; }
 .bara svg.arrows g:hover path.line { stroke: var(--late); stroke-width: 2.6; stroke-dasharray: 5 3; }
+.bara svg.arrows g.ins path.line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.bara svg.arrows g.ins .head { fill: var(--accent); }
+.bara svg.arrows g.ins-no path.line { stroke: var(--ink-3); stroke-dasharray: 2 3; }
 .bara svg.arrows .head { fill: var(--ink-3); }
 .bara svg.arrows .head.crit { fill: var(--late); }
 .bara .flow { display: grid; gap: 14px 44px; align-items: start; justify-items: start; }

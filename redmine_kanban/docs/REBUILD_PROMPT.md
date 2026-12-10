@@ -1227,6 +1227,9 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .bara svg.arrows path.line { stroke: var(--ink-3); stroke-width: 1.8; fill: none; }
 .bara svg.arrows path.line.crit { stroke: var(--late); stroke-width: 2.4; }
 .bara svg.arrows g:hover path.line { stroke: var(--late); stroke-width: 2.6; stroke-dasharray: 5 3; }
+.bara svg.arrows g.ins path.line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.bara svg.arrows g.ins .head { fill: var(--accent); }
+.bara svg.arrows g.ins-no path.line { stroke: var(--ink-3); stroke-dasharray: 2 3; }
 .bara svg.arrows .head { fill: var(--ink-3); }
 .bara svg.arrows .head.crit { fill: var(--late); }
 .bara .flow { display: grid; gap: 14px 44px; align-items: start; justify-items: start; }
@@ -1634,7 +1637,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>箱の <span class="ui">＋</span>（左・右・下）で前・後・中の仕事を追加</li>
         <li>枠のいちばん下の <span class="ui">＋ ここに追加</span> で、同じ階層に（つながりのない）仕事を追加</li>
         <li>足した仕事は、<strong>上の仕事（親）の締切を引き継ぎます</strong>（名前に【12/1】のように書けばそちら）</li>
-        <li>箱をドラッグして、相手の左端なら前、右端なら後、真ん中なら中に入れる</li>
+        <li>箱をドラッグして、相手の左端なら前、右端なら後、真ん中なら中に入れる（すでに後ろ・前に仕事があると枝分かれになります）</li>
+        <li>箱を<strong>矢印の線の上</strong>に落とすと、<strong>その 2 つの間に入れます</strong>（A → B が A → 入れた仕事 → B に）。別の流れの途中から持ってきたときは、抜けたところの前後をつなぎ直します。違う枠の線なら、後ろの仕事と同じ枠に移ります。「工数を入れたら日程も反映」がオンなら日程も直します。お知らせの「元に戻す」で戻せます</li>
         <li><span class="ui">予定工数 ＋</span> で予定時間を入れると、<strong>一番長い流れ</strong>（順番にしかできない仕事の合計）が赤く出ます</li>
       </ul>
       <p>矢印は Redmine の「先行」として保存されるので、ガントチャートにも同じ矢印が出ます。前の仕事が遅れると、後ろの仕事の日程も Redmine が自動でずらします。</p>
@@ -1655,7 +1659,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
         <li><strong>親子の付け替え</strong>：行の件名をつかんでドラッグします。ほかの行の <b>件名</b> に落とすと、その仕事の子になります（その仕事はまとめ用の親になり、行ではなく親チケットの列に出ます）。ほかの行の <b>親チケット（バージョン）の列</b> に落とすと、その行と同じ親の中に入ります。親のある仕事をつかんだときは、下に <span class="ui">ここに落とすと「親から外す」</span> が出ます。入れる先が別のバージョンなら、バージョンもそろえます。親と子の間に前後のつながりがあると Redmine が受け付けないので、そのつながりは外します。どれもお知らせの <span class="ui">元に戻す</span> で戻せます。</li>
-        <li>行の並び順を <span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日。今まで通り）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
+        <li>行の並び順を <span class="ui">つながり順</span>（課題バラシで作った前後のつながりの順。親チケットのまとまりも、親どうしのつながりや流れの早い順に並びます）・<span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
         <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。1 件を「予定」「実績」の 2 段で出します。予定の段は開始〜作業完了予定を薄い黄色（締切を越えたマスは薄い赤、◆が締切）、実績の段は Redmine に作業時間を記録した日をグレーで塗り、マスの中に時間を書きます。左の一覧には、予定の時間（予定工数）と実績の時間の合計、実績の始まり（完了したものは終わりも）を出します。実績が予定工数を超えたら赤字です。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
@@ -1696,6 +1700,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v26</b><span>2026-12-10</span></dt>
+        <dd><ul><li>課題バラシ: 箱を矢印の線の上に落とすと、その 2 つの間に入るようにしました（A → B が A → 入れた仕事 → B に。別の流れから持ってきたときは、抜けたところをつなぎ直します）</li><li>日程表: 並び順に「つながり順」を追加しました。課題バラシで作った前後のつながりの順に並び、親チケットのまとまりも流れの早い順（親どうしのつながりも見ます）に並びます</li></ul></dd>
         <dt><b>v25.1</b><span>2026-12-10</span></dt>
         <dd><ul><li>Excel 出力を「予定・実績」の 2 段にしました。予定は薄い黄色、実績は作業時間を記録した日をグレーで塗り、時間も書きます（予定工数を超えた実績は赤字）</li></ul></dd>
         <dt><b>v25</b><span>2026-12-10</span></dt>
