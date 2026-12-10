@@ -19,6 +19,8 @@ src = src.replace("__BUILD__", stamp)
 _vers = re.findall(r'<dt><b>v([0-9.]+)</b>', src)
 _keys = [tuple(int(x) for x in v.split(".")) for v in _vers]
 assert _keys == sorted(_keys, reverse=True), "変更履歴の順番が崩れています（新しい版を一番上に）: " + " ".join("v" + v for v in _vers)
+# 画面の右上に出す版の番号（変更履歴のいちばん上）
+src = src.replace("__BOARD_VER__", _vers[0] if _vers else "")
 head, body = src.split("<!--BODY-->", 1)
 html = (
     "<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n"

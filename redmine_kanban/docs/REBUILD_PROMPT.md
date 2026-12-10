@@ -480,6 +480,8 @@ button { cursor: pointer; }
 }
 .mode-pill.live { background: var(--ok-bg); color: var(--ok); }
 .topbar .spacer { flex: 1 1 auto; }
+.topbar { position: relative; }
+.build-tag { position: absolute; top: -11px; right: 14px; font-size: 10px; line-height: 1; color: var(--ink-3); opacity: .65; pointer-events: none; white-space: nowrap; letter-spacing: .02em; }
 .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
@@ -1421,6 +1423,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <button class="btn" id="settingsBtn" type="button">接続設定</button>
       <button class="btn help-btn" id="guideBtn" type="button" title="このボードの使い方">使い方</button>
     </div>
+    <span class="build-tag" id="buildTag" aria-hidden="true"></span>
   </header>
 
   <div class="subbar">
@@ -1702,6 +1705,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v27.1</b><span>2026-12-10</span></dt>
+        <dd><ul><li>画面の右上に、ボードの版（v27.1 など）を薄く出すようにしました</li><li>課題バラシ: 日程の自動反映がオンのとき、予定工数と日付を 1 回でまとめて書くようにしました（日付のないまま工数だけ書かないように）</li><li>Redmine の中でエラー（500 など）が起きたとき、どの操作・どの項目で起きたかを出すようにしました（中継プログラムの記録にも残します。値は残しません）</li></ul></dd>
         <dt><b>v27</b><span>2026-12-10</span></dt>
         <dd><ul><li>日程表・ミーティング表示: バーを動かして早めたとき、後ろにつながる仕事も同じ営業日数だけ早まるようにしました（間隔はそのまま）。遅らせたときは今まで通り重なる分だけ押し、余裕のある仕事は動かしません（Redmine が勝手に詰めた分も書き戻します）。日程表では親どうしのつながりも見ます</li><li>先行の仕事の都合で Redmine に日付を断られたとき（親を先に作ってから中の仕事を作ったときなど）、受け付ける日まで自動で後ろへずらして書くようにしました（日程表のドラッグ・＋ で追加・課題バラシの日程反映）</li></ul></dd>
         <dt><b>v26</b><span>2026-12-10</span></dt>
@@ -1994,6 +1999,8 @@ src = src.replace("__BUILD__", stamp)
 _vers = re.findall(r'<dt><b>v([0-9.]+)</b>', src)
 _keys = [tuple(int(x) for x in v.split(".")) for v in _vers]
 assert _keys == sorted(_keys, reverse=True), "変更履歴の順番が崩れています（新しい版を一番上に）: " + " ".join("v" + v for v in _vers)
+# 画面の右上に出す版の番号（変更履歴のいちばん上）
+src = src.replace("__BOARD_VER__", _vers[0] if _vers else "")
 head, body = src.split("<!--BODY-->", 1)
 html = (
     "<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n"

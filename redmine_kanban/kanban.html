@@ -90,6 +90,8 @@ button { cursor: pointer; }
 }
 .mode-pill.live { background: var(--ok-bg); color: var(--ok); }
 .topbar .spacer { flex: 1 1 auto; }
+.topbar { position: relative; }
+.build-tag { position: absolute; top: -11px; right: 14px; font-size: 10px; line-height: 1; color: var(--ink-3); opacity: .65; pointer-events: none; white-space: nowrap; letter-spacing: .02em; }
 .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
@@ -1027,6 +1029,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <button class="btn" id="settingsBtn" type="button">接続設定</button>
       <button class="btn help-btn" id="guideBtn" type="button" title="このボードの使い方">使い方</button>
     </div>
+    <span class="build-tag" id="buildTag" aria-hidden="true"></span>
   </header>
 
   <div class="subbar">
@@ -1308,6 +1311,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v27.1</b><span>2026-12-10</span></dt>
+        <dd><ul><li>画面の右上に、ボードの版（v27.1 など）を薄く出すようにしました</li><li>課題バラシ: 日程の自動反映がオンのとき、予定工数と日付を 1 回でまとめて書くようにしました（日付のないまま工数だけ書かないように）</li><li>Redmine の中でエラー（500 など）が起きたとき、どの操作・どの項目で起きたかを出すようにしました（中継プログラムの記録にも残します。値は残しません）</li></ul></dd>
         <dt><b>v27</b><span>2026-12-10</span></dt>
         <dd><ul><li>日程表・ミーティング表示: バーを動かして早めたとき、後ろにつながる仕事も同じ営業日数だけ早まるようにしました（間隔はそのまま）。遅らせたときは今まで通り重なる分だけ押し、余裕のある仕事は動かしません（Redmine が勝手に詰めた分も書き戻します）。日程表では親どうしのつながりも見ます</li><li>先行の仕事の都合で Redmine に日付を断られたとき（親を先に作ってから中の仕事を作ったときなど）、受け付ける日まで自動で後ろへずらして書くようにしました（日程表のドラッグ・＋ で追加・課題バラシの日程反映）</li></ul></dd>
         <dt><b>v26</b><span>2026-12-10</span></dt>
@@ -1479,7 +1484,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-10 10:47'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_VER = '27.1';   // build.py が変更履歴のいちばん上の版を入れる（右上に薄く出す）
+const BOARD_BUILD = '2026-12-10 12:45'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2053,6 +2059,13 @@ function createRedmineApi(baseUrl, apiKey) {
       try { const j = await res.json(); detail = (j.errors || []).join(' / '); } catch (_) { /* 本文なし */ }
       if (res.status === 401) throw new Error('API キーが正しくありません (401)');
       if (res.status === 403) throw new Error('この操作の権限がありません (403)');
+      if (res.status >= 500) {
+        // Redmine の中で起きたエラー（本体かプラグイン）。どの操作で起きたかを出して、原因を探しやすくする（値は出さない）
+        let fields = '';
+        try { const b = JSON.parse(options.body || '{}'); const o = b.issue || b.relation || b.time_entry || {}; fields = Object.keys(o).join(', '); } catch (_) { /* 本文なし */ }
+        throw new Error(`Redmine の中でエラーが起きました (${res.status})。Redmine 本体かプラグインの不具合のことが多いです。`
+          + `操作: ${options.method || 'GET'} ${path.split('?')[0]}${fields ? `（変えた項目: ${fields}）` : ''}`);
+      }
       throw new Error(`Redmine がエラーを返しました (${res.status}) ${detail}`);
     }
     const text = await res.text();
@@ -3142,6 +3155,8 @@ function renderChrome() {
   $('modePill').textContent = settings.mode === 'relay' ? 'リアルタイム接続' : live ? 'Redmine直接接続' : 'モック';
   $('modePill').classList.toggle('live', live);
   $('mockUserWrap').hidden = live;
+  $('buildTag').textContent = `v${BOARD_VER}`;
+  $('buildTag').title = `ボードの版 v${BOARD_VER}（${BOARD_BUILD}）`;
   const now = startOfToday();
   $('today').textContent = `${now.getFullYear()}年${jpDate(now)}`;
   $('mockUser').replaceChildren(...CONFIG.members.map(m => h('option', { value: m.id, selected: m.id === settings.mockUserId }, m.name)));
@@ -6809,6 +6824,22 @@ function bRename(issue, text) {
 }
 async function bSetEst(issue, v) {
   const before = issue.estimated_hours ?? null;
+  // 日程の自動反映がオンで、中の仕事のない仕事なら、予定工数と日付を 1 回で書く
+  // （日付のないまま工数だけ入れると、プラグインによっては Redmine の中でエラーになることがあるため）
+  if (bAutoSchedule() && v != null && B.issues.has(issue.id) && !bKids(issue.id).length) {
+    issue.estimated_hours = v;
+    const r = bSchedule().get(issue.id);
+    issue.estimated_hours = before ?? undefined;
+    if (r) {
+      const old = { estimated_hours: before, start_date: issue.start_date || null, due_date: issue.due_date || null };
+      await bRun(async () => {
+        const w = await writeDatesSafe(issue.id, { estimated_hours: v, start_date: r.startIso, due_date: r.dueIso }, issue.assigned_to && issue.assigned_to.id);
+        if (w.pushed) toast(`先行の仕事の都合で、${bTitle(issue.id)}は ${jpDate(parseDate(w.fields.start_date))} からにしました`);
+      }, `#${issue.id} の予定工数を ${fmtH(v)} にして、日程を ${jpDate(r.start)}〜${jpDate(r.due)} にしました`, () => api.updateIssue(issue.id, old));
+      if (B.issues.has(issue.id)) await bApplySchedule(bDownstream(issue.id), '後ろの仕事の日程も直しました: ');
+      return;
+    }
+  }
   await bRun(() => api.updateIssue(issue.id, { estimated_hours: v }),
     v == null ? `#${issue.id} の予定工数を消しました` : `#${issue.id} の予定工数を ${fmtH(v)} にしました`,
     () => api.updateIssue(issue.id, { estimated_hours: before }));
@@ -8251,7 +8282,7 @@ function syncModeFields() {
 
 async function showVersionInfo() {
   const relay = settings.mode === 'relay' ? await pingRelay() : null;
-  $('versionInfo').textContent = `ボードの版: ${BOARD_BUILD}` +
+  $('versionInfo').textContent = `ボードの版: v${BOARD_VER}（${BOARD_BUILD}）` +
     (relay ? `　中継プログラム: v${relay.version}${relay.board_dir ? `（${relay.board_dir}）` : ''}` : '') +
     (relay && relay.warnings && relay.warnings.length ? '\n設定の注意: ' + relay.warnings.join(' / ') : '');
 }

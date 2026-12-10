@@ -84,6 +84,8 @@ button { cursor: pointer; }
 }
 .mode-pill.live { background: var(--ok-bg); color: var(--ok); }
 .topbar .spacer { flex: 1 1 auto; }
+.topbar { position: relative; }
+.build-tag { position: absolute; top: -11px; right: 14px; font-size: 10px; line-height: 1; color: var(--ink-3); opacity: .65; pointer-events: none; white-space: nowrap; letter-spacing: .02em; }
 .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
