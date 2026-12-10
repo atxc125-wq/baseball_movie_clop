@@ -731,6 +731,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gtable { width: max-content; min-width: 100%; }
 .grow { display: flex; min-height: 34px; border-bottom: 1px solid var(--line); }
 .grow.gfirst { border-top: 2px solid var(--ink-3); }
+.grow.gflat .gc.ga, .grow.gflat .gc.gb { color: var(--ink-3); font-size: 11px; font-weight: 400; }
+.grow.gflat .gc, .grow.gflat .gtrack { border-top: 1px solid var(--line); }
 .grow.done .gs { color: var(--ink-3); text-decoration: line-through; }
 .gc { flex: none; padding: 5px 8px; font-size: 13px; background: var(--surface); position: sticky; z-index: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-right: 1px solid var(--line); }
 .gc.ga { width: 150px; left: 0; font-weight: 700; color: var(--accent); }

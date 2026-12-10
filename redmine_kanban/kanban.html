@@ -737,6 +737,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 .gtable { width: max-content; min-width: 100%; }
 .grow { display: flex; min-height: 34px; border-bottom: 1px solid var(--line); }
 .grow.gfirst { border-top: 2px solid var(--ink-3); }
+.grow.gflat .gc.ga, .grow.gflat .gc.gb { color: var(--ink-3); font-size: 11px; font-weight: 400; }
+.grow.gflat .gc, .grow.gflat .gtrack { border-top: 1px solid var(--line); }
 .grow.done .gs { color: var(--ink-3); text-decoration: line-through; }
 .gc { flex: none; padding: 5px 8px; font-size: 13px; background: var(--surface); position: sticky; z-index: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-right: 1px solid var(--line); }
 .gc.ga { width: 150px; left: 0; font-weight: 700; color: var(--accent); }
@@ -1251,6 +1253,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><span class="ui">日 ／ 週 ／ 月</span> で表示の単位を切り替えます。週は半年、月は1年くらいを見渡せるので、<strong>年単位の計画</strong>に使えます（3 年先まで広がります）。どの単位でもバーは同じように動かせます。</li>
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
+        <li>行の並び順を <span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日。今まで通り）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
         <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。左に一覧（開始・作業完了予定・締切・締切との差など）、右に色を塗ったガント（進んだ分は濃い青、締切を越えた予定は赤、◆が締切）。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
@@ -1291,6 +1294,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v24.1</b><span>2026-12-10</span></dt>
+        <dd><ul><li>日程表の並び順を選べるようにしました（バージョン順 / 着手順 / 締切順）。選んだ並びは覚えておき、Excel の出力もこの並びになります</li></ul></dd>
         <dt><b>v24</b><span>2026-12-10</span></dt>
         <dd><ul><li>日程表を Excel に書き出せるようにしました（上の <b>Excel に出力</b>）。いま出ている行（バージョンを選べばそのバージョン）を、日・週・月の表示のまま、一覧と色付きのガントで 1 枚のシートにします。印刷は A3 横・見出し固定です</li></ul></dd>
         <dt><b>v23.2</b><span>2026-12-09</span></dt>
@@ -1452,7 +1457,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_BUILD = '2026-12-10 04:58'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_BUILD = '2026-12-10 05:08'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -6904,14 +6909,23 @@ async function gReload() {
   G.busy = false; renderGantt();
 }
 
-// 行の並び: バージョン（番号順）→ 親チケット → 開始日
+// 行の並び（選べる）:
+//   バージョン順 = バージョン（番号順）→ 親チケット → 開始日（まとまりごとに区切り線）
+//   着手順 = 開始日の早い順（同じ日は締切の早い順）/ 締切順 = 本来の締切の早い順（締切なしは後ろ。同じ日は開始日順）
+// 開始日は読み込んだときの控え（frozen）で並べるので、バーを動かしても行は動かない
+const GANTT_SORT_KEY = 'designBoard.ganttSort';
+const G_SORTS = { version: 'バージョン順', start: '着手順', deadline: '締切順' };
+function gSort() { let v = G.sortOverride || 'version'; try { v = localStorage.getItem(GANTT_SORT_KEY) || v; } catch (_) { /* この画面の間だけ */ } return G_SORTS[v] ? v : 'version'; }
 function gRows() {
   const ver = i => (i.fixed_version ? i.fixed_version.name : '');
   const path = i => ancestors(i).join(' › ');
   const start = i => G.frozen.get(i.id) ?? (parseDate(i.start_date) || parseDate(i.due_date) || new Date(8.64e15)).getTime();
-  return [...G.issues.values()].filter(i => gShowDone() || !isDoneCol(colOf(i))).sort((a, b) =>
-    ((parseVersion(ver(a)).prio ?? 999) - (parseVersion(ver(b)).prio ?? 999)) || (ver(a) || '￿').localeCompare(ver(b) || '￿', 'ja')
-    || path(a).localeCompare(path(b), 'ja') || start(a) - start(b) || a.id - b.id);
+  const dl = i => { const d = parseTitle(i.subject).deadline; return d ? d.getTime() : 8.64e15; };
+  const byVer = (a, b) => ((parseVersion(ver(a)).prio ?? 999) - (parseVersion(ver(b)).prio ?? 999)) || (ver(a) || '￿').localeCompare(ver(b) || '￿', 'ja');
+  const cmp = { version: (a, b) => byVer(a, b) || path(a).localeCompare(path(b), 'ja') || start(a) - start(b),
+    start: (a, b) => start(a) - start(b) || dl(a) - dl(b) || byVer(a, b),
+    deadline: (a, b) => dl(a) - dl(b) || start(a) - start(b) || byVer(a, b) }[gSort()];
+  return [...G.issues.values()].filter(i => gShowDone() || !isDoneCol(colOf(i))).sort((a, b) => cmp(a, b) || a.id - b.id);
 }
 function gRange(rows) {
   const today = startOfToday(), sc = gScale();
@@ -7054,7 +7068,7 @@ function gExportXlsx() {
   const unit = G_SCALES[sc].label;
 
   put(1, 0, `日程表　${scopeName}`, st({ b: true, sz: 14 }));
-  put(2, 0, `${isoDate(today).replace(/-/g, '/')} 出力・${unit}単位・${rows.length} 件`, st({ color: '6B7280' }));
+  put(2, 0, `${isoDate(today).replace(/-/g, '/')} 出力・${unit}単位・${G_SORTS[gSort()]}・${rows.length} 件`, st({ color: '6B7280' }));
   // 凡例（色の付いた ■ を 1 つのセルに並べる）
   const legend = [['93C5FD', '予定'], ['3B82F6', '進んだ分'], ['9CA3AF', '未着手'], ['4ADE80', '完了'], ['F87171', '締切を越えた予定'], ['DC2626', '締切', '◆']];
   if (!sheetRows.has(2)) sheetRows.set(2, []);
@@ -7089,7 +7103,7 @@ function gExportXlsx() {
   rows.forEach((i, n) => {
     const r = FIRST + n;
     const verName = i.fixed_version ? i.fixed_version.name : '（バージョンなし）';
-    const top = n > 0 && verName !== prevVer;   // バージョンが変わるところに太めの線
+    const top = n > 0 && verName !== prevVer && gSort() === 'version';   // バージョン順のとき、バージョンが変わるところに太めの線
     prevVer = verName;
     const col = colOf(i), done = isDoneCol(col);
     const dl = parseTitle(i.subject).deadline;
@@ -7223,7 +7237,9 @@ function renderGantt() {
   const scaleSeg = h('span', { class: 'view-seg gscale', role: 'group', 'aria-label': '表示の単位' },
     Object.entries(G_SCALES).map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(k === sc), title: k === 'day' ? '1 日ずつ' : k === 'week' ? '1 週ずつ（半年くらいを見渡す）' : '1 か月ずつ（年単位の計画）',
       onclick: () => { if (k === sc) return; try { localStorage.setItem(GANTT_SCALE_KEY, k); } catch (_) { /* この画面の間だけ */ } G.scroll = null; G.resetScroll = true; G.scaleOverride = k; renderGantt(); } }, v.label)));
-  const top = h('div', { class: 'gtop' }, scopeSel, scaleSeg,
+  const sortSel = h('select', { 'aria-label': '並び順', title: '行の並び順' }, Object.entries(G_SORTS).map(([k, v]) => h('option', { value: k, selected: k === gSort() }, v)));
+  sortSel.addEventListener('change', () => { try { localStorage.setItem(GANTT_SORT_KEY, sortSel.value); } catch (_) { /* この画面の間だけ */ } G.sortOverride = sortSel.value; G.scroll = null; G.resetScroll = true; renderGantt(); });
+  const top = h('div', { class: 'gtop' }, scopeSel, scaleSeg, sortSel,
     h('label', { class: 'opt' }, doneBox, '完了も表示'),
     h('label', { class: 'opt', title: '前後のつながり（Redmine の先行）を線で結ぶ。前の仕事が終わる前に始まっているものは赤' }, linkBox, 'つながりの線'),
     h('button', { type: 'button', class: 'btn-mini', onclick: toToday }, '今日'),
@@ -7269,7 +7285,9 @@ function renderGantt() {
   const body = rows.map(i => {
     const ver = i.fixed_version ? parseVersion(i.fixed_version.name).label : '（バージョンなし）';
     const path = ancestors(i).join(' › ');
-    const newVer = ver !== prevVer, newPath = newVer || path !== prevPath;
+    // バージョン順はまとまりの最初の行にだけ出して区切り線。着手順・締切順は毎行に出す（線なし）
+    const grouped = gSort() === 'version';
+    const newVer = !grouped || ver !== prevVer, newPath = newVer || path !== prevPath;
     prevVer = ver; prevPath = path;
     const uid = i.assigned_to && i.assigned_to.id;
     // 休み（土日・休日・その人の休み）の網掛け
@@ -7284,7 +7302,7 @@ function renderGantt() {
     const track = h('div', { class: 'gtrack', style: `width:${width}px` }, shade,
       h('div', { class: 'gtoday', style: `left:${gX(today, from) + dw / 2}px` }));
     gDrawBar(track, i, from);
-    return h('div', { class: 'grow' + (newVer ? ' gfirst' : newPath ? ' gsub' : '') + (isDoneCol(colOf(i)) ? ' done' : '') + (G.flash.has(i.id) || state.touched === i.id ? ' flash' : ''), 'data-id': i.id },
+    return h('div', { class: 'grow' + (!grouped ? ' gflat' : newVer ? ' gfirst' : newPath ? ' gsub' : '') + (isDoneCol(colOf(i)) ? ' done' : '') + (G.flash.has(i.id) || state.touched === i.id ? ' flash' : ''), 'data-id': i.id },
       h('div', { class: 'gc ga', title: i.fixed_version ? i.fixed_version.name : '' }, newVer ? ver : ''),
       h('div', { class: 'gc gb', title: path }, newPath ? path : ''),
       h('div', { class: 'gc gcc', title: `#${i.id} ${i.subject}`, ondblclick: () => gOpenEditor(i.id) },
