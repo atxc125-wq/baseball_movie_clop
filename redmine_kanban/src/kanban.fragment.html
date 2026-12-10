@@ -1245,6 +1245,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><span class="ui">日 ／ 週 ／ 月</span> で表示の単位を切り替えます。週は半年、月は1年くらいを見渡せるので、<strong>年単位の計画</strong>に使えます（3 年先まで広がります）。どの単位でもバーは同じように動かせます。</li>
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
+        <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。左に一覧（開始・作業完了予定・締切・締切との差など）、右に色を塗ったガント（進んだ分は濃い青、締切を越えた予定は赤、◆が締切）。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
       <h2 id="g-dash"><span class="no">09</span>全体ボード（朝会・Teams用）</h2>
       <p>「全体」タブは、Teams の画面共有でそのまま見せられるように、1画面に収めています。</p>
@@ -1284,6 +1285,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v24</b><span>2026-12-10</span></dt>
+        <dd><ul><li>日程表を Excel に書き出せるようにしました（上の <b>Excel に出力</b>）。いま出ている行（バージョンを選べばそのバージョン）を、日・週・月の表示のまま、一覧と色付きのガントで 1 枚のシートにします。印刷は A3 横・見出し固定です</li></ul></dd>
         <dt><b>v23.2</b><span>2026-12-09</span></dt>
         <dd><ul><li>チケットの編集画面でステータスを変えられるようにしました（未着手・0〜80%。日程表やミーティング表示から開いたときにも使えます）</li><li>ミーティング表示: 未着手の行にも進み具合のボタンを出し、その場で進行中にできるようにしました（「未」で未着手に戻せます）</li></ul></dd>
         <dt><b>v23.1</b><span>2026-12-09</span></dt>
@@ -6941,6 +6944,245 @@ function gPredDue(issue) {
   return best;
 }
 
+/* ---------- 日程表を Excel（.xlsx）に出す ----------
+ *  いま日程表に出ている行（範囲・「完了も表示」のとおり）を、表示中の単位（日 / 週 / 月）の列で書き出す。
+ *  左に一覧（バージョン・親・#・件名・担当・状態・進捗・開始・作業完了予定・締切・締切との差）、右に塗りつぶしのガント。
+ *  ファイルはこのパソコンの中で作ってダウンロードするだけ（どこにも送らない）。外部のライブラリは使わない
+ */
+function xlsxZip(files) {
+  // 無圧縮（STORE）の zip。CRC32 は表を作って計算する
+  const T = xlsxZip.T || (xlsxZip.T = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc = b => { let c = 0xFFFFFFFF; for (let k = 0; k < b.length; k++) c = T[(c ^ b[k]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), now = new Date();
+  const dosT = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosD = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = [];
+  let off = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const loc = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dosT, 2], [12, dosD, 2], [14, c, 4], [18, data.length, 4], [22, data.length, 4], [26, nb.length, 2], [28, 0, 2]]
+      .forEach(([p, v, n]) => (n === 4 ? loc.setUint32(p, v, true) : loc.setUint16(p, v, true)));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dosT, 2], [14, dosD, 2], [16, c, 4], [20, data.length, 4], [24, data.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]
+      .forEach(([p, v, n]) => (n === 4 ? cen.setUint32(p, v, true) : cen.setUint16(p, v, true)));
+    parts.push(new Uint8Array(loc.buffer), nb, data);
+    central.push(new Uint8Array(cen.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const size = central.reduce((n, b) => n + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]]
+    .forEach(([p, v, n]) => (n === 4 ? end.setUint32(p, v, true) : end.setUint16(p, v, true)));
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xEsc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const xCol = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };   // 0 → A
+const xSerial = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / DAY);
+
+function gExportXlsx() {
+  const rows = gRows();
+  if (!rows.length) { toast('書き出す仕事がありません'); return; }
+  const sc = gScale(), today = startOfToday();
+  const scopeName = G.scope.kind === 'team' ? 'チーム全員'
+    : G.scope.kind === 'version' ? ((state.versions.find(v => v.id === G.scope.id) || {}).name || `バージョン${G.scope.id}`)
+    : ((memberList().find(m => m.id === G.scope.id) || {}).name || '担当者');
+
+  // ---- 期間の列: 仕事の日付（開始〜締切）が全部入る範囲を、単位の区切りにそろえる ----
+  let lo = null, hi = null;
+  for (const i of rows) for (const d of [parseDate(i.start_date), parseDate(i.due_date), parseTitle(i.subject).deadline]) {
+    if (!d) continue;
+    if (!lo || d < lo) lo = d;
+    if (!hi || d > hi) hi = d;
+  }
+  if (!lo) { lo = today; hi = addDays(today, 27); }
+  const periods = [];   // { s, e }（両端を含む）
+  if (sc === 'day') {
+    let d = addDays(lo, -((lo.getDay() + 6) % 7));
+    const end = addDays(hi, 6 - ((hi.getDay() + 6) % 7));
+    for (; d <= end && periods.length < 731; d = addDays(d, 1)) periods.push({ s: d, e: d });
+  } else if (sc === 'week') {
+    let d = addDays(lo, -((lo.getDay() + 6) % 7));
+    for (; d <= hi && periods.length < 260; d = addDays(d, 7)) periods.push({ s: d, e: addDays(d, 6) });
+  } else {
+    let d = new Date(lo.getFullYear(), lo.getMonth(), 1);
+    for (; d <= hi && periods.length < 120; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) periods.push({ s: d, e: new Date(d.getFullYear(), d.getMonth() + 1, 0) });
+  }
+
+  // ---- 書式（使った組み合わせだけを styles.xml に並べる）----
+  const fonts = ['<font><sz val="10"/><name val="Meiryo UI"/><family val="2"/><charset val="128"/></font>'];
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+  const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+  const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  const memo = new Map();
+  const idx = (list, xml) => { let k = list.indexOf(xml); if (k < 0) { list.push(xml); k = list.length - 1; } return k; };
+  const st = (o = {}) => {
+    const key = JSON.stringify(o);
+    if (memo.has(key)) return memo.get(key);
+    const font = idx(fonts, `<font>${o.b ? '<b/>' : ''}<sz val="${o.sz || 10}"/>${o.color ? `<color rgb="FF${o.color}"/>` : ''}<name val="Meiryo UI"/><family val="2"/><charset val="128"/></font>`);
+    const fill = o.fill ? idx(fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${o.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+    const line = c => `<color rgb="FF${c}"/>`;
+    const border = o.bd ? idx(borders, `<border><left style="thin">${line('E5E7EB')}</left><right style="thin">${line('E5E7EB')}</right><top style="${o.bdTop ? 'medium' : 'thin'}">${line(o.bdTop ? '9CA3AF' : 'E5E7EB')}</top><bottom style="thin">${line('E5E7EB')}</bottom><diagonal/></border>`) : 0;
+    const al = o.al || o.wrap || o.v ? `<alignment${o.al ? ` horizontal="${o.al}"` : ''} vertical="${o.v || 'center'}"${o.wrap ? ' wrapText="1"' : ''}/>` : '';
+    xfs.push(`<xf numFmtId="${o.date ? 164 : 0}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0"${o.date ? ' applyNumberFormat="1"' : ''}${font ? ' applyFont="1"' : ''}${fill ? ' applyFill="1"' : ''}${border ? ' applyBorder="1"' : ''}${al ? ' applyAlignment="1">' + al + '</xf>' : '/>'}`);
+    memo.set(key, xfs.length - 1);
+    return xfs.length - 1;
+  };
+
+  // ---- セル ----
+  const sheetRows = new Map();   // 行番号 → [[列, xml]...]（Excel は列の順に並んでいないと開けないので、書くときに並べる）
+  const put = (r, c, v, s) => {
+    const ref = `${xCol(c)}${r}`;
+    let x;
+    if (v === null || v === undefined || v === '') x = `<c r="${ref}" s="${s}"/>`;
+    else if (typeof v === 'number') x = `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+    else x = `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
+    if (!sheetRows.has(r)) sheetRows.set(r, []);
+    sheetRows.get(r).push([c, x]);
+  };
+  const merges = [];
+  const LEFT = ['バージョン', '親チケット', '#', '件名', '担当', '状態', '進捗', '開始', '作業完了予定', '締切', '締切との差'];
+  const LW = [16, 18, 6.5, 36, 10, 9, 5.5, 10.5, 10.5, 10.5, 11];
+  const T0 = LEFT.length;   // ガントの最初の列
+  const HEAD1 = 3, HEAD2 = 4, FIRST = 5;
+  const unit = G_SCALES[sc].label;
+
+  put(1, 0, `日程表　${scopeName}`, st({ b: true, sz: 14 }));
+  put(2, 0, `${isoDate(today).replace(/-/g, '/')} 出力・${unit}単位・${rows.length} 件`, st({ color: '6B7280' }));
+  // 凡例（色の付いた ■ を 1 つのセルに並べる）
+  const legend = [['93C5FD', '予定'], ['3B82F6', '進んだ分'], ['9CA3AF', '未着手'], ['4ADE80', '完了'], ['F87171', '締切を越えた予定'], ['DC2626', '締切', '◆']];
+  if (!sheetRows.has(2)) sheetRows.set(2, []);
+  sheetRows.get(2).push([3, `<c r="D2" s="${st({ color: '374151' })}" t="inlineStr"><is>${legend.map(([c, label, mark]) =>
+    `<r><rPr><b/><sz val="11"/><color rgb="FF${c}"/><rFont val="Meiryo UI"/></rPr><t>${mark || '■'}</t></r><r><rPr><sz val="10"/><color rgb="FF374151"/><rFont val="Meiryo UI"/></rPr><t xml:space="preserve">${label}　</t></r>`).join('')}</is></c>`]);
+
+  // 見出し: 左は 2 段をつなげる。右は 上 = 年月（月単位は年）/ 下 = 日・週の月曜・月
+  const hs = st({ b: true, fill: 'F3F4F6', bd: true, al: 'center', wrap: true });
+  LEFT.forEach((label, c) => { put(HEAD1, c, label, hs); put(HEAD2, c, '', hs); merges.push(`${xCol(c)}${HEAD1}:${xCol(c)}${HEAD2}`); });
+  let groupStart = 0;
+  const groupKey = p => (sc === 'month' ? `${p.s.getFullYear()}年` : `${p.s.getFullYear()}年${p.s.getMonth() + 1}月`);
+  periods.forEach((p, k) => {
+    const isNow = today >= p.s && today <= p.e;
+    const off = sc === 'day' && isOffDay(p.s);
+    const label = sc === 'day' ? `${p.s.getDate()}\n${'日月火水木金土'[p.s.getDay()]}` : sc === 'week' ? `${p.s.getMonth() + 1}/${p.s.getDate()}` : `${p.s.getMonth() + 1}月`;
+    put(HEAD2, T0 + k, label, st({ b: isNow, sz: 9, fill: isNow ? 'FDE68A' : off ? 'E5E7EB' : 'F9FAFB', bd: true, al: 'center', wrap: true, color: off ? '6B7280' : null }));
+    const last = k === periods.length - 1 || groupKey(periods[k + 1]) !== groupKey(p);
+    if (last) {
+      // 列が少ないところは短く（隣の見出しと重ならないように）: 2026年12月 → 12月 → なし
+      const g = periods[groupStart], len = k - groupStart + 1;
+      const full = { day: 5, week: 3, month: 2 }[sc], short = { day: 2, week: 1, month: 1 }[sc];
+      const label = len >= full ? groupKey(g) : len >= short ? (sc === 'month' ? `${String(g.s.getFullYear()).slice(2)}年` : `${g.s.getMonth() + 1}月`) : '';
+      put(HEAD1, T0 + groupStart, label, st({ b: true, fill: 'F3F4F6', bd: true, al: 'left' }));
+      for (let j = groupStart + 1; j <= k; j++) put(HEAD1, T0 + j, '', st({ fill: 'F3F4F6', bd: true }));
+      if (k > groupStart) merges.push(`${xCol(T0 + groupStart)}${HEAD1}:${xCol(T0 + k)}${HEAD1}`);
+      groupStart = k + 1;
+    }
+  });
+
+  // ---- 1 件 1 行 ----
+  let prevVer = null;
+  rows.forEach((i, n) => {
+    const r = FIRST + n;
+    const verName = i.fixed_version ? i.fixed_version.name : '（バージョンなし）';
+    const top = n > 0 && verName !== prevVer;   // バージョンが変わるところに太めの線
+    prevVer = verName;
+    const col = colOf(i), done = isDoneCol(col);
+    const dl = parseTitle(i.subject).deadline;
+    let s = parseDate(i.start_date), e = parseDate(i.due_date);
+    if (s && !e) e = s;
+    if (e && !s) s = e;
+    const ratio = done ? 100 : col === 'todo' ? 0 : (statusById[i.status.id].ratio || 0);
+    const diff = dl && e ? Math.round((dl - e) / DAY) : null;
+    const txt = st({ bd: true, bdTop: top, color: done ? '6B7280' : null });
+    const dateS = st({ bd: true, bdTop: top, date: true, al: 'center', color: done ? '6B7280' : null });
+    put(r, 0, verName, txt);
+    put(r, 1, ancestors(i).join(' › '), txt);
+    put(r, 2, i.id, st({ bd: true, bdTop: top, al: 'center', color: '6B7280' }));
+    put(r, 3, parseTitle(i.subject).text, txt);
+    put(r, 4, i.assigned_to ? i.assigned_to.name : '', txt);
+    put(r, 5, i.status.name, txt);
+    put(r, 6, done ? '' : `${ratio}%`, st({ bd: true, bdTop: top, al: 'right' }));
+    put(r, 7, s ? xSerial(s) : '', dateS);
+    put(r, 8, e ? xSerial(e) : '', dateS);
+    put(r, 9, dl ? xSerial(dl) : '', st({ bd: true, bdTop: top, date: true, al: 'center', color: 'DC2626' }));
+    put(r, 10, diff === null || done ? '' : diff >= 0 ? `あと ${diff} 日` : `${-diff} 日超過`, st({ bd: true, bdTop: top, b: diff !== null && diff < 0, color: diff !== null && diff < 0 ? 'DC2626' : '374151' }));
+    // バーの色: 締切を越えた日があれば赤 → 進んだ分（始まりから進捗% の日数）→ 予定（未着手は灰色・完了は緑）
+    const cut = s ? addDays(s, Math.round((Math.round((e - s) / DAY) + 1) * ratio / 100)) : null;
+    periods.forEach((p, k) => {
+      const isNow = today >= p.s && today <= p.e;
+      const off = sc === 'day' && isOffDay(p.s, i.assigned_to && i.assigned_to.id);
+      let fill = isNow ? 'FEF9C3' : off ? 'F3F4F6' : null;
+      if (s && s <= p.e && e >= p.s) {
+        const a = s > p.s ? s : p.s, b = e < p.e ? e : p.e;
+        if (done) fill = 'BBF7D0';
+        else if (dl && b > dl) fill = 'FCA5A5';
+        else if (b < cut) fill = '3B82F6';   // 週・月の 1 マスは、全部進んでいるときだけ濃い色
+        else fill = col === 'todo' ? 'E5E7EB' : 'DBEAFE';
+      }
+      const hasDl = dl && dl >= p.s && dl <= p.e;
+      put(r, T0 + k, hasDl ? '◆' : '', st({ fill, bd: true, bdTop: top, al: 'center', b: hasDl, color: hasDl ? (fill === 'FCA5A5' || fill === '3B82F6' ? 'FFFFFF' : 'DC2626') : null, sz: 9 }));
+    });
+  });
+
+  // ---- シート ----
+  const lastRow = FIRST + rows.length - 1, lastCol = T0 + periods.length - 1;
+  const tw = sc === 'day' ? 3.3 : sc === 'week' ? 5.2 : 5.5;
+  const cols = LW.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')
+    + `<col min="${T0 + 1}" max="${lastCol + 1}" width="${tw}" customWidth="1"/>`;
+  const rowXml = [...sheetRows.keys()].sort((a, b) => a - b).map(r => {
+    const ht = r === 1 ? ' ht="22" customHeight="1"' : r === HEAD2 && sc === 'day' ? ' ht="28" customHeight="1"' : r >= FIRST ? ' ht="18" customHeight="1"' : '';
+    return `<row r="${r}"${ht}>${sheetRows.get(r).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</row>`;
+  }).join('');
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+    + `<dimension ref="A1:${xCol(lastCol)}${lastRow}"/>`
+    + `<sheetViews><sheetView workbookViewId="0" zoomScale="90"><pane xSplit="${T0}" ySplit="${HEAD2}" topLeftCell="${xCol(T0)}${FIRST}" activePane="bottomRight" state="frozen"/><selection pane="bottomRight"/></sheetView></sheetViews>`
+    + '<sheetFormatPr defaultRowHeight="16"/>'
+    + `<cols>${cols}</cols>`
+    + `<sheetData>${rowXml}</sheetData>`
+    + `<autoFilter ref="A${HEAD2}:${xCol(T0 - 1)}${lastRow}"/>`
+    + (merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '')
+    + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
+    + '<pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+    + '</worksheet>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy/m/d"/></numFmts>'
+    + `<fonts count="${fonts.length}">${fonts.join('')}</fonts>`
+    + `<fills count="${fills.length}">${fills.join('')}</fills>`
+    + `<borders count="${borders.length}">${borders.join('')}</borders>`
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>`
+    + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    + '</styleSheet>';
+  const SHEET = '日程表';
+  const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + `<sheets><sheet name="${SHEET}" sheetId="1" r:id="rId1"/></sheets>`
+    + `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${SHEET}'!$A$${HEAD2}:$${xCol(T0 - 1)}$${lastRow}</definedName>`
+    + `<definedName name="_xlnm.Print_Titles" localSheetId="0">'${SHEET}'!$${HEAD1}:$${HEAD2}</definedName></definedNames>`
+    + '</workbook>';
+  const blob = xlsxZip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', workbook],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', styles],
+    ['xl/worksheets/sheet1.xml', sheet]]);
+  const safe = scopeName.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+  const a = h('a', { href: URL.createObjectURL(blob), download: `日程表_${safe}_${unit}_${isoDate(today).replace(/-/g, '')}.xlsx` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast(`Excel に書き出しました（${rows.length} 件・${unit}単位）`);
+}
+
 function renderGantt() {
   const root = $('gantt');
   if (!G.scope) { root.replaceChildren(h('div', { class: 'loading' }, '読み込み中…')); return; }
@@ -6979,6 +7221,7 @@ function renderGantt() {
     h('label', { class: 'opt' }, doneBox, '完了も表示'),
     h('label', { class: 'opt', title: '前後のつながり（Redmine の先行）を線で結ぶ。前の仕事が終わる前に始まっているものは赤' }, linkBox, 'つながりの線'),
     h('button', { type: 'button', class: 'btn-mini', onclick: toToday }, '今日'),
+    h('button', { type: 'button', class: 'btn-mini', title: 'いま出ている行を、表示中の単位（日・週・月）で Excel に書き出す。バージョンを選んでから押すと、そのバージョンの日程表になります', disabled: G.busy || !rows.length, onclick: gExportXlsx }, 'Excel に出力'),
     h('span', { class: 'sp' }),
     h('span', { class: 'glegend' },
       h('span', {}, h('i', { class: 'dia' }, '◆'), '締切'), h('span', {}, h('i', { class: 'sw late' }), '締切を越えた予定'),
