@@ -1259,6 +1259,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li>行にマウスを乗せると右下に <span class="ui">＋</span> が出ます。押すと、その仕事が終わった次の営業日から始まる仕事を、<strong>同じバージョン・同じ親・同じ担当</strong>で作れます（名前・開始日・日数・担当は変えられます）。「前の仕事とつなぐ」にしておくと、前の仕事の日程を動かしたときに一緒にずれます。</li>
         <li>バージョンで見ているときは、バージョンの終わりに <span class="ui">＋ このバージョンに仕事を追加</span> が出ます。まだ仕事がないバージョンにも、ここから最初の仕事を足して、計画を組み立てられます。担当なしで作ったものは「未整理」にも出ます。</li>
         <li><strong>親子の付け替え</strong>：行の件名をつかんでドラッグします。ほかの行の <b>件名</b> に落とすと、その仕事の子になります（その仕事はまとめ用の親になり、行ではなく親チケットの列に出ます）。ほかの行の <b>親チケット（バージョン）の列</b> に落とすと、その行と同じ親の中に入ります。親のある仕事をつかんだときは、下に <span class="ui">ここに落とすと「親から外す」</span> が出ます。入れる先が別のバージョンなら、バージョンもそろえます。親と子の間に前後のつながりがあると Redmine が受け付けないので、そのつながりは外します。どれもお知らせの <span class="ui">元に戻す</span> で戻せます。</li>
+        <li><strong>後ろにつながる仕事</strong>：バーを動かすと、つながっている後ろの仕事も一緒に動きます。<b>早めたとき</b>は、後ろの仕事も同じ営業日数だけ早まります（間隔はそのまま。ほかの前の仕事がまだ終わらないものは、その分だけ）。<b>遅らせたとき</b>は、重なる分だけ後ろへ押します（余裕のある仕事は動きません）。親どうしのつながり（課題バラシで枠どうしをつないだもの）も同じです。</li>
+        <li>Redmine は「前の仕事が終わる前には始められない」決まりがあり、親どうしがつながっていると中の仕事にも当てはまります。日程表・課題バラシで日付を書くときに Redmine に断られたら、受け付ける日まで<strong>自動で後ろへずらして</strong>書き、お知らせで知らせます。</li>
         <li>行の並び順を <span class="ui">つながり順</span>（課題バラシで作った前後のつながりの順。親チケットのまとまりも、親どうしのつながりや流れの早い順に並びます）・<span class="ui">バージョン順</span>（バージョン → 親チケット → 開始日）・<span class="ui">着手順</span>（開始日の早い順）・<span class="ui">締切順</span>（本来の締切の早い順）から選べます。着手順・締切順では、バージョンと親チケットを毎行に小さく出します。バーを動かしても、行の並びはその場では変わりません（範囲を変えたり読み込み直したりすると並べ直します）。Excel もこの並びで書き出します。</li>
         <li><span class="ui">Excel に出力</span> で、いま出ている行を表示中の単位（日・週・月）のまま Excel（.xlsx）に書き出します。範囲でバージョンを選んでから押すと、そのバージョンの日程表になります。1 件を「予定」「実績」の 2 段で出します。予定の段は開始〜作業完了予定を薄い黄色（締切を越えたマスは薄い赤、◆が締切）、実績の段は Redmine に作業時間を記録した日をグレーで塗り、マスの中に時間を書きます。左の一覧には、予定の時間（予定工数）と実績の時間の合計、実績の始まり（完了したものは終わりも）を出します。実績が予定工数を超えたら赤字です。A3 横で印刷できるようにしてあり、ファイルはこのパソコンに保存されるだけで、どこにも送りません。</li>
       </ul>
@@ -1300,6 +1302,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v27</b><span>2026-12-10</span></dt>
+        <dd><ul><li>日程表・ミーティング表示: バーを動かして早めたとき、後ろにつながる仕事も同じ営業日数だけ早まるようにしました（間隔はそのまま）。遅らせたときは今まで通り重なる分だけ押し、余裕のある仕事は動かしません（Redmine が勝手に詰めた分も書き戻します）。日程表では親どうしのつながりも見ます</li><li>先行の仕事の都合で Redmine に日付を断られたとき（親を先に作ってから中の仕事を作ったときなど）、受け付ける日まで自動で後ろへずらして書くようにしました（日程表のドラッグ・＋ で追加・課題バラシの日程反映）</li></ul></dd>
         <dt><b>v26</b><span>2026-12-10</span></dt>
         <dd><ul><li>課題バラシ: 箱を矢印の線の上に落とすと、その 2 つの間に入るようにしました（A → B が A → 入れた仕事 → B に。別の流れから持ってきたときは、抜けたところをつなぎ直します）</li><li>日程表: 並び順に「つながり順」を追加しました。課題バラシで作った前後のつながりの順に並び、親チケットのまとまりも流れの早い順（親どうしのつながりも見ます）に並びます</li></ul></dd>
         <dt><b>v25.1</b><span>2026-12-10</span></dt>
@@ -1776,6 +1780,65 @@ function createMockApi(getMockUserId) {
     }
   }
   const isAncestor = (a, b) => { for (let x = db.get(b); x && x.parent; x = db.get(x.parent.id)) if (x.parent.id === a) return true; return false; };
+  // ---- Redmine（3.3 以降）の日付の決まりをまねる ----
+  //  ・先行の仕事がある仕事（親・親の親に先行がある場合も）は、先行の期日の翌営業日より前に開始日を変えられない（422）
+  //  ・親の開始日・期日は子から計算（いちばん早い開始・いちばん遅い期日）。親の日付は直接は変えられない
+  //  ・前の仕事の日付が変わると、後ろの仕事は「前の期日の翌営業日」ちょうどに動く（早める方向にも。親なら、親と同じ日に始まる子・それより前に始まる子が動く）
+  const kidsM = pid => [...db.values()].filter(i => i.parent && i.parent.id === pid);
+  const leavesM = id => { const k = kidsM(id); return k.length ? k.flatMap(c => leavesM(c.id)) : [db.get(id)]; };
+  const succStart = (p, delay) => { const d = parseDate(p.due_date || p.start_date); if (!d) return null; let s = nextWorkday(addDays(d, 1)); for (let k = 0; k < (delay || 0); k++) s = nextWorkday(addDays(s, 1)); return s; };
+  const soonestM = (id, parentId) => {
+    let best = null;
+    for (let x = id ? db.get(id) : parentId ? db.get(parentId) : null, g = 0; x && g < 10; x = x.parent ? db.get(x.parent.id) : null, g++) {
+      for (const r of rels) {
+        const pred = r.relation_type === 'precedes' && r.issue_to_id === x.id ? r.issue_id : r.relation_type === 'follows' && r.issue_id === x.id ? r.issue_to_id : null;
+        const p = pred && db.get(pred);
+        const s = p && succStart(p, r.delay);
+        if (s && (!best || s > best)) best = s;
+      }
+    }
+    return best;
+  };
+  const wlen = (s, e) => { let n = 0; for (let d = parseDate(s); d <= parseDate(e); d = addDays(d, 1)) if (!isOffDay(d)) n++; return Math.max(1, n); };
+  let depthM = 0;
+  const followM = id => {
+    if (depthM > 60) return;
+    depthM++;
+    const x = db.get(id);
+    for (const r of rels) {
+      const to = r.relation_type === 'precedes' && r.issue_id === id ? r.issue_to_id : r.relation_type === 'follows' && r.issue_to_id === id ? r.issue_id : null;
+      const s = to && succStart(x, r.delay);
+      if (s && db.get(to)) rescheduleM(db.get(to), s);
+    }
+    depthM--;
+  };
+  const rescheduleM = (x, date) => {
+    if (kidsM(x.id).length) {
+      for (const l of leavesM(x.id)) if (!l.start_date || l.start_date === x.start_date || date > parseDate(l.start_date)) rescheduleM(l, date);
+      return;
+    }
+    if (x.start_date && parseDate(x.start_date) > date) { const s = soonestM(x.id); if (s && s > date) date = s; }
+    date = nextWorkday(date);
+    if (x.start_date === isoDate(date)) return;
+    const len = x.start_date && x.due_date ? wlen(x.start_date, x.due_date) : 1;
+    x.start_date = isoDate(date); x.due_date = isoDate(addWorkdays(date, len - 1));
+    rollupM(x.id); followM(x.id);
+  };
+  const rollupM = id => {
+    for (let x = db.get(id), g = 0; x && x.parent && db.get(x.parent.id) && g < 10; g++) {
+      const p = db.get(x.parent.id), k = kidsM(p.id);
+      const ss = k.map(c => c.start_date).filter(Boolean).sort(), dd = k.map(c => c.due_date).filter(Boolean).sort();
+      const before = `${p.start_date}|${p.due_date}`;
+      if (ss.length) p.start_date = ss[0];
+      if (dd.length) p.due_date = dd[dd.length - 1];
+      if (before !== `${p.start_date}|${p.due_date}`) followM(p.id);
+      x = p;
+    }
+  };
+  const checkStartM = (id, parentId, start) => {
+    const s = start && soonestM(id, parentId);
+    if (s && start < isoDate(s)) throw new Error(`Redmine がエラーを返しました (422) 開始日 を${isoDate(s).replace(/-/g, '/')}より前にすることはできません。先行するチケットがあります`);
+  };
   return {
     async issuesInVersion(versionId) { await wait(150); return [...db.values()].filter(i => i.fixed_version && i.fixed_version.id === versionId).map(clone); },
     async issueDetail(id) {
@@ -1795,6 +1858,7 @@ function createMockApi(getMockUserId) {
       }
       const r = { id: Math.max(899, ...rels.map(x => x.id)) + 1, issue_id: from, issue_to_id: to, relation_type: 'precedes', delay: null };
       rels.push(r);
+      { const s = succStart(db.get(from), 0); if (s && db.get(to)) rescheduleM(db.get(to), s); }   // 本物と同じく、後ろの仕事を前の期日の翌営業日に
       return clone(r);
     },
     async removeRelation(relId) { await wait(100); rels = rels.filter(r => r.id !== relId); },
@@ -1887,6 +1951,7 @@ function createMockApi(getMockUserId) {
     },
     async createIssue(_projectId, fields) {
       await wait(300);
+      checkStartM(null, fields.parent_issue_id, fields.start_date);
       const id = Math.max(...db.keys()) + 1;
       const now = new Date().toISOString();
       const issue = {
@@ -1901,6 +1966,7 @@ function createMockApi(getMockUserId) {
         ...(fields.priority_id ? { priority: { id: fields.priority_id, name: '' } } : {}),
       };
       db.set(id, issue);
+      rollupM(id);
       return clone(issue);
     },
     async withChildren(ids) {
@@ -1924,6 +1990,10 @@ function createMockApi(getMockUserId) {
         issue.status = { id: fields.status_id, name: statusById[fields.status_id].name };
       }
       if (fields.done_ratio != null) issue.done_ratio = fields.done_ratio;
+      // 本物と同じく、子のある親の日付は子から決まるので、直接は変えない
+      if (kidsM(id).length) { fields = { ...fields }; delete fields.start_date; delete fields.due_date; }
+      if (fields.start_date && fields.start_date !== issue.start_date) checkStartM(id, null, fields.start_date);
+      const oldDates = `${issue.start_date}|${issue.due_date}`, oldParent = issue.parent && issue.parent.id;
       // 本物と同じく、期日が開始日より前になる変更は断る
       { const due = 'due_date' in fields ? fields.due_date : issue.due_date, st = 'start_date' in fields ? fields.start_date : issue.start_date;
         if (due && st && due < st) throw new Error('Redmine がエラーを返しました (422) 期日 は開始日より後の日付にしてください'); }
@@ -1943,6 +2013,8 @@ function createMockApi(getMockUserId) {
         issue.parent = p ? { id: p } : undefined;
       }
       issue.updated_on = new Date().toISOString();
+      if (oldDates !== `${issue.start_date}|${issue.due_date}`) { rollupM(id); followM(id); }
+      if ((issue.parent && issue.parent.id) !== oldParent) { rollupM(id); if (oldParent && kidsM(oldParent).length) rollupM(kidsM(oldParent)[0].id); }
     },
   };
 }
@@ -6403,7 +6475,15 @@ function bApplySchedule(only, label) {
   if (!targets.length) { if (!only) toast('日程はすでに計算どおりです'); return Promise.resolve(); }
   const before = targets.map(([id]) => { const i = B.issues.get(id); return [id, { start_date: i.start_date || null, due_date: i.due_date || null }]; });
   return bRun(async () => {
-    for (const [id, r] of targets) await api.updateIssue(id, { start_date: r.startIso, due_date: r.dueIso });
+    // Redmine が「先行の仕事より前には始められない」で断ったもの（範囲の外の仕事・完了した仕事などで親の終わりが延びているとき）は、
+    // 受け付ける日まで後ろへずらして書く
+    const pushed = [];
+    for (const [id, r] of targets) {
+      const i = B.issues.get(id);
+      const w = await writeDatesSafe(id, { start_date: r.startIso, due_date: r.dueIso }, i && i.assigned_to && i.assigned_to.id);
+      if (w.pushed) pushed.push(`${bTitle(id)} ${jpDate(parseDate(w.fields.start_date))}〜`);
+    }
+    if (pushed.length) toast(`先行の仕事の都合で、後ろへずらして書きました: ${pushed.join('、')}`);
   }, `${label || ''}${targets.length} 件の開始日・作業完了予定を反映しました`, async () => {
     for (const [id, f] of [...before].reverse()) await api.updateIssue(id, f);
   });
@@ -6931,7 +7011,7 @@ document.addEventListener('keydown', e => {
  *   1 行 = 1 チケット。左にバージョン・親チケット・チケットを横に並べる（同じものが続く行は空けて、結合したように見せる）。
  *   右は日付。締切【M/D】を ◆ で同じ行に出し、予定（開始日〜作業完了予定）が締切を越えた分は赤。
  *   バーをドラッグして日付を変える（真ん中 = 移動、端 = 開始・終わりだけ）。動かしている間は「締切まであと N 日 / N 日超過」を出す。
- *   締切を越えても止めない（警告だけ）。後ろにつながる仕事（Redmine の先行）は、重なる分だけ一緒に後ろへずらす
+ *   締切を越えても止めない（警告だけ）。後ろにつながる仕事（Redmine の先行。親どうしのつながりも）は、早めたら同じだけ早め、遅らせたら重なる分だけ後ろへ押す（commitDates）
  * ===================================================================== */
 // frozen: 並べるときに使う開始日の控え。日付を変えても行が動かないように、最初に読んだときの開始日で並べる
 // （範囲を切り替えたときだけ並べ直す）。flash: 直前に変えた行（色を付けてどこにあるか分かるように）
@@ -7533,17 +7613,21 @@ function gAddForm(from, width) {
     const pid = (base && base.project && base.project.id) || projectForNew();
     if (!pid) { err.textContent = 'チケットを作るプロジェクトが決まっていません'; return; }
     go.disabled = true; go.textContent = '作成中…';
-    let c;
-    try { c = await api.createIssue(pid, fields); }
+    let c, pushedNote = '';
+    try {
+      const r = await createIssueSafe(pid, fields, uid());
+      c = r.issue;
+      if (r.pushed) pushedNote = `（親の前の仕事の都合で ${jpDate(parseDate(r.fields.start_date))} からにしました）`;
+    }
     catch (ex) { err.textContent = `作れませんでした。${ex.message}`; go.disabled = false; go.textContent = '作成'; return; }
-    let note = '';
+    let note = pushedNote;
     if (base && link && link.checked) {
       try { await api.addRelation(base.id, c.id); note = `（「${parseTitle(base.subject).text}」の後につなぎました）`; }
       catch (ex) { note = `（つなぐことはできませんでした: ${ex.message}）`; }
     }
     G.adding = null; G.flash = new Set([c.id]);
     markTouched(c.id);
-    toast(`#${c.id}「${text}」を ${jpDate(s)}〜${jpDate(e)} で作りました${note}${uid() ? '' : '。担当なしなので「未整理」にも出ます'}`);
+    toast(`#${c.id}「${text}」を ${jpDate(parseDate(c.start_date) || s)}〜${jpDate(parseDate(c.due_date) || e)} で作りました${note}${uid() ? '' : '。担当なしなので「未整理」にも出ます'}`);
     await gReload();
     if (!uid()) loadInbox().then(renderTabs).catch(() => {});
   };
@@ -7829,30 +7913,148 @@ const G_CTX = {
   fetch: gFetch,
   busy: on => { G.busy = on; renderGantt(); },
   flash: ids => { G.flash = new Set(ids); },
+  parentRels: () => G.parentRels || [],
+  rows: () => [...G.issues.values()],
 };
 const gCommit = (issue, start, due) => commitDates(issue, start, due, G_CTX);
+// 営業日でずらす（n がマイナスなら前へ）/ a から b までの営業日の差（b が後ならプラス）
+function shiftWorkdays(d, n, uid) {
+  if (n >= 0) return addWorkdays(d, n, uid);
+  let x = new Date(d);
+  for (let k = -n; k > 0; ) { x = addDays(x, -1); if (!isOffDay(x, uid)) k--; }
+  return x;
+}
+function workdaysBetween(a, b, uid) {
+  if (!a || !b || +a === +b) return 0;
+  const sg = b > a ? 1 : -1;
+  let n = 0;
+  for (let x = new Date(a); +x !== +b; ) { x = addDays(x, sg); if (!isOffDay(x, uid)) n++; }
+  return n * sg;
+}
+const gPrevs = x => (x.relations || []).map(r => (r.relation_type === 'precedes' && r.issue_to_id === x.id ? { id: r.issue_id, delay: r.delay || 0 }
+  : r.relation_type === 'follows' && r.issue_id === x.id ? { id: r.issue_to_id, delay: r.delay || 0 } : null)).filter(Boolean);
+// Redmine が受け付ける、いちばん早い開始日（自分と親・親の親…の「先行」の期日の翌営業日）。読めなければ null
+async function redmineSoonest(id, parentId) {
+  let best = null;
+  const seen = new Set();
+  for (let cur = id || parentId, g = 0; cur && g < 10; g++) {
+    if (seen.has(cur)) break; seen.add(cur);
+    const x = await api.issueDetail(cur);
+    for (const pv of gPrevs(x)) {
+      let pd;
+      try { const pi = await api.issueDetail(pv.id); pd = parseDate(pi.due_date || pi.start_date); } catch (_) { pd = null; }
+      if (!pd) continue;
+      const s = shiftWorkdays(nextWorkday(addDays(pd, 1)), pv.delay);
+      if (!best || s > best) best = s;
+    }
+    cur = x.parent && x.parent.id;
+  }
+  return best;
+}
+// 日付を書く。Redmine が「先行の仕事より前には始められない」で断ったら、受け付ける日まで後ろへずらして（長さはそのまま）もう一度書く
+async function writeDatesSafe(id, fields, uid) {
+  try { await api.updateIssue(id, fields); return { fields, pushed: false }; }
+  catch (e) {
+    if (!fields.start_date || !/\(422\)/.test(e.message)) throw e;
+    let min = null;
+    try { min = await redmineSoonest(id); } catch (_) { throw e; }
+    if (!min || isoDate(min) <= fields.start_date) throw e;
+    const s0 = parseDate(fields.start_date), e0 = fields.due_date ? parseDate(fields.due_date) : null;
+    const ns = nextWorkday(min, uid);
+    const f2 = { ...fields, start_date: isoDate(ns), ...(e0 ? { due_date: isoDate(addWorkdays(ns, gWorkLen(s0, e0, uid) - 1, uid)) } : {}) };
+    await api.updateIssue(id, f2);
+    return { fields: f2, pushed: true };
+  }
+}
+// 新しく作るときも同じ（親の先行で断られたら、受け付ける日まで後ろへ）
+async function createIssueSafe(projectId, fields, uid) {
+  try { return { issue: await api.createIssue(projectId, fields), pushed: false }; }
+  catch (e) {
+    if (!fields.start_date || !fields.parent_issue_id || !/\(422\)/.test(e.message)) throw e;
+    let min = null;
+    try { min = await redmineSoonest(null, fields.parent_issue_id); } catch (_) { throw e; }
+    if (!min || isoDate(min) <= fields.start_date) throw e;
+    const s0 = parseDate(fields.start_date), e0 = fields.due_date ? parseDate(fields.due_date) : null;
+    const ns = nextWorkday(min, uid);
+    const f2 = { ...fields, start_date: isoDate(ns), ...(e0 ? { due_date: isoDate(addWorkdays(ns, gWorkLen(s0, e0, uid) - 1, uid)) } : {}) };
+    return { issue: await api.createIssue(projectId, f2), pushed: true, fields: f2 };
+  }
+}
+
+/* 日付を変えたとき、後ろにつながる仕事をどう動かすか:
+ *  ・早めた: 後ろの仕事も同じ営業日数だけ早める（間隔を保つ）。ただし、ほかの前の仕事の終わりより前にはしない。
+ *    後ろの仕事の「動いてよい量」は、前の仕事たちが早まった量のいちばん小さいもの（動いていない前の仕事があれば動かない）
+ *  ・遅らせた: 重なる分だけ後ろへ押す（余裕のある仕事はそのまま）
+ *  Redmine（3.3 以降）は前の仕事の日付が変わると、後ろの仕事を「前の期日の翌営業日」ちょうどに動かしてしまうので、
+ *  後ろにつながる仕事は、日付が変わらないものも含めて全部書き直す（間隔を保つため）。
+ *  日程表では、親どうしのつながり（親 A → 親 B）も見る: A の中の仕事の終わりが変わったら、B の中の仕事も同じように動かす
+ */
 async function commitDates(issue, start, due, ctx) {
   ctx.busy(true);
-  const plan = new Map([[issue.id, { issue, start, due }]]);
+  const origStart = x => parseDate(x.start_date), origDue = x => parseDate(x.due_date) || parseDate(x.start_date);
+  const plan = new Map([[issue.id, { issue, start, due, root: true }]]);
+  const earlier = due && origDue(issue) && due < origDue(issue);
+  const cur = x => plan.get(x.id) || { issue: x, start: origStart(x), due: origDue(x) };
+  const shiftOf = x => { const c = plan.get(x.id); return c ? workdaysBetween(c.due, origDue(x), x.assigned_to && x.assigned_to.id) : 0; };   // 早まった営業日数
+  // 親どうしのつながり（日程表だけ）
+  const pRels = ctx.parentRels ? ctx.parentRels() : [];
+  const chainOf = x => { const out = []; for (let id = x.parent && x.parent.id, g = 0; id && g < 10; g++) { out.push(id); id = (state.parents.get(id) || {}).parentId; } return out; };
+  const rowsUnder = pid => ctx.rows ? ctx.rows().filter(i => chainOf(i).includes(pid)) : [];
+  const parentEnd = (pid, useNew) => { let m = null; for (const k of rowsUnder(pid)) { const d = useNew ? cur(k).due : origDue(k); if (d && (!m || d > m)) m = d; } return m; };
+  const parentPreds = x => {   // x の親・親の親…の前にある親（P → x の親）
+    const out = [];
+    for (const q of chainOf(x)) for (const r of pRels) {
+      const pid = r.relation_type === 'precedes' && r.issue_to_id === q ? r.issue_id : r.relation_type === 'follows' && r.issue_id === q ? r.issue_to_id : null;
+      if (pid) out.push({ pid, delay: r.delay || 0 });
+    }
+    return out;
+  };
+  const parentFollowers = x => {   // x の親・親の親…の後ろにある親の中の仕事
+    const out = [];
+    for (const pid of chainOf(x)) for (const r of pRels) {
+      const q = r.relation_type === 'precedes' && r.issue_id === pid ? r.issue_to_id : r.relation_type === 'follows' && r.issue_to_id === pid ? r.issue_id : null;
+      if (q) out.push(...rowsUnder(q).map(i => i.id));
+    }
+    return out;
+  };
   try {
     const queue = [issue.id];
-    for (let guard = 0; queue.length && guard < 300; guard++) {
+    for (let guard = 0; queue.length && guard < 600; guard++) {
       const id = queue.shift();
       const p = plan.get(id);
-      const nexts = gNext(p.issue);
-      if (!nexts.length) continue;
-      const got = new Map((await ctx.fetch(nexts.map(n => n.id))).map(x => [x.id, x]));
-      for (const n of nexts) {
-        const x = got.get(n.id);
-        if (!x || isDoneCol(colOf(x)) || colOf(x) === 'cancelled') continue;
-        const cur = plan.get(x.id);
-        const xs = cur ? cur.start : parseDate(x.start_date), xe = cur ? cur.due : parseDate(x.due_date);
+      const ids = [...new Set([...gNext(p.issue).map(n => n.id), ...parentFollowers(p.issue)])].filter(x => x !== issue.id);
+      if (!ids.length) continue;
+      for (const x of await ctx.fetch(ids)) {
+        if (isDoneCol(colOf(x)) || colOf(x) === 'cancelled') continue;
+        const xs = origStart(x), xe = parseDate(x.due_date);
         if (!xs) continue;   // 日付のない仕事は動かさない
         const uid = x.assigned_to && x.assigned_to.id;
-        const earliest = nextWorkday(addDays(p.due, 1 + n.delay), uid);
-        if (xs >= earliest) continue;
+        // 前の仕事（つながり・親どうし）の今の終わり → いちばん早く始められる日 と、早まった量
+        const preds = gPrevs(x);
+        const got = new Map((await ctx.fetch(preds.map(q => q.id))).map(q => [q.id, q]));
+        let earliest = null, give = Infinity;
+        for (const q of preds) {
+          const qi = got.get(q.id); if (!qi) continue;
+          const d = cur(qi).due; if (!d) continue;
+          const e = shiftWorkdays(nextWorkday(addDays(d, 1), uid), q.delay, uid);
+          if (!earliest || e > earliest) earliest = e;
+          if (!isDoneCol(colOf(qi))) give = Math.min(give, Math.max(0, shiftOf(qi)));
+        }
+        for (const pp of parentPreds(x)) {
+          const ne = parentEnd(pp.pid, true), oe = parentEnd(pp.pid, false);
+          if (!ne) continue;
+          const e = shiftWorkdays(nextWorkday(addDays(ne, 1), uid), pp.delay, uid);
+          if (!earliest || e > earliest) earliest = e;
+          give = Math.min(give, Math.max(0, workdaysBetween(ne, oe, uid)));
+        }
+        if (give === Infinity) give = 0;
+        let ns = give > 0 ? shiftWorkdays(xs, -give, uid) : xs;
+        if (earliest && ns < earliest) ns = earliest;
         const len = gWorkLen(xs, xe || xs, uid);
-        plan.set(x.id, { issue: x, start: earliest, due: xe ? addWorkdays(earliest, len - 1, uid) : null });
+        const next = { issue: x, start: ns, due: xe ? addWorkdays(ns, len - 1, uid) : null };
+        const old = plan.get(x.id);
+        if (old && isoDate(old.start) === isoDate(next.start)) continue;
+        plan.set(x.id, next);
         queue.push(x.id);
       }
     }
@@ -7861,12 +8063,17 @@ async function commitDates(issue, start, due, ctx) {
   const list = [...plan.values()];
   const order = [list[0], ...list.slice(1).sort((a, b) => a.start - b.start)];
   const before = order.map(c => [c.issue, { start_date: c.issue.start_date || null, due_date: c.issue.due_date || null }]);
-  const done = [];
+  const done = [], pushed = [];
+  let moved = 0;
   try {
     for (const c of order) {
       const f = { start_date: isoDate(c.start), ...(c.due ? { due_date: isoDate(c.due) } : {}) };
-      await api.updateIssue(c.issue.id, f);
-      Object.assign(c.issue, f);
+      const changed = f.start_date !== (c.issue.start_date || '') || (c.due && f.due_date !== (c.issue.due_date || ''));
+      const r = await writeDatesSafe(c.issue.id, f, c.issue.assigned_to && c.issue.assigned_to.id);
+      if (r.pushed) pushed.push(c.issue);
+      if (c !== order[0] && (changed || r.pushed)) moved++;
+      Object.assign(c.issue, r.fields);
+      c.start = parseDate(r.fields.start_date); if (r.fields.due_date) c.due = parseDate(r.fields.due_date);
       done.push(c);
     }
   } catch (e) {
@@ -7876,11 +8083,14 @@ async function commitDates(issue, start, due, ctx) {
   markTouched(issue.id);
   if (done.length) {
     const lateOnes = done.filter(c => { const dl = parseTitle(c.issue.subject).deadline; return dl && c.due && c.due > dl; });
-    const msg = `${jpDate(start)}〜${jpDate(due)} にしました` + (done.length > 1 ? `（後ろの仕事 ${done.length - 1} 件も一緒にずらしました）` : '')
+    const first = done[0];
+    const msg = `${jpDate(first.start)}〜${jpDate(first.due || first.start)} にしました` + (moved ? `（後ろの仕事 ${moved} 件も一緒に${earlier ? '早めました' : 'ずらしました'}）` : '')
+      + (pushed.length ? `。先行の仕事の都合で、${pushed.map(x => `「${parseTitle(x.subject).text}」`).join('、')}は後ろへずらしました` : '')
       + (lateOnes.length ? `。⚠ 締切を越えています: ${lateOnes.map(c => `「${parseTitle(c.issue.subject).text}」${gDeadlineText(parseTitle(c.issue.subject).deadline, c.due).replace(/^締切 \S+ を /, '')}`).join('、')}` : '');
     toast(msg, { error: lateOnes.length > 0, action: { label: '元に戻す', run: () => gUndo(before.slice(0, done.length), ctx) } });
   }
   ctx.busy(false);
+  if (ctx.reloadAfter && pRels.length) ctx.reloadAfter();   // 親の日付は Redmine が子から計算し直すので読み直す
 }
 async function gUndo(before, ctx = G_CTX) {
   ctx.busy(true);
