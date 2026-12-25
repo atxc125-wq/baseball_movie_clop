@@ -545,6 +545,27 @@ a.btn { text-decoration: none; display: inline-block; }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .start-note { margin: -4px 0 0; font-size: 12px; color: var(--soon); background: var(--soon-bg); border-radius: 6px; padding: 6px 10px; }
 .dialog.export { width: min(860px, 100%); }
+/* 期限が近い仕事のお知らせ */
+.overlay.due-ovl { z-index: 60; }
+.dialog.due-dlg { width: min(820px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.due-lead { margin: 4px 0 10px; line-height: 1.6; }
+.due-lead b { color: var(--late); margin: 0 4px; }
+.due-h { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; font-size: 14px; }
+.due-h b { font-family: var(--font-num); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.due-h.late, .due-h.today { color: var(--late); }
+.due-h.soon { color: var(--soon); }
+.due-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.due-list li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-left: 4px solid var(--soon); border-radius: 8px; padding: 6px 10px; }
+.due-list li.late, .due-list li.today { border-left-color: var(--late); background: var(--late-bg); }
+.due-when { display: flex; flex-direction: column; font-weight: 700; font-size: 13px; }
+.due-list li.late .due-when, .due-list li.today .due-when { color: var(--late); }
+.due-when small { font-weight: 400; color: var(--ink-2); font-size: 11px; }
+.due-t { border: 0; background: transparent; text-align: left; padding: 2px 0; cursor: pointer; color: inherit; font: inherit; font-size: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.due-t:hover { text-decoration: underline; }
+.due-t .st { font-size: 11px; color: var(--ink-2); }
+.due-t .st.todo { color: var(--late); font-weight: 700; }
+.due-in { font-size: 12px; color: #9a7400; white-space: nowrap; }
+button.chip-btn { cursor: pointer; font: inherit; }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
 .summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -1105,6 +1126,10 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
   <div class="dialog export" id="exportBody" role="dialog" aria-label="チケットをテキストにする"></div>
 </div>
 
+<div class="overlay due-ovl" id="dueDlg" hidden>
+  <div class="dialog due-dlg" id="dueBody" role="dialog" aria-label="期限が近い仕事"></div>
+</div>
+
 <div class="overlay" id="hoursDlg" hidden>
   <div class="dialog hours" id="hoursBody" role="dialog" aria-label="工数"></div>
 </div>
@@ -1200,6 +1225,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>期限が近い仕事のお知らせ</h3>
+      <p>タスクボードを開いたとき、自分の仕事に期限（締切、なければ作業完了予定）まで <b>3 日以内</b>（過ぎたものも）のものがあれば、一覧が出ます。「まだ手を付けていない」ものは赤で目立たせています。<span class="ui">☀ 今日の3つへ</span> でそのまま今日やることに入れられ、件名を押すと編集画面が開きます。<span class="ui">今日はもう出さない</span> を押すと、その日はもう出ません（この PC）。上の「締切超過」「3日以内」を押すと、いつでも同じ一覧を出せます。</p>
       <h3>ミーティング表示</h3>
       <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、空いたところをつかんで左右にスライドできます（「今日」で戻ります）。バーをつかむと日程を変えられます（両端で長さ。後ろにつながる仕事も一緒にずれます）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。件名をつかんでドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
@@ -1349,6 +1376,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v28.3</b><span>2026-12-25</span></dt>
+        <dd><ul><li>タスクボードを開いたとき、期限まで 3 日以内（過ぎたものも）の自分の仕事があれば、一覧で知らせるようにしました（まだ手を付けていないものは赤。「今日の3つへ」でそのまま入れられます）</li><li>「今日はもう出さない」でその日は出しません。上の「締切超過」「3日以内」を押すと、いつでも出せます</li></ul></dd>
         <dt><b>v28.2</b><span>2026-12-25</span></dt>
         <dd><ul><li>WIP ボードを「全体」の中から、隣の <b>WIP</b> タブに分けました</li><li>WIP ボード: ドラッグ中に画面の下へ「担当完了」「中止」の置き場所を出すようにしました（カンバンと同じく、作業時間・次の人に回す・繰り返しも動きます）</li><li>WIP ボード: ほかの人の行へドラッグすると担当を替えられるようにしました（落とした列に合わせて、ステータスや今日の3つも変わります。「元に戻す」あり）</li></ul></dd>
         <dt><b>v28.1</b><span>2026-12-25</span></dt>
@@ -1569,6 +1598,7 @@ const CONFIG = {
   projectId: null,
   approvedDays: 14,     // 上司完了列に出す期間
   dueSoonDays: 3,       // この日数以内の締切を黄色で強調
+  dueAlertDays: 3,      // 自分のボードを開いたとき、期限がこの日数以内（過ぎたものも）の仕事を一覧で知らせる
   urgentPriority: 1,    // バージョン名の先頭番号がこの値以下なら「緊急」扱い（01 = 不具合など）
   syncDoneRatio: true,  // ステータス変更時に進捗率(done_ratio)も合わせて更新する
   // Redmine の検索条件「子チケット(child_id)」が使えるか。tools/redmine_config_dump.py の結果で設定する。
@@ -3130,8 +3160,8 @@ function renderSummary(visible) {
   const over = infos.filter(x => x.over).length;
   const waiting = visible.filter(i => colOf(i) === 'done').length;
   $('summary').replaceChildren(...[   // null を渡すと「null」と出るので filter(Boolean)
-    h('span', { class: 'chip' + (late ? ' late' : '') }, '締切超過', h('b', {}, late)),
-    h('span', { class: 'chip' + (soon ? ' soon' : '') }, `${CONFIG.dueSoonDays}日以内`, h('b', {}, soon)),
+    h('button', { type: 'button', class: 'chip chip-btn' + (late ? ' late' : ''), title: '押すと、期限が近い仕事の一覧を出します', onclick: () => openDueAlert(state.view, { manual: true }) }, '締切超過', h('b', {}, late)),
+    h('button', { type: 'button', class: 'chip chip-btn' + (soon ? ' soon' : ''), title: '押すと、期限が近い仕事の一覧を出します', onclick: () => openDueAlert(state.view, { manual: true }) }, `${CONFIG.dueSoonDays}日以内`, h('b', {}, soon)),
     h('span', { class: 'chip' + (over ? ' soon' : ''), title: '作業完了予定が締切より後になっているチケット' }, '予定が締切超え', h('b', {}, over)),
     h('span', { class: 'chip' }, '手持ち', h('b', {}, active.length)),
     flagPriority() ? (() => { const n = active.filter(isFlagged).length;
@@ -4670,6 +4700,7 @@ async function boot() {
     await loadView();
     render();
     maybeAutoReview();
+    maybeDueAlert();   // 期限が 3 日以内の仕事があれば知らせる
     archivePrevMonth();   // 月が明けたら、前の月のポイントを Wiki に書き残す（裏で）
   } catch (e) {
     $('board').replaceChildren(h('div', { class: 'loading' }, e.message));
@@ -5280,6 +5311,65 @@ function clapButton(issue) {
         toast(`${firstName(issue.assigned_to)}さんに拍手を送りました 👏`);
       } catch (err) { b.disabled = false; toast(`送れませんでした。${err.message}`, { error: true }); }
     } }, done ? '👏 済' : '👏');
+}
+
+/* ---------- 期限が近い仕事のお知らせ ----------
+ *  自分のボードを開いたとき（起動時）、期限（締切、なければ作業完了予定）が CONFIG.dueAlertDays 日以内
+ *  （過ぎたものも）の未着手・進行中があれば、一覧を出す。「今日はもう出さない」でその日は出さない（この PC）。
+ *  上の「締切超過」「3日以内」を押すといつでも出せる。期限当日に気づいて手を付けられない、をなくすため
+ */
+const DUE_ALERT_KEY = 'designBoard.dueAlertOff';
+function dueSoonList(uid) {
+  const days = CONFIG.dueAlertDays ?? 3;
+  return [...state.issues.values()]
+    .filter(i => i.assigned_to && i.assigned_to.id === uid && ['todo', 'doing'].includes(colOf(i)))
+    .map(i => { const t = parseTitle(i.subject).deadline || parseDate(i.due_date); return t ? { i, n: diffDays(t), t, real: !!parseTitle(i.subject).deadline } : null; })
+    .filter(x => x && x.n <= days)
+    .sort((a, b) => a.n - b.n || a.i.id - b.i.id);
+}
+function maybeDueAlert() {
+  if (!state.me || state.view !== state.me.id) return;
+  try { if (localStorage.getItem(DUE_ALERT_KEY) === isoDate(startOfToday())) return; } catch (_) { /* 毎回出す */ }
+  openDueAlert(state.me.id);
+}
+function openDueAlert(uid, { manual = false } = {}) {
+  const list = dueSoonList(uid);
+  if (!list.length) { if (manual) toast(`期限が ${CONFIG.dueAlertDays ?? 3} 日以内の仕事はありません`); return; }
+  const mine = state.me && uid === state.me.id;
+  const who = memberList().find(m => m.id === uid);
+  const close = () => { $('dueDlg').hidden = true; };
+  const when = x => x.n < 0 ? `${-x.n}日過ぎています` : x.n === 0 ? '今日まで' : x.n === 1 ? '明日まで' : `あと${x.n}日`;
+  const group = (title, cls, rows) => rows.length ? [h('h3', { class: 'due-h ' + cls }, title, h('b', {}, `${rows.length} 件`)),
+    h('ul', { class: 'due-list' }, rows.map(x => {
+      const todo = colOf(x.i) === 'todo';
+      const inFocus = focusList(uid, focusDay('today')).includes(x.i.id);
+      return h('li', { class: cls },
+        h('span', { class: 'due-when' }, when(x), h('small', {}, `${x.real ? '締切' : '予定'} ${jpDate(x.t)}`)),
+        h('button', { type: 'button', class: 'due-t', title: '押すと編集画面を開きます', onclick: () => { close(); openEditor(x.i.id); } },
+          h('span', { class: 'st' + (todo ? ' todo' : '') }, todo ? 'まだ手を付けていない' : `進行中 ${(statusById[x.i.status.id] || {}).name || ''}`.trim()),
+          `#${x.i.id} ${parseTitle(x.i.subject).text}`),
+        mine && !inFocus ? h('button', { type: 'button', class: 'btn-mini', title: '今日やる 3 つに入れます',
+          onclick: async ev => { const btn = ev.currentTarget; btn.disabled = true;
+            const was = state.focusMode; state.focusMode = 'today';   // 15 時を過ぎていても「今日」に入れる（入れる日は呼んだ時点で決まる）
+            const job = toggleFocus(x.i); state.focusMode = was; await job;
+            btn.textContent = focusList(uid, focusDay('today')).includes(x.i.id) ? '☀ 入れました' : '☀ 今日の3つへ'; btn.disabled = btn.textContent !== '☀ 今日の3つへ' ? true : false; } }, '☀ 今日の3つへ')
+          : inFocus ? h('span', { class: 'due-in' }, '☀ 今日の3つ') : null);
+    }))] : [];
+  const late = list.filter(x => x.n < 0), today = list.filter(x => x.n === 0), soon = list.filter(x => x.n > 0);
+  const notStarted = list.filter(x => colOf(x.i) === 'todo').length;
+  $('dueBody').replaceChildren(
+    h('h2', {}, `${mine ? '' : (who ? who.name + 'さんの' : '')}期限が近い仕事があります`),
+    h('p', { class: 'due-lead' }, `期限まで ${CONFIG.dueAlertDays ?? 3} 日以内（過ぎたものも）の仕事が ${list.length} 件あります。`,
+      notStarted ? h('b', {}, `うち ${notStarted} 件はまだ手を付けていません。`) : null,
+      '今日のうちに手を付けるか、間に合いそうになければ早めに相談してください。'),
+    ...group('期限を過ぎています', 'late', late),
+    ...group('今日が期限です', 'today', today),
+    ...group(`あと ${CONFIG.dueAlertDays ?? 3} 日以内`, 'soon', soon),
+    h('div', { class: 'dialog-actions' },
+      manual ? null : h('button', { type: 'button', class: 'btn', onclick: () => { try { localStorage.setItem(DUE_ALERT_KEY, isoDate(startOfToday())); } catch (_) { /* */ } close(); } }, '今日はもう出さない'),
+      h('button', { type: 'button', class: 'btn primary', onclick: close }, '確認しました')));
+  $('dueDlg').hidden = false;
+  const b = $('dueBody').querySelector('.btn.primary'); if (b) b.focus();
 }
 
 /* ---------- 今週の振り返り（金曜に最初に開いたとき、自動で 1 回出す） ----------

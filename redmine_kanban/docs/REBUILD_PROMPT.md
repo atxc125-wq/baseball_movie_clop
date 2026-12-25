@@ -940,6 +940,27 @@ a.btn { text-decoration: none; display: inline-block; }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .start-note { margin: -4px 0 0; font-size: 12px; color: var(--soon); background: var(--soon-bg); border-radius: 6px; padding: 6px 10px; }
 .dialog.export { width: min(860px, 100%); }
+/* 期限が近い仕事のお知らせ */
+.overlay.due-ovl { z-index: 60; }
+.dialog.due-dlg { width: min(820px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.due-lead { margin: 4px 0 10px; line-height: 1.6; }
+.due-lead b { color: var(--late); margin: 0 4px; }
+.due-h { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; font-size: 14px; }
+.due-h b { font-family: var(--font-num); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.due-h.late, .due-h.today { color: var(--late); }
+.due-h.soon { color: var(--soon); }
+.due-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.due-list li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-left: 4px solid var(--soon); border-radius: 8px; padding: 6px 10px; }
+.due-list li.late, .due-list li.today { border-left-color: var(--late); background: var(--late-bg); }
+.due-when { display: flex; flex-direction: column; font-weight: 700; font-size: 13px; }
+.due-list li.late .due-when, .due-list li.today .due-when { color: var(--late); }
+.due-when small { font-weight: 400; color: var(--ink-2); font-size: 11px; }
+.due-t { border: 0; background: transparent; text-align: left; padding: 2px 0; cursor: pointer; color: inherit; font: inherit; font-size: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.due-t:hover { text-decoration: underline; }
+.due-t .st { font-size: 11px; color: var(--ink-2); }
+.due-t .st.todo { color: var(--late); font-weight: 700; }
+.due-in { font-size: 12px; color: #9a7400; white-space: nowrap; }
+button.chip-btn { cursor: pointer; font: inherit; }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
 .summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -1505,6 +1526,10 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
   <div class="dialog export" id="exportBody" role="dialog" aria-label="チケットをテキストにする"></div>
 </div>
 
+<div class="overlay due-ovl" id="dueDlg" hidden>
+  <div class="dialog due-dlg" id="dueBody" role="dialog" aria-label="期限が近い仕事"></div>
+</div>
+
 <div class="overlay" id="hoursDlg" hidden>
   <div class="dialog hours" id="hoursBody" role="dialog" aria-label="工数"></div>
 </div>
@@ -1600,6 +1625,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>期限が近い仕事のお知らせ</h3>
+      <p>タスクボードを開いたとき、自分の仕事に期限（締切、なければ作業完了予定）まで <b>3 日以内</b>（過ぎたものも）のものがあれば、一覧が出ます。「まだ手を付けていない」ものは赤で目立たせています。<span class="ui">☀ 今日の3つへ</span> でそのまま今日やることに入れられ、件名を押すと編集画面が開きます。<span class="ui">今日はもう出さない</span> を押すと、その日はもう出ません（この PC）。上の「締切超過」「3日以内」を押すと、いつでも同じ一覧を出せます。</p>
       <h3>ミーティング表示</h3>
       <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、空いたところをつかんで左右にスライドできます（「今日」で戻ります）。バーをつかむと日程を変えられます（両端で長さ。後ろにつながる仕事も一緒にずれます）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。件名をつかんでドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
@@ -1749,6 +1776,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v28.3</b><span>2026-12-25</span></dt>
+        <dd><ul><li>タスクボードを開いたとき、期限まで 3 日以内（過ぎたものも）の自分の仕事があれば、一覧で知らせるようにしました（まだ手を付けていないものは赤。「今日の3つへ」でそのまま入れられます）</li><li>「今日はもう出さない」でその日は出しません。上の「締切超過」「3日以内」を押すと、いつでも出せます</li></ul></dd>
         <dt><b>v28.2</b><span>2026-12-25</span></dt>
         <dd><ul><li>WIP ボードを「全体」の中から、隣の <b>WIP</b> タブに分けました</li><li>WIP ボード: ドラッグ中に画面の下へ「担当完了」「中止」の置き場所を出すようにしました（カンバンと同じく、作業時間・次の人に回す・繰り返しも動きます）</li><li>WIP ボード: ほかの人の行へドラッグすると担当を替えられるようにしました（落とした列に合わせて、ステータスや今日の3つも変わります。「元に戻す」あり）</li></ul></dd>
         <dt><b>v28.1</b><span>2026-12-25</span></dt>
@@ -1968,6 +1997,7 @@ const CONFIG = {
   projectId: null,
   approvedDays: 14,     // 上司完了列に出す期間
   dueSoonDays: 3,       // この日数以内の締切を黄色で強調
+  dueAlertDays: 3,      // 自分のボードを開いたとき、期限がこの日数以内（過ぎたものも）の仕事を一覧で知らせる
   urgentPriority: 1,    // バージョン名の先頭番号がこの値以下なら「緊急」扱い（01 = 不具合など）
   syncDoneRatio: true,  // ステータス変更時に進捗率(done_ratio)も合わせて更新する
   // Redmine の検索条件「子チケット(child_id)」が使えるか。tools/redmine_config_dump.py の結果で設定する。

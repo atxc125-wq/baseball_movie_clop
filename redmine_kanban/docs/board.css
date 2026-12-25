@@ -544,6 +544,27 @@ a.btn { text-decoration: none; display: inline-block; }
 .card .rep { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .start-note { margin: -4px 0 0; font-size: 12px; color: var(--soon); background: var(--soon-bg); border-radius: 6px; padding: 6px 10px; }
 .dialog.export { width: min(860px, 100%); }
+/* 期限が近い仕事のお知らせ */
+.overlay.due-ovl { z-index: 60; }
+.dialog.due-dlg { width: min(820px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.due-lead { margin: 4px 0 10px; line-height: 1.6; }
+.due-lead b { color: var(--late); margin: 0 4px; }
+.due-h { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; font-size: 14px; }
+.due-h b { font-family: var(--font-num); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.due-h.late, .due-h.today { color: var(--late); }
+.due-h.soon { color: var(--soon); }
+.due-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.due-list li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-left: 4px solid var(--soon); border-radius: 8px; padding: 6px 10px; }
+.due-list li.late, .due-list li.today { border-left-color: var(--late); background: var(--late-bg); }
+.due-when { display: flex; flex-direction: column; font-weight: 700; font-size: 13px; }
+.due-list li.late .due-when, .due-list li.today .due-when { color: var(--late); }
+.due-when small { font-weight: 400; color: var(--ink-2); font-size: 11px; }
+.due-t { border: 0; background: transparent; text-align: left; padding: 2px 0; cursor: pointer; color: inherit; font: inherit; font-size: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.due-t:hover { text-decoration: underline; }
+.due-t .st { font-size: 11px; color: var(--ink-2); }
+.due-t .st.todo { color: var(--late); font-weight: 700; }
+.due-in { font-size: 12px; color: #9a7400; white-space: nowrap; }
+button.chip-btn { cursor: pointer; font: inherit; }
 .export-text { width: 100%; min-height: 52vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 10px 12px; font-family: var(--font-num); font-size: 12.5px; line-height: 1.6; color: var(--ink); }
 .export-ctl { display: inline-flex; gap: 6px; margin-left: 6px; }
 .summary-row2 { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
