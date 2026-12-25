@@ -210,14 +210,44 @@ button { cursor: pointer; }
 .card-signals .stale { background: var(--surface-2); color: var(--ink-2); border: 1px dashed var(--ink-3); }
 .col-head .wip { font-size: 11px; font-weight: 700; color: var(--soon); background: var(--soon-bg); border-radius: 4px; padding: 0 6px; }
 .col.over-wip .col-head .count { background: var(--soon-bg); color: var(--soon); }
-.wcol.over-wip { border-color: var(--late); background: var(--late-bg); }
-.wcol.over-wip .col-head .wip, .wcol.over-wip .col-head .count { color: var(--late); background: transparent; }
-.wcol.w-focus { border-color: #d9b84a; }
-.wcol.w-focus .col-head { flex-wrap: wrap; }
-.wcol.w-late.has { border-color: var(--late); }
-.wcol.w-late.has .col-head h2, .wcol.w-late.has .col-head .count { color: var(--late); }
-.wcol .card.w-done { opacity: .55; }
-.wcol .card.w-done .subject::before { content: "✓ "; color: var(--ok); }
+.dash.wipmode { grid-template-rows: minmax(0, 1fr); }
+/* WIP ボード（全体タブ）: 行 = メンバー、列 = 未着手 → 進行中 → 今日の3つ → 期限オーバー。横長の画面向けに、チケットは 1 行で横に長く出す */
+.wip-team { min-height: 0; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.wip-row { display: grid; grid-template-columns: 96px repeat(4, minmax(260px, 1fr)); min-width: 1140px; border-bottom: 1px solid var(--line); }
+.wip-head { position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-weight: 700; font-size: 13px; }
+.wip-head > div { padding: 8px 10px; border-right: 1px solid var(--line); }
+.wip-head small { font-weight: 400; color: var(--ink-3); margin-left: 6px; font-size: 11px; }
+.wip-head .f { color: #9a7400; }
+.wip-head .l { color: var(--late); }
+.wip-name { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.wip-head .wip-name { background: var(--surface-2); }
+.wip-warn { font-size: 11px; color: var(--late); font-weight: 700; }
+.wip-cell { position: relative; padding: 6px 34px 6px 8px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); min-height: 44px; }
+.wip-cell:last-child { border-right: 0; }
+.wip-cell.f { background: color-mix(in srgb, #f2cf55 13%, transparent); }
+.wip-cell.over { background: var(--late-bg); }
+.wip-cell.l.has { background: color-mix(in srgb, var(--late-bg) 55%, transparent); }
+.wip-n { position: absolute; top: 7px; right: 8px; font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
+.wip-cell.over .wip-n, .wip-cell.l.has .wip-n { color: var(--late); font-weight: 700; }
+.wip-empty { color: var(--ink-3); font-size: 12px; padding: 5px 0; }
+.wc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.wc:hover { border-color: var(--accent); }
+.wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wc.late { border-left: 3px solid var(--late); padding-left: 6px; }
+.wc.done { opacity: .55; }
+.wc.dragging { opacity: .4; }
+.wc-t { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-m { flex: none; display: flex; gap: 4px; align-items: center; font-size: 11px; white-space: nowrap; }
+.wc-m .tag { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+.wc-m .due { font-size: 11px; padding: 0 5px; border-radius: 4px; }
+.wc-st { color: var(--soon); }
+.wip-cell.drag-over { background: var(--drop); outline: 2px dashed var(--accent); outline-offset: -3px; }
+.wip-cell.drag-denied { opacity: .45; }
+.wip-mem { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.wip-mem .lbl, .wip-day .lbl { color: var(--ink-3); }
+.wip-mem button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+.wip-mem button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wip-mem button.all { border-style: dashed; color: var(--ink-2); }
 .num { font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
 .num a { color: inherit; text-decoration: none; }
 .num a:hover { text-decoration: underline; }

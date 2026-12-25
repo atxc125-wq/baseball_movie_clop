@@ -606,14 +606,44 @@ button { cursor: pointer; }
 .card-signals .stale { background: var(--surface-2); color: var(--ink-2); border: 1px dashed var(--ink-3); }
 .col-head .wip { font-size: 11px; font-weight: 700; color: var(--soon); background: var(--soon-bg); border-radius: 4px; padding: 0 6px; }
 .col.over-wip .col-head .count { background: var(--soon-bg); color: var(--soon); }
-.wcol.over-wip { border-color: var(--late); background: var(--late-bg); }
-.wcol.over-wip .col-head .wip, .wcol.over-wip .col-head .count { color: var(--late); background: transparent; }
-.wcol.w-focus { border-color: #d9b84a; }
-.wcol.w-focus .col-head { flex-wrap: wrap; }
-.wcol.w-late.has { border-color: var(--late); }
-.wcol.w-late.has .col-head h2, .wcol.w-late.has .col-head .count { color: var(--late); }
-.wcol .card.w-done { opacity: .55; }
-.wcol .card.w-done .subject::before { content: "✓ "; color: var(--ok); }
+.dash.wipmode { grid-template-rows: minmax(0, 1fr); }
+/* WIP ボード（全体タブ）: 行 = メンバー、列 = 未着手 → 進行中 → 今日の3つ → 期限オーバー。横長の画面向けに、チケットは 1 行で横に長く出す */
+.wip-team { min-height: 0; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.wip-row { display: grid; grid-template-columns: 96px repeat(4, minmax(260px, 1fr)); min-width: 1140px; border-bottom: 1px solid var(--line); }
+.wip-head { position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-weight: 700; font-size: 13px; }
+.wip-head > div { padding: 8px 10px; border-right: 1px solid var(--line); }
+.wip-head small { font-weight: 400; color: var(--ink-3); margin-left: 6px; font-size: 11px; }
+.wip-head .f { color: #9a7400; }
+.wip-head .l { color: var(--late); }
+.wip-name { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.wip-head .wip-name { background: var(--surface-2); }
+.wip-warn { font-size: 11px; color: var(--late); font-weight: 700; }
+.wip-cell { position: relative; padding: 6px 34px 6px 8px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); min-height: 44px; }
+.wip-cell:last-child { border-right: 0; }
+.wip-cell.f { background: color-mix(in srgb, #f2cf55 13%, transparent); }
+.wip-cell.over { background: var(--late-bg); }
+.wip-cell.l.has { background: color-mix(in srgb, var(--late-bg) 55%, transparent); }
+.wip-n { position: absolute; top: 7px; right: 8px; font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
+.wip-cell.over .wip-n, .wip-cell.l.has .wip-n { color: var(--late); font-weight: 700; }
+.wip-empty { color: var(--ink-3); font-size: 12px; padding: 5px 0; }
+.wc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.wc:hover { border-color: var(--accent); }
+.wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wc.late { border-left: 3px solid var(--late); padding-left: 6px; }
+.wc.done { opacity: .55; }
+.wc.dragging { opacity: .4; }
+.wc-t { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-m { flex: none; display: flex; gap: 4px; align-items: center; font-size: 11px; white-space: nowrap; }
+.wc-m .tag { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+.wc-m .due { font-size: 11px; padding: 0 5px; border-radius: 4px; }
+.wc-st { color: var(--soon); }
+.wip-cell.drag-over { background: var(--drop); outline: 2px dashed var(--accent); outline-offset: -3px; }
+.wip-cell.drag-denied { opacity: .45; }
+.wip-mem { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.wip-mem .lbl, .wip-day .lbl { color: var(--ink-3); }
+.wip-mem button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+.wip-mem button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wip-mem button.all { border-style: dashed; color: var(--ink-2); }
 .num { font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
 .num a { color: inherit; text-decoration: none; }
 .num a:hover { text-decoration: underline; }
@@ -1565,8 +1595,6 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
-      <h3>WIP ボード</h3>
-      <p>個人のボードの上にある <span class="ui">WIP ボード</span> を押すと、仕事を左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b> の 4 列に並べ直します。1 件はどれか 1 つの列にだけ出ます。進行中は 3 件までが目安で、超えると列が赤くなります（手を広げすぎていないかの合図です）。「今日の3つ」の列は ☀ で選んだものを出し、見出しの <span class="ui">今日</span>／<span class="ui">明日</span> で「明日の3つ」に切り替えられます（15 時からは自動で明日）。終わったものは ✓ を付けて薄く残します。期限オーバーには、締切（なければ作業完了予定）を過ぎていて、今日の3つに入っていないものが自動で入ります。カードを <b>今日の3つ</b> にドラッグすると選んだことになり、<b>未着手・進行中</b> にドラッグするとステータスが変わります（今日の3つからは外れます）。カードを選んで ← → でも動かせます。押すといつもの編集画面が開きます。</p>
       <h3>ミーティング表示</h3>
       <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、空いたところをつかんで左右にスライドできます（「今日」で戻ります）。バーをつかむと日程を変えられます（両端で長さ。後ろにつながる仕事も一緒にずれます）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。件名をつかんでドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
@@ -1684,6 +1712,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><strong>積み木</strong>：いま抱えている仕事の量（多い順）。締切が危ないものは名前が出ます</li>
         <li><strong>タイムライン</strong>：これまでの2週間で終わった数と、これからの2週間の締切の数</li>
         <li><strong>仕事ごとの状況</strong>：進捗に対して余裕をどれだけ使ったかで「順調・注意・見直し」</li>
+        <li><strong>WIP ボード</strong>：上の <span class="ui">ダッシュボード</span>／<span class="ui">WIP ボード</span> で切り替えます。メンバーが縦に並び、横は左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b>。1 件はどれか 1 つの列にだけ、1 行の横長で出ます。進行中は 3 件までが目安で、超えるとそのマスが赤くなります。今日の3つは ☀ で選んだもので、上の <span class="ui">今日</span>／<span class="ui">明日</span> で明日の3つに切り替えられます（終わったものは ✓ で薄く残ります）。期限オーバーには、締切（なければ作業完了予定）を過ぎて今日の3つに入っていないものが自動で入ります。上の名前を押すと、出すメンバーを選べます（この PC で覚えます）。同じ人の行の中でカードをドラッグすると、今日の3つに入れる／ステータスを変える ができます（← → キーでも）。押すと編集画面が開きます</li>
       </ul>
       <p>責めるための画面ではありません。<strong>早めに助けを出すための画面</strong>です。赤いものを見つけたら、遠慮なく声をかけてください（かけます）。</p>
 
@@ -1716,7 +1745,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
         <dt><b>v28</b><span>2026-12-25</span></dt>
-        <dd><ul><li>個人のボードに <b>WIP ボード</b> の表示を追加しました（カンバン・ミーティング表示の隣）。左から「未着手（まだのもの）→ 進行中（3 件まで。超えると赤）→ 今日の3つ（明日の3つに切り替え可）→ 期限オーバー」の 4 列です</li><li>今日の3つの列へドラッグすると選んだことになり、未着手・進行中へドラッグするとステータスが変わります。期限オーバーには締切を過ぎた仕事が自動で入ります</li></ul></dd>
+        <dd><ul><li>全体タブに <b>WIP ボード</b> を追加しました（上の「ダッシュボード／WIP ボード」で切り替え）。メンバーが縦に並び、横は左から「未着手（まだのもの）→ 進行中（3 件まで。超えると赤）→ 今日の3つ（明日の3つに切り替え可）→ 期限オーバー」です。横長の画面向けに、チケットは 1 行で横に長く出します</li><li>出すメンバーを選べます（この PC で覚えます）</li><li>同じ人の行の中で、今日の3つへドラッグすると選んだことになり、未着手・進行中へドラッグするとステータスが変わります。期限オーバーには締切を過ぎた仕事が自動で入ります</li></ul></dd>
         <dt><b>v27.1</b><span>2026-12-10</span></dt>
         <dd><ul><li>画面の右上に、ボードの版（v27.1 など）を薄く出すようにしました</li><li>課題バラシ: 日程の自動反映がオンのとき、予定工数と日付を 1 回でまとめて書くようにしました（日付のないまま工数だけ書かないように）</li><li>Redmine の中でエラー（500 など）が起きたとき、どの操作・どの項目で起きたかを出すようにしました（中継プログラムの記録にも残します。値は残しません）</li></ul></dd>
         <dt><b>v27</b><span>2026-12-10</span></dt>
