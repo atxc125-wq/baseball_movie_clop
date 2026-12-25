@@ -211,6 +211,14 @@ button { cursor: pointer; }
 .card-signals .stale { background: var(--surface-2); color: var(--ink-2); border: 1px dashed var(--ink-3); }
 .col-head .wip { font-size: 11px; font-weight: 700; color: var(--soon); background: var(--soon-bg); border-radius: 4px; padding: 0 6px; }
 .col.over-wip .col-head .count { background: var(--soon-bg); color: var(--soon); }
+.wcol.over-wip { border-color: var(--late); background: var(--late-bg); }
+.wcol.over-wip .col-head .wip, .wcol.over-wip .col-head .count { color: var(--late); background: transparent; }
+.wcol.w-focus { border-color: #d9b84a; }
+.wcol.w-focus .col-head { flex-wrap: wrap; }
+.wcol.w-late.has { border-color: var(--late); }
+.wcol.w-late.has .col-head h2, .wcol.w-late.has .col-head .count { color: var(--late); }
+.wcol .card.w-done { opacity: .55; }
+.wcol .card.w-done .subject::before { content: "✓ "; color: var(--ok); }
 .num { font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
 .num a { color: inherit; text-decoration: none; }
 .num a:hover { text-decoration: underline; }
@@ -1157,6 +1165,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <p>中身は、番号・ステータス・締切・優先度・親チケット・バージョン・開始日・期日・作成日・更新日・関連チケット・説明です。<strong>担当者・作成者の欄は入れず、説明の中の名前・メールアドレス・電話番号も「（名前）」などに置き換えます。</strong>ただし完全ではないので、コピーの前に画面で中身を確かめてください（その場で直せます）。社外に出せない情報が入っていれば消してから使ってください。</p>
       <h3>次の人に回す（検図・承認など）</h3>
       <p>担当完了にすると、右下に「次の人に回しますか？」とメンバーの名前が出ます。名前を押すと、<strong>その人の「進行中」に同じ仕事ができます</strong>（元の仕事の後ろにつながり、説明に「#番号から回ってきた仕事です」と入ります）。回さないときは押さなくて大丈夫です（30 秒で消えます）。間違えたら <span class="ui">取り消す</span>。聞かれたくなければ <span class="ui">接続設定</span> で止められます。</p>
+      <h3>WIP ボード</h3>
+      <p>個人のボードの上にある <span class="ui">WIP ボード</span> を押すと、仕事を左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b> の 4 列に並べ直します。1 件はどれか 1 つの列にだけ出ます。進行中は 3 件までが目安で、超えると列が赤くなります（手を広げすぎていないかの合図です）。「今日の3つ」の列は ☀ で選んだものを出し、見出しの <span class="ui">今日</span>／<span class="ui">明日</span> で「明日の3つ」に切り替えられます（15 時からは自動で明日）。終わったものは ✓ を付けて薄く残します。期限オーバーには、締切（なければ作業完了予定）を過ぎていて、今日の3つに入っていないものが自動で入ります。カードを <b>今日の3つ</b> にドラッグすると選んだことになり、<b>未着手・進行中</b> にドラッグするとステータスが変わります（今日の3つからは外れます）。カードを選んで ← → でも動かせます。押すといつもの編集画面が開きます。</p>
       <h3>ミーティング表示</h3>
       <p>個人のボードの上にある <span class="ui">ミーティング表示</span> を押すと、進行中・未着手を 1 件 1 行で並べ、右にその仕事の日程（バー、締切の ◆、今日の線）を出します。日程の部分は日程表と同じく、空いたところをつかんで左右にスライドできます（「今日」で戻ります）。バーをつかむと日程を変えられます（両端で長さ。後ろにつながる仕事も一緒にずれます）。カンバンと日程表を行き来しなくても、「やった／やってない」と「遅れていないか」を一度に見られます。予定が締切を超えるものは赤、予定の日を過ぎてもまだ終わっていないものは黄色で目立たせ、帯の見出しに「遅れ・遅れそう」の件数が出ます。進行中の行では進み具合をその場で変えられます。件名をつかんでドラッグすると画面の下に「担当完了」「中止」の置き場所が出るので、そこに入れられます。行を押すといつもの編集画面が開きます。並びは表の左上で「期限順」（締切、なければ作業完了予定が近い順）と「バージョン順」（バージョンの番号順、中は期限順）を選べます。担当完了は畳んであり、上司完了は出しません。日程のバーを動かすときは「日程表」タブを使ってください。<span class="ui">カンバン</span> を押すと元に戻ります（選んだ表示はこの PC で覚えます）。</p>
       <h3>今日の3つ</h3>
@@ -1305,6 +1315,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v28</b><span>2026-12-25</span></dt>
+        <dd><ul><li>個人のボードに <b>WIP ボード</b> の表示を追加しました（カンバン・ミーティング表示の隣）。左から「未着手（まだのもの）→ 進行中（3 件まで。超えると赤）→ 今日の3つ（明日の3つに切り替え可）→ 期限オーバー」の 4 列です</li><li>今日の3つの列へドラッグすると選んだことになり、未着手・進行中へドラッグするとステータスが変わります。期限オーバーには締切を過ぎた仕事が自動で入ります</li></ul></dd>
         <dt><b>v27.1</b><span>2026-12-10</span></dt>
         <dd><ul><li>画面の右上に、ボードの版（v27.1 など）を薄く出すようにしました</li><li>課題バラシ: 日程の自動反映がオンのとき、予定工数と日付を 1 回でまとめて書くようにしました（日付のないまま工数だけ書かないように）</li><li>Redmine の中でエラー（500 など）が起きたとき、どの操作・どの項目で起きたかを出すようにしました（中継プログラムの記録にも残します。値は残しません）</li></ul></dd>
         <dt><b>v27</b><span>2026-12-10</span></dt>
@@ -1542,6 +1554,8 @@ const CONFIG = {
   staleDays: 5,
   // 1 人の「進行中」がこの件数を超えたら列の見出しで知らせる（手を広げすぎない）
   wipLimit: 5,
+  // WIP ボードの「進行中」の上限（これを超えたら赤）
+  wipBoardLimit: 3,
   // 課題バラシの日程計算で休みにする日（土日は自動で休み）。例: ['2026-12-29', '2026-12-30']
   holidays: [],
   // バージョンを新しく作るときに選ぶカテゴリ（バージョン名の先頭）。番号が小さいほど優先
@@ -2735,6 +2749,14 @@ function renderBoard() {
     return;
   }
   board.classList.remove('meeting');
+  if (wipView()) {   // WIP ボード: 未着手 → 進行中（上限）→ 今日／明日の3つ → 期限オーバー
+    board.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+    board.replaceChildren(...renderWip(visible));
+    board.querySelectorAll('.col').forEach(c => { c.querySelector('.col-body').scrollTop = scroll[c.dataset.col] || 0; });
+    if (focusedId) { const el = board.querySelector(`.card[data-id="${focusedId}"]`); if (el) el.focus(); }
+    renderSummary(visible);
+    return;
+  }
   board.style.gridTemplateColumns = `repeat(${visibleColumns().length}, minmax(0, 1fr))`;
   board.replaceChildren(...visibleColumns().map(col => {
     const items = sortColumn(visible.filter(i => colOf(i) === col.key), col.key);
@@ -2755,6 +2777,77 @@ function renderBoard() {
   renderSummary(visible);
 }
 
+/* ---------- WIP ボード ----------
+ *  個人のボードを「いま手を付けているもの」の目で並べ直す。1 件はどれか 1 つの列にだけ出る。
+ *    未着手（まだ） … 未着手で、下のどれにも入っていないもの
+ *    進行中         … 進行中で、下のどれにも入っていないもの。CONFIG.wipBoardLimit（3）を超えたら赤
+ *    今日の3つ      … ☀ で選んだもの（15 時からは「明日の3つ」。見出しで切り替え）。終わったものは ✓ で薄く残す
+ *    期限オーバー   … 締切（なければ作業完了予定）を過ぎていて、今日の3つに入っていないもの
+ *  ドラッグ: 未着手・進行中へ入れるとステータスが変わる（今日の3つからは外れる）／今日の3つへ入れると選ぶ
+ */
+function wipBuckets(visible) {
+  const mode = focusMode(), uid = state.view;
+  const fids = focusList(uid, focusDay(mode));
+  const live = visible.filter(i => ['todo', 'doing'].includes(colOf(i)));
+  const focus = fids.map(id => state.issues.get(id)).filter(i => i && i.assigned_to && i.assigned_to.id === uid && colOf(i) !== 'cancelled');
+  const inFocus = new Set(focus.map(i => i.id));
+  const rest = live.filter(i => !inFocus.has(i.id));
+  const late = rest.filter(i => deadlineInfo(i).level === 2).sort(byDeadline);
+  const lateIds = new Set(late.map(i => i.id));
+  const pick = key => sortColumn(rest.filter(i => colOf(i) === key && !lateIds.has(i.id)), key);
+  return { mode, todo: pick('todo'), doing: pick('doing'), focus, late };
+}
+function renderWip(visible) {
+  const b = wipBuckets(visible);
+  const limit = CONFIG.wipBoardLimit || 3;
+  const doneN = b.focus.filter(i => isDoneCol(colOf(i))).length;
+  const fl = b.mode === 'today' ? '今日の3つ' : `明日の3つ（${jpDate(parseDate(focusDay('tomorrow')))}）`;
+  const seg = h('span', { class: 'focus-seg', role: 'group', 'aria-label': 'どの日の3つを出すか' },
+    h('button', { type: 'button', 'aria-pressed': String(b.mode === 'today'), onclick: () => { state.focusMode = 'today'; render(); } }, '今日'),
+    h('button', { type: 'button', 'aria-pressed': String(b.mode === 'tomorrow'), onclick: () => { state.focusMode = 'tomorrow'; render(); } }, '明日'));
+  const col = (key, title, sub, items, opt = {}) => h('section', { class: 'col wcol' + (opt.cls ? ' ' + opt.cls : ''), 'data-col': key, 'aria-label': title },
+    h('header', { class: 'col-head' },
+      h('h2', {}, title),
+      sub ? h('span', { class: 'sub' }, sub) : null,
+      ...(opt.extra || []),
+      h('span', { class: 'count' }, opt.count != null ? opt.count : String(items.length))),
+    h('div', { class: 'col-body' },
+      items.length ? items.map(i => {
+        const c = renderCard(i);
+        if (opt.done && isDoneCol(colOf(i))) c.classList.add('w-done');
+        return c;
+      }) : h('p', { class: 'empty' }, opt.empty || 'カードはありません')));
+  const over = b.doing.length > limit;
+  return [
+    col('w-todo', '未着手', 'まだのもの', b.todo),
+    col('w-doing', '進行中', `${limit} 件まで`, b.doing, { cls: over ? 'over-wip' : '',
+      extra: over ? [h('span', { class: 'wip', title: '手を広げすぎていないか確認しましょう。終わらせてから次に着手すると、全体が早く進みます' }, `上限${limit}件を超えています`)] : [],
+      count: `${b.doing.length}/${limit}` }),
+    col('w-focus', fl, null, b.focus, { cls: 'w-focus', extra: [seg], done: true, count: b.focus.length ? `${doneN}/${b.focus.length}` : '0/3',
+      empty: b.mode === 'today' ? '左からドラッグするか、カードの ☀ で今日やる 3 つを選びます' : '左からドラッグするか、カードの ☾ で明日やる 3 つを選びます' }),
+    col('w-late', '期限オーバー', '今日の3つ以外', b.late, { cls: b.late.length ? 'w-late has' : 'w-late',
+      empty: '期限を過ぎた仕事はありません' }),
+  ];
+}
+// WIP ボードでのドロップ
+function wipDrop(id, key) {
+  const issue = state.issues.get(id);
+  if (!issue) return;
+  const uid = issue.assigned_to && issue.assigned_to.id;
+  const inFocus = uid != null && focusList(uid, focusDay(focusMode())).includes(id);
+  if (key === 'w-late') { toast('期限オーバーの列には、締切を過ぎた仕事が自動で入ります。期限を延ばすときはカードを押して日程を変えてください'); return; }
+  if (key === 'w-focus') {
+    if (inFocus) return;
+    if (!['todo', 'doing'].includes(colOf(issue))) { toast('未着手か進行中の仕事だけ選べます', { error: true }); return; }
+    toggleFocus(issue);
+    return;
+  }
+  const target = key === 'w-todo' ? 'todo' : 'doing';
+  if (inFocus) toggleFocus(issue);   // 今日の3つから出す
+  if (colOf(issue) !== target) moveToColumn(id, target);
+  else if (deadlineInfo(issue).level === 2) toast('期限を過ぎているので、期限オーバーの列に出たままになります');
+}
+
 /* ---------- ミーティング表示 ----------
  *  個人のカンバンを「進行中 → 未着手 → 担当完了（畳む）」の横の帯にして、1 件 1 行で並べる。
  *  行の右に、その仕事の日程のバー（開始日〜作業完了予定）、締切 ◆、今日の線を出す。上司完了は出さない。
@@ -2763,22 +2856,28 @@ function renderBoard() {
 const MEETING_KEY = 'designBoard.meetingView';
 state.meeting = false;
 state.meetingDoneOpen = false;
-function meetingView() {
-  let v = state.meeting;
-  try { v = localStorage.getItem(MEETING_KEY) === '1'; } catch (_) { /* 使えなければこの画面の間だけ */ }
-  return v;
+// 表示: 'kanban' / 'meeting'（ミーティング表示）/ 'wip'（WIP ボード）。保存は '0' / '1' / 'wip'（前の版の '1' はそのまま使える）
+function boardMode() {
+  let v = state.meeting ? '1' : '0';
+  try { v = localStorage.getItem(MEETING_KEY) || v; } catch (_) { /* 使えなければこの画面の間だけ */ }
+  return v === '1' ? 'meeting' : v === 'wip' ? 'wip' : 'kanban';
 }
-function setMeetingView(on) {
-  state.meeting = on;
-  try { localStorage.setItem(MEETING_KEY, on ? '1' : '0'); } catch (_) { /* 保存できなくても続ける */ }
-  renderBoard();
+function meetingView() { return boardMode() === 'meeting'; }
+function wipView() { return boardMode() === 'wip'; }
+function setBoardMode(m) {
+  const v = m === 'meeting' ? '1' : m === 'wip' ? 'wip' : '0';
+  state.meeting = m === 'meeting';
+  try { localStorage.setItem(MEETING_KEY, v); } catch (_) { /* 保存できなくても続ける */ }
+  render();
 }
+function setMeetingView(on) { setBoardMode(on ? 'meeting' : 'kanban'); }
 function meetingToggle() {
-  const on = meetingView();
+  const m = boardMode();
+  const b = (key, label, title) => h('button', { type: 'button', 'aria-pressed': String(m === key), title, onclick: () => m !== key && setBoardMode(key) }, label);
   return h('span', { class: 'view-seg', role: 'group', 'aria-label': '表示の切り替え' },
-    h('button', { type: 'button', 'aria-pressed': String(!on), onclick: () => on && setMeetingView(false) }, 'カンバン'),
-    h('button', { type: 'button', 'aria-pressed': String(on), title: '1 件 1 行にして、右に日程（バー・締切 ◆・今日の線）を並べます。ミーティングでのフォロー用',
-      onclick: () => !on && setMeetingView(true) }, 'ミーティング表示'));
+    b('kanban', 'カンバン'),
+    b('meeting', 'ミーティング表示', '1 件 1 行にして、右に日程（バー・締切 ◆・今日の線）を並べます。ミーティングでのフォロー用'),
+    b('wip', 'WIP ボード', '左から「未着手 → 進行中（3 件まで）→ 今日の3つ → 期限オーバー」。手を広げすぎていないか、今日やることが決まっているかを見ます'));
 }
 // 並び: 'deadline' = 期限順 / 'version' = バージョン順（同じバージョンの中は期限順）
 const MEETING_SORT_KEY = 'designBoard.meetingSort';
@@ -3091,7 +3190,7 @@ function renderSummary(visible) {
     (() => { const lv = upcomingLeaves(state.view);   // これから2週間の休み（Lychee のマイルストーンから）
       return lv.length ? h('span', { class: 'chip leave', title: lv.map(x => `${leaveText(x)}（${x.name}）`).join('\n') },
         '休み', h('b', {}, lv.slice(0, 3).map(leaveText).join('・') + (lv.length > 3 ? ` ほか${lv.length - 3}日` : ''))) : null; })(),
-    meetingView() ? null : boardSortControls(),   // ミーティング表示は表の中で「期限順／バージョン順」を選ぶ
+    boardMode() === 'kanban' ? boardSortControls() : null,   // ミーティング表示は表の中で「期限順／バージョン順」を選ぶ
     meetingToggle(),
     // 2 行目: 今日・明日の予定（自分のボードだけ）と、AI で課題バラシ
     h('div', { class: 'summary-row2' }, ...[
@@ -8154,7 +8253,10 @@ board.addEventListener('dragstart', e => {
   e.dataTransfer.setData('text/plain', String(dragId));
   card.classList.add('dragging');
   const issue = state.issues.get(dragId);
-  board.querySelectorAll('.col').forEach(c => { const r = canMove(issue, c.dataset.col); if (!r.ok && !r.quiet) c.classList.add('drag-denied'); });
+  board.querySelectorAll('.col').forEach(c => {
+    if (c.classList.contains('wcol')) { if (c.dataset.col === 'w-late') c.classList.add('drag-denied'); return; }
+    const r = canMove(issue, c.dataset.col); if (!r.ok && !r.quiet) c.classList.add('drag-denied');
+  });
   $('cancelZone').hidden = false;
   // ミーティング表示には列がないので、下に「担当完了」の置き場所を出す（もう担当完了・上司完了のものには出さない）
   $('doneZone').hidden = !card.classList.contains('mt-row') || !issue || isDoneCol(colOf(issue));
@@ -8189,6 +8291,7 @@ board.addEventListener('dragover', e => {
   board.querySelectorAll('.col.drag-over').forEach(c => c !== col && c.classList.remove('drag-over'));
   board.querySelectorAll('.drop-before, .drop-end').forEach(el => el.classList.remove('drop-before', 'drop-end'));
   const issue = state.issues.get(dragId);
+  if (col.classList.contains('wcol')) { if (col.dataset.col !== 'w-late') col.classList.add('drag-over'); return; }
   if (issue && colOf(issue) === col.dataset.col && ['todo', 'doing'].includes(col.dataset.col)) {
     const hit = dropBefore(col, e.clientY);
     if (hit) hit.classList.add('drop-before'); else col.querySelector('.col-body').classList.add('drop-end');
@@ -8206,6 +8309,7 @@ board.addEventListener('drop', e => {
   e.preventDefault();
   const id = dragId;
   const issue = state.issues.get(id);
+  if (col.classList.contains('wcol')) { endDrag(); wipDrop(id, col.dataset.col); return; }
   if (issue && colOf(issue) === col.dataset.col && ['todo', 'doing'].includes(col.dataset.col)) {
     const hit = dropBefore(col, e.clientY);
     const beforeId = hit ? Number(hit.dataset.id) : null;
@@ -8251,6 +8355,14 @@ board.addEventListener('keydown', e => {
   if (!card || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault();
   const id = Number(card.dataset.id);
+  const wcol = card.closest('.wcol');
+  if (wcol) {   // WIP ボード: 未着手 ⇄ 進行中 ⇄ 今日の3つ（期限オーバーへは動かさない）
+    const wk = ['w-todo', 'w-doing', 'w-focus'];
+    const at = wcol.dataset.col === 'w-late' ? wk.length : wk.indexOf(wcol.dataset.col);
+    const to = wk[at + (e.key === 'ArrowRight' ? 1 : -1)];
+    if (to) wipDrop(id, to);
+    return;
+  }
   const keys = visibleColumns().map(c => c.key);
   const idx = keys.indexOf(colOf(state.issues.get(id))) + (e.key === 'ArrowRight' ? 1 : -1);
   if (idx >= 0 && idx < keys.length) moveToColumn(id, keys[idx]);

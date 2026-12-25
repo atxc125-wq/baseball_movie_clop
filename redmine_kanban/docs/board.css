@@ -210,6 +210,14 @@ button { cursor: pointer; }
 .card-signals .stale { background: var(--surface-2); color: var(--ink-2); border: 1px dashed var(--ink-3); }
 .col-head .wip { font-size: 11px; font-weight: 700; color: var(--soon); background: var(--soon-bg); border-radius: 4px; padding: 0 6px; }
 .col.over-wip .col-head .count { background: var(--soon-bg); color: var(--soon); }
+.wcol.over-wip { border-color: var(--late); background: var(--late-bg); }
+.wcol.over-wip .col-head .wip, .wcol.over-wip .col-head .count { color: var(--late); background: transparent; }
+.wcol.w-focus { border-color: #d9b84a; }
+.wcol.w-focus .col-head { flex-wrap: wrap; }
+.wcol.w-late.has { border-color: var(--late); }
+.wcol.w-late.has .col-head h2, .wcol.w-late.has .col-head .count { color: var(--late); }
+.wcol .card.w-done { opacity: .55; }
+.wcol .card.w-done .subject::before { content: "✓ "; color: var(--ok); }
 .num { font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
 .num a { color: inherit; text-decoration: none; }
 .num a:hover { text-decoration: underline; }
