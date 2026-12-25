@@ -1323,7 +1323,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><strong>積み木</strong>：いま抱えている仕事の量（多い順）。締切が危ないものは名前が出ます</li>
         <li><strong>タイムライン</strong>：これまでの2週間で終わった数と、これからの2週間の締切の数</li>
         <li><strong>仕事ごとの状況</strong>：進捗に対して余裕をどれだけ使ったかで「順調・注意・見直し」</li>
-        <li><strong>WIP ボード</strong>：上の <span class="ui">ダッシュボード</span>／<span class="ui">WIP ボード</span> で切り替えます。メンバーが縦に並び、横は左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b>。1 件はどれか 1 つの列にだけ、1 行の横長で出ます。進行中は 3 件までが目安で、超えるとそのマスが赤くなります。今日の3つは ☀ で選んだもので、上の <span class="ui">今日</span>／<span class="ui">明日</span> で明日の3つに切り替えられます（終わったものは ✓ で薄く残ります）。期限オーバーには、締切（なければ作業完了予定）を過ぎて今日の3つに入っていないものが自動で入ります。カードは期限で少しずつ横にずれて並びます（期限が近いほど右、3 週間以上先や期限なしは左）。上の <span class="ui">期限が近い5件</span> にすると、各マスは期限が近い順に 5 件までになり、残りは「ほか N 件」で開けます。上の名前を押すと、出すメンバーを選べます（この PC で覚えます）。同じ人の行の中でカードをドラッグすると、今日の3つに入れる／ステータスを変える ができます（← → キーでも）。押すと編集画面が開きます</li>
+        <li><strong>WIP ボード</strong>：「全体」の隣の <span class="ui">WIP</span> タブです。メンバーが縦に並び、横は左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b>。1 件はどれか 1 つの列にだけ、1 行の横長で出ます。進行中は 3 件までが目安で、超えるとそのマスが赤くなります。今日の3つは ☀ で選んだもので、上の <span class="ui">今日</span>／<span class="ui">明日</span> で明日の3つに切り替えられます（終わったものは ✓ で薄く残ります）。期限オーバーには、締切（なければ作業完了予定）を過ぎて今日の3つに入っていないものが自動で入ります。カードは期限で少しずつ横にずれて並びます（期限が近いほど右、3 週間以上先や期限なしは左）。上の <span class="ui">期限が近い5件</span> にすると、各マスは期限が近い順に 5 件までになり、残りは「ほか N 件」で開けます。上の名前を押すと、出すメンバーを選べます（この PC で覚えます）。カードをドラッグすると、同じ人の行の中なら今日の3つに入れる／ステータスを変える、ほかの人の行なら担当を替えられます（落とした列に合わせて、ステータスや今日の3つも変わります）。ドラッグ中は画面の下に「担当完了」「中止」の置き場所が出ます。← → キーでも動かせます。押すと編集画面が開きます</li>
       </ul>
       <p>責めるための画面ではありません。<strong>早めに助けを出すための画面</strong>です。赤いものを見つけたら、遠慮なく声をかけてください（かけます）。</p>
 
@@ -1355,6 +1355,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v28.2</b><span>2026-12-25</span></dt>
+        <dd><ul><li>WIP ボードを「全体」の中から、隣の <b>WIP</b> タブに分けました</li><li>WIP ボード: ドラッグ中に画面の下へ「担当完了」「中止」の置き場所を出すようにしました（カンバンと同じく、作業時間・次の人に回す・繰り返しも動きます）</li><li>WIP ボード: ほかの人の行へドラッグすると担当を替えられるようにしました（落とした列に合わせて、ステータスや今日の3つも変わります。「元に戻す」あり）</li></ul></dd>
         <dt><b>v28.1</b><span>2026-12-25</span></dt>
         <dd><ul><li>WIP ボード: カードを期限で少しずつ横にずらして並べるようにしました（期限が近いほど右、3 週間以上先や期限なしは左）</li><li>WIP ボード: 「期限が近い5件」に切り替えると、各マスは期限が近い順に 5 件までになります（残りは「ほか N 件」で開けます。選んだ方はこの PC で覚えます）</li></ul></dd>
         <dt><b>v28</b><span>2026-12-25</span></dt>
@@ -1532,8 +1534,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
 /* =====================================================================
  * 1. CONFIG — 運用に合わせてここだけ書き換える
  * ===================================================================== */
-const BOARD_VER = '28.1';   // build.py が変更履歴のいちばん上の版を入れる（右上に薄く出す）
-const BOARD_BUILD = '2026-12-25 04:44'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
+const BOARD_VER = '28.2';   // build.py が変更履歴のいちばん上の版を入れる（右上に薄く出す）
+const BOARD_BUILD = '2026-12-25 05:09'; // build.py が作成日時を入れる。どの版が表示されているかの確認用
 const CONFIG = {
   // Redmine のステータス ID と、どの列に出すかの対応表。
   // ID は Redmine の「管理 → チケットのステータス」で確認して合わせる。
@@ -2362,6 +2364,7 @@ let settings = loadSettings();
 let api = null;
 const INBOX = 'inbox';
 const DASH = 'dash';
+const WIP = 'wip';   // WIP ボード（全体の隣のタブ。表示先は全体と同じ #dash）
 const BARA = 'bara';
 const GANTT = 'gantt';
 const state = {
@@ -3186,6 +3189,12 @@ function renderTabs() {
     }, '全体'),
     h('button', {
       type: 'button', role: 'tab', class: 'tab inbox-tab',
+      'aria-selected': String(state.view === WIP),
+      title: 'メンバーごとに「未着手 → 進行中（3 件まで）→ 今日の3つ → 期限オーバー」を並べます',
+      onclick: () => switchView(WIP),
+    }, 'WIP'),
+    h('button', {
+      type: 'button', role: 'tab', class: 'tab inbox-tab',
       'aria-selected': String(state.view === BARA),
       onclick: () => switchView(BARA),
     }, '課題バラシ'),
@@ -3217,7 +3226,7 @@ function renderChrome() {
 function render() {
   $('cancelZone').hidden = true;
   $('doneZone').hidden = true;
-  const inbox = state.view === INBOX, dash = state.view === DASH, bara = state.view === BARA, gantt = state.view === GANTT;
+  const inbox = state.view === INBOX, wip = state.view === WIP, dash = state.view === DASH || wip, bara = state.view === BARA, gantt = state.view === GANTT;
   $('board').hidden = inbox || dash || bara || gantt;
   $('inbox').hidden = !inbox;
   $('dash').hidden = !dash;
@@ -3225,6 +3234,7 @@ function render() {
   $('gantt').hidden = !gantt;
   renderTabs();
   if (inbox) { renderInbox(); renderSummary([]); }
+  else if (wip) renderTeamWip();
   else if (dash) renderDashboard();
   else if (bara) { renderBara(); $('summary').replaceChildren(); }
   else if (gantt) { renderGantt(); $('summary').replaceChildren(); }
@@ -3497,7 +3507,6 @@ function teamGoalTile() {
 }
 
 function renderDashboard() {
-  if (dashView() === 'wip') { renderTeamWip(); return; }
   $('dash').classList.remove('wipmode');
   const today = startOfToday();
   const pastDays = weekdaysFrom(today, -1, 10).reverse();      // 今日を含む過去の平日 10 日
@@ -3554,7 +3563,7 @@ function renderDashboard() {
                 h('div', { class: 'tr' }, h('div', { class: `fl use-${r.zone}`, style: `width:${Math.min(1, r.use) * 100}%` })), h('b', {}, `${Math.round(r.use * 100)}%`)))))
           : h('p', { class: 'empty' }, '締切が前後2週間のタスクがありません'),
         h('p', { class: 'foot' }, 'バッファ = 本来の締切 − 作業完了予定。進捗に対して消費が大きいものを「見直し」にしています（30% + 進捗×70% を超えたら見直し、10% + 進捗×60% を超えたら注意）。'))));
-  $('summary').replaceChildren(dashViewSeg());
+  $('summary').replaceChildren();
 }
 
 /* ---------- WIP ボード（全体タブ） ----------
@@ -3564,28 +3573,12 @@ function renderDashboard() {
  *    今日の3つ      … ☀ で選んだもの（15 時からは「明日の3つ」。上で切り替え）。終わったものは ✓ で薄く残す
  *    期限オーバー   … 締切（なければ作業完了予定）を過ぎていて、今日の3つに入っていないもの
  *  1 件はどれか 1 つの列にだけ出る。チケットは横長の画面向けに 1 行で出す。
- *  ドラッグ（同じ人の行の中）: 未着手・進行中へ → ステータスが変わる（今日の3つからは外れる）／今日の3つへ → 選ぶ
+ *  ドラッグ: 未着手・進行中へ → ステータスが変わる（今日の3つからは外れる）／今日の3つへ → 選ぶ
+ *            ほかの人の行へ → 担当を替える（落とした列に合わせてステータス・今日の3つも）
+ *            下に出る「担当完了」「中止」へ → カンバンと同じ（作業時間・次の人に回す・繰り返しも）
  */
-const DASH_VIEW_KEY = 'designBoard.dashView', WIP_HIDE_KEY = 'designBoard.wipHidden';
-state.dashView = 'dash';
+const WIP_HIDE_KEY = 'designBoard.wipHidden';
 state.wipHidden = [];
-function dashView() {
-  let v = state.dashView;
-  try { v = localStorage.getItem(DASH_VIEW_KEY) || v; } catch (_) { /* この画面の間だけ */ }
-  return v === 'wip' ? 'wip' : 'dash';
-}
-function setDashView(v) {
-  state.dashView = v;
-  try { localStorage.setItem(DASH_VIEW_KEY, v); } catch (_) { /* 覚えられなくても切り替える */ }
-  renderDashboard();
-}
-function dashViewSeg() {
-  const v = dashView();
-  return h('span', { class: 'view-seg', role: 'group', 'aria-label': '全体の表示' },
-    h('button', { type: 'button', 'aria-pressed': String(v === 'dash'), onclick: () => v !== 'dash' && setDashView('dash') }, 'ダッシュボード'),
-    h('button', { type: 'button', 'aria-pressed': String(v === 'wip'), title: 'メンバーごとに「未着手 → 進行中（3 件まで）→ 今日の3つ → 期限オーバー」を並べます',
-      onclick: () => v !== 'wip' && setDashView('wip') }, 'WIP ボード'));
-}
 // 出さないメンバー（新しく入った人は出るように、外した人を覚える）
 function wipHidden() {
   let v = state.wipHidden;
@@ -3595,7 +3588,7 @@ function wipHidden() {
 function setWipHidden(list) {
   state.wipHidden = list;
   try { localStorage.setItem(WIP_HIDE_KEY, JSON.stringify(list)); } catch (_) { /* この画面の間だけ */ }
-  renderDashboard();
+  renderTeamWip();
 }
 function wipBuckets(uid) {
   const byId = new Map(state.team.map(i => [i.id, i]));
@@ -3622,7 +3615,7 @@ function wipCard(i, uid, key) {
       ev.preventDefault();
       const at = key === 'w-late' ? WIP_KEYS.length : WIP_KEYS.indexOf(key);
       const to = WIP_KEYS[at + (ev.key === 'ArrowRight' ? 1 : -1)];
-      if (to) wipDrop(i.id, to);
+      if (to) wipDrop(i.id, to, uid);
     } },
     h('span', { class: 'wc-t' }, (done ? '✓ ' : '') + parseTitle(i.subject).text),
     h('span', { class: 'wc-m' },
@@ -3651,7 +3644,7 @@ function setWipCap(v) {
   state.wipCap = v;
   state.wipOpenCells.clear();
   try { localStorage.setItem(WIP_CAP_KEY, v); } catch (_) { /* この画面の間だけ */ }
-  renderDashboard();
+  renderTeamWip();
 }
 function wipOpen(i) { state.issues.set(i.id, i); openEditor(i.id); }
 function renderTeamWip() {
@@ -3676,7 +3669,7 @@ function renderTeamWip() {
         h('span', { class: 'wip-n' }, count),
         shown.length ? shown.map(i => wipCard(i, m.id, key)) : h('span', { class: 'wip-empty' }, empty || ''),
         cut ? h('button', { type: 'button', class: 'wip-more', title: '期限が遠いものも出します',
-          onclick: () => { state.wipOpenCells.add(ck); renderDashboard(); } }, `ほか ${items.length - WIP_CAP} 件（期限が遠いもの）`) : null);
+          onclick: () => { state.wipOpenCells.add(ck); renderTeamWip(); } }, `ほか ${items.length - WIP_CAP} 件（期限が遠いもの）`) : null);
     };
     return h('div', { class: 'wip-row' },
       h('div', { class: 'wip-name' }, h('b', {}, m.name),
@@ -3690,7 +3683,7 @@ function renderTeamWip() {
   $('dash').replaceChildren(h('div', { class: 'wip-team' }, head,
     ...(rows.length ? rows : [h('p', { class: 'empty' }, 'メンバーが選ばれていません。上の名前を押して選んでください')])));
   const allOn = !hidden.length;
-  $('summary').replaceChildren(dashViewSeg(),
+  $('summary').replaceChildren(
     h('span', { class: 'wip-mem', role: 'group', 'aria-label': '出すメンバー' }, h('span', { class: 'lbl' }, 'メンバー'),
       ...CONFIG.members.map(m => { const on = !hidden.includes(m.id);
         return h('button', { type: 'button', 'aria-pressed': String(on), title: on ? '押すと外します' : '押すと出します',
@@ -3702,50 +3695,64 @@ function renderTeamWip() {
         onclick: () => !cap && setWipCap('near5') }, `期限が近い${WIP_CAP}件`)),
     h('span', { class: 'focus-ctl wip-day' }, h('span', { class: 'lbl' }, '3つの日'),
       h('span', { class: 'focus-seg', role: 'group', 'aria-label': 'どの日の3つを出すか' },
-        h('button', { type: 'button', 'aria-pressed': String(mode === 'today'), onclick: () => { state.focusMode = 'today'; renderDashboard(); } }, '今日'),
-        h('button', { type: 'button', 'aria-pressed': String(mode === 'tomorrow'), onclick: () => { state.focusMode = 'tomorrow'; renderDashboard(); } }, '明日'))));
+        h('button', { type: 'button', 'aria-pressed': String(mode === 'today'), onclick: () => { state.focusMode = 'today'; renderTeamWip(); } }, '今日'),
+        h('button', { type: 'button', 'aria-pressed': String(mode === 'tomorrow'), onclick: () => { state.focusMode = 'tomorrow'; renderTeamWip(); } }, '明日'))));
 }
-// WIP ボードでのドロップ（同じ人の行の中だけ）
-function wipDrop(id, key) {
+// WIP ボードでのドロップ。uid = 落とした行の人
+async function wipDrop(id, key, uid) {
   const issue = state.team.find(i => i.id === id);
   if (!issue || !issue.assigned_to) return;
-  const uid = issue.assigned_to.id;
-  const inFocus = focusList(uid, focusDay(focusMode())).includes(id);
+  state.issues.set(id, issue);   // ステータスの変更・編集はカンバンと同じ処理を使う
+  const from = issue.assigned_to.id;
+  if (uid != null && uid !== from) { await wipReassign(issue, uid, key); return; }
+  const inFocus = focusList(from, focusDay(focusMode())).includes(id);
   if (key === 'w-late') { toast('期限オーバーの列には、締切を過ぎた仕事が自動で入ります。期限を延ばすときはカードを押して日程を変えてください'); return; }
   if (key === 'w-focus') {
     if (inFocus) return;
     if (!['todo', 'doing'].includes(colOf(issue))) { toast('未着手か進行中の仕事だけ選べます', { error: true }); return; }
-    toggleFocus(issue);
+    await toggleFocus(issue);
     return;
   }
   const target = key === 'w-todo' ? 'todo' : 'doing';
-  if (inFocus) toggleFocus(issue);   // 今日の3つから出す
-  if (colOf(issue) !== target) wipSetStatus(issue, statusForColumn(target), true);
+  if (inFocus) await toggleFocus(issue);   // 今日の3つから出す
+  if (colOf(issue) !== target) moveToColumn(id, target);
   else if (deadlineInfo(issue).level === 2) toast('期限を過ぎているので、期限オーバーの列に出たままになります');
 }
-async function wipSetStatus(issue, statusId, undoable) {
-  const next = statusById[statusId];
-  if (!next || state.saving.has(issue.id)) return;
-  const prev = { status: issue.status, done_ratio: issue.done_ratio };
-  const fields = { status_id: statusId };
-  if (CONFIG.syncDoneRatio && next.ratio != null) fields.done_ratio = next.ratio;
-  issue.status = { id: statusId, name: next.name };
-  if (fields.done_ratio != null) issue.done_ratio = fields.done_ratio;
+// ほかの人の行へ: 担当を替え、落とした列に合わせる（今日の3つ → 新しい担当の今日の3つへ）
+async function wipReassign(issue, uid, key) {
+  const m = CONFIG.members.find(x => x.id === uid);
+  if (!m || state.saving.has(issue.id)) return;
+  if (isDoneCol(colOf(issue))) { toast('終わった仕事の担当は替えられません', { error: true }); return; }
+  const prev = issue.assigned_to;
+  if (focusList(prev.id, focusDay(focusMode())).includes(issue.id)) await toggleFocus(issue);   // 前の人の今日の3つから外す
+  issue.assigned_to = { id: m.id, name: m.name };
   state.saving.add(issue.id);
-  renderDashboard();
+  markTouched(issue.id);
+  renderTeamWip();
   try {
-    await api.updateIssue(issue.id, fields);
+    await api.updateIssue(issue.id, { assigned_to_id: m.id });
     issue.updated_on = new Date().toISOString();
-    toast(`#${issue.id} を「${next.name}」にしました`, { action: undoable && { label: '元に戻す', run: () => wipSetStatus(issue, prev.status.id, false) } });
-    if (issue.parent) syncParentsAndReport(issue.parent.id);
+    toast(`#${issue.id} の担当を ${prev.name || '前の担当'} さんから ${m.name} さんに替えました`, { action: { label: '元に戻す', run: async () => {
+      try { await api.updateIssue(issue.id, { assigned_to_id: prev.id }); issue.assigned_to = prev; }
+      catch (e) { toast(`元に戻せませんでした。${e.message}`, { error: true }); }
+      rerenderView();
+    } } });
   } catch (e) {
-    issue.status = prev.status;
-    issue.done_ratio = prev.done_ratio;
-    toast(`#${issue.id} を更新できませんでした。${e.message}`, { error: true });
+    issue.assigned_to = prev;
+    toast(`#${issue.id} の担当を替えられませんでした。${e.message}`, { error: true });
+    return;
   } finally {
     state.saving.delete(issue.id);
-    if (state.view === DASH) renderDashboard();
+    rerenderView();
   }
+  if (key === 'w-focus') { if (['todo', 'doing'].includes(colOf(issue))) await toggleFocus(issue); }
+  else if (key === 'w-todo' || key === 'w-doing') { const t = key === 'w-todo' ? 'todo' : 'doing'; if (colOf(issue) !== t) moveToColumn(issue.id, t); }
+}
+// 今の画面を描き直す（カンバンなら列だけ、全体・WIP ならその画面）
+function rerenderView() {
+  if (state.view === WIP) renderTeamWip();
+  else if (state.view === DASH) renderDashboard();
+  else renderBoard();   // 個人のボード（課題バラシ・日程表などでは裏の列だけ）
 }
 
 /* =====================================================================
@@ -4588,6 +4595,7 @@ async function loadInbox() {
 
 async function loadView() {
   if (state.view === INBOX) await loadInbox();
+  else if (state.view === WIP) await Promise.all([loadTeam(), loadInbox()]);
   else if (state.view === DASH) {
     await Promise.all([loadTeam(), loadInbox()]);
     // 親チケットのまとめての見直しは上司だけ（メンバーは「完了（確認済）」を付けられずエラーになるため）。表示を待たせないよう裏で行う
@@ -4737,7 +4745,7 @@ async function changeStatus(id, statusId, { undoable = false } = {}) {
   issue.status = { id: statusId, name: next.name };
   if (fields.done_ratio != null) issue.done_ratio = fields.done_ratio;
   state.saving.add(id);
-  renderBoard();
+  rerenderView();
   try {
     await api.updateIssue(id, fields);
     issue.updated_on = new Date().toISOString();
@@ -4753,7 +4761,7 @@ async function changeStatus(id, statusId, { undoable = false } = {}) {
     toast(`#${id} を更新できませんでした。${e.message}`, { error: true });
   } finally {
     state.saving.delete(id);
-    renderBoard();
+    rerenderView();
   }
 }
 
@@ -4821,7 +4829,7 @@ async function syncParentsAndReport(parentId) {
     const changed = await syncParents(parentId);
     if (changed.length) {
       toast('親チケットも子に合わせました: ' + changed.map(([id, name]) => `#${id}「${name}」`).join('、'));
-      if (state.view !== DASH && state.view !== INBOX) renderBoard();
+      if (state.view !== DASH && state.view !== WIP && state.view !== INBOX) renderBoard();
     }
   } catch (e) {
     toast(`親チケットのステータスを合わせられませんでした。${e.message}`, { error: true });
@@ -8475,26 +8483,34 @@ doneZone.addEventListener('dragleave', () => doneZone.classList.remove('drag-ove
 doneZone.addEventListener('drop', e => {
   e.preventDefault();
   const id = dragId;
-  endDrag();
+  endDrag(); wipEndDrag();
   if (id != null) moveToColumn(id, 'done');   // カンバンで担当完了の列に入れたのと同じ（次の人に回す・作業時間・繰り返し・ポイントも）
 });
-// WIP ボード（全体タブ）のドラッグ。同じ人の行の中だけ動かせる
+// WIP ボードのドラッグ。同じ人の行 → 列を移す／ほかの人の行 → 担当を替える／下の「担当完了」「中止」→ カンバンと同じ
 const dashEl = $('dash');
 let wipDragId = null, wipDragUid = null;
 function wipEndDrag() {
   wipDragId = wipDragUid = null;
   dashEl.querySelectorAll('.dragging, .drag-over, .drag-denied').forEach(el => el.classList.remove('dragging', 'drag-over', 'drag-denied'));
+  $('cancelZone').hidden = true; $('cancelZone').classList.remove('drag-over');
+  $('doneZone').hidden = true; $('doneZone').classList.remove('drag-over');
 }
 dashEl.addEventListener('dragstart', e => {
   const c = e.target.closest && e.target.closest('.wc');
   if (!c) return;
   wipDragId = Number(c.dataset.id); wipDragUid = c.dataset.uid;
+  const issue = state.team.find(i => i.id === wipDragId);
+  if (issue) state.issues.set(issue.id, issue);
+  dragId = wipDragId;   // 下の「担当完了」「中止」の置き場所はカンバンと同じものを使う
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', String(wipDragId));
   c.classList.add('dragging');
-  dashEl.querySelectorAll('.wip-cell').forEach(x => { if (x.dataset.col === 'w-late' || x.dataset.uid !== wipDragUid) x.classList.add('drag-denied'); });
+  // 同じ人の期限オーバーには落とせない（ほかの人の期限オーバーへは担当替えだけ）
+  dashEl.querySelectorAll('.wip-cell').forEach(x => { if (x.dataset.col === 'w-late' && x.dataset.uid === wipDragUid) x.classList.add('drag-denied'); });
+  $('cancelZone').hidden = false;
+  $('doneZone').hidden = !issue || isDoneCol(colOf(issue));
 });
-dashEl.addEventListener('dragend', wipEndDrag);
+dashEl.addEventListener('dragend', () => { wipEndDrag(); dragId = null; });
 dashEl.addEventListener('dragover', e => {
   const cell = e.target.closest && e.target.closest('.wip-cell');
   if (!cell || wipDragId == null || cell.classList.contains('drag-denied')) return;
@@ -8511,8 +8527,8 @@ dashEl.addEventListener('drop', e => {
   if (!cell || wipDragId == null) return;
   e.preventDefault();
   const id = wipDragId;
-  wipEndDrag();
-  wipDrop(id, cell.dataset.col);
+  wipEndDrag(); dragId = null;
+  wipDrop(id, cell.dataset.col, Number(cell.dataset.uid));
 });
 
 const cancelZone = $('cancelZone');
@@ -8521,7 +8537,7 @@ cancelZone.addEventListener('dragleave', () => cancelZone.classList.remove('drag
 cancelZone.addEventListener('drop', e => {
   e.preventDefault();
   const id = dragId;
-  endDrag();
+  endDrag(); wipEndDrag();
   if (id != null) changeStatus(id, cancelStatusId(), { undoable: true });
 });
 
