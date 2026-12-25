@@ -618,7 +618,7 @@ button { cursor: pointer; }
 .wip-name { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); font-size: 14px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .wip-head .wip-name { background: var(--surface-2); }
 .wip-warn { font-size: 11px; color: var(--late); font-weight: 700; }
-.wip-cell { position: relative; padding: 6px 34px 6px 8px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); min-height: 44px; }
+.wip-cell { position: relative; padding: 6px 30px 6px 8px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); min-height: 44px; }
 .wip-cell:last-child { border-right: 0; }
 .wip-cell.f { background: color-mix(in srgb, #f2cf55 13%, transparent); }
 .wip-cell.over { background: var(--late-bg); }
@@ -626,7 +626,12 @@ button { cursor: pointer; }
 .wip-n { position: absolute; top: 7px; right: 8px; font-family: var(--font-num); font-size: 11px; color: var(--ink-3); }
 .wip-cell.over .wip-n, .wip-cell.l.has .wip-n { color: var(--late); font-weight: 700; }
 .wip-empty { color: var(--ink-3); font-size: 12px; padding: 5px 0; }
-.wc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.wc { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0;
+  /* 期限で横にずらす: 近いほど右、遠いほど左（幅はマスの 80%） */
+  width: 80%; margin-left: calc(var(--sh, 0) * 20%); transition: margin-left .2s; }
+.wip-more { align-self: flex-start; border: 1px dashed var(--line); background: transparent; color: var(--ink-2); border-radius: 6px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+.wip-more:hover { border-color: var(--accent); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .wc { transition: none; } }
 .wc:hover { border-color: var(--accent); }
 .wc:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wc.late { border-left: 3px solid var(--late); padding-left: 6px; }
@@ -634,7 +639,7 @@ button { cursor: pointer; }
 .wc.dragging { opacity: .4; }
 .wc-t { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wc-m { flex: none; display: flex; gap: 4px; align-items: center; font-size: 11px; white-space: nowrap; }
-.wc-m .tag { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+.wc-m .tag { max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
 .wc-m .due { font-size: 11px; padding: 0 5px; border-radius: 4px; }
 .wc-st { color: var(--soon); }
 .wip-cell.drag-over { background: var(--drop); outline: 2px dashed var(--accent); outline-offset: -3px; }
@@ -1712,7 +1717,7 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
         <li><strong>積み木</strong>：いま抱えている仕事の量（多い順）。締切が危ないものは名前が出ます</li>
         <li><strong>タイムライン</strong>：これまでの2週間で終わった数と、これからの2週間の締切の数</li>
         <li><strong>仕事ごとの状況</strong>：進捗に対して余裕をどれだけ使ったかで「順調・注意・見直し」</li>
-        <li><strong>WIP ボード</strong>：上の <span class="ui">ダッシュボード</span>／<span class="ui">WIP ボード</span> で切り替えます。メンバーが縦に並び、横は左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b>。1 件はどれか 1 つの列にだけ、1 行の横長で出ます。進行中は 3 件までが目安で、超えるとそのマスが赤くなります。今日の3つは ☀ で選んだもので、上の <span class="ui">今日</span>／<span class="ui">明日</span> で明日の3つに切り替えられます（終わったものは ✓ で薄く残ります）。期限オーバーには、締切（なければ作業完了予定）を過ぎて今日の3つに入っていないものが自動で入ります。上の名前を押すと、出すメンバーを選べます（この PC で覚えます）。同じ人の行の中でカードをドラッグすると、今日の3つに入れる／ステータスを変える ができます（← → キーでも）。押すと編集画面が開きます</li>
+        <li><strong>WIP ボード</strong>：上の <span class="ui">ダッシュボード</span>／<span class="ui">WIP ボード</span> で切り替えます。メンバーが縦に並び、横は左から <b>未着手（まだのもの）→ 進行中 → 今日の3つ → 期限オーバー</b>。1 件はどれか 1 つの列にだけ、1 行の横長で出ます。進行中は 3 件までが目安で、超えるとそのマスが赤くなります。今日の3つは ☀ で選んだもので、上の <span class="ui">今日</span>／<span class="ui">明日</span> で明日の3つに切り替えられます（終わったものは ✓ で薄く残ります）。期限オーバーには、締切（なければ作業完了予定）を過ぎて今日の3つに入っていないものが自動で入ります。カードは期限で少しずつ横にずれて並びます（期限が近いほど右、3 週間以上先や期限なしは左）。上の <span class="ui">期限が近い5件</span> にすると、各マスは期限が近い順に 5 件までになり、残りは「ほか N 件」で開けます。上の名前を押すと、出すメンバーを選べます（この PC で覚えます）。同じ人の行の中でカードをドラッグすると、今日の3つに入れる／ステータスを変える ができます（← → キーでも）。押すと編集画面が開きます</li>
       </ul>
       <p>責めるための画面ではありません。<strong>早めに助けを出すための画面</strong>です。赤いものを見つけたら、遠慮なく声をかけてください（かけます）。</p>
 
@@ -1744,6 +1749,8 @@ button.chip.focus.tmr { cursor: pointer; background: var(--accent-soft); color: 
       <h2 id="g-log"><span class="no">12</span>変更履歴</h2>
       <p class="log-lead">版は <span class="ui">接続設定</span> の一番下で確認できます。大きな機能追加で番号が 1 つ上がり、小さな改善・修正は v15.1、v15.2 のように増えます。</p>
       <dl class="changelog">
+        <dt><b>v28.1</b><span>2026-12-25</span></dt>
+        <dd><ul><li>WIP ボード: カードを期限で少しずつ横にずらして並べるようにしました（期限が近いほど右、3 週間以上先や期限なしは左）</li><li>WIP ボード: 「期限が近い5件」に切り替えると、各マスは期限が近い順に 5 件までになります（残りは「ほか N 件」で開けます。選んだ方はこの PC で覚えます）</li></ul></dd>
         <dt><b>v28</b><span>2026-12-25</span></dt>
         <dd><ul><li>全体タブに <b>WIP ボード</b> を追加しました（上の「ダッシュボード／WIP ボード」で切り替え）。メンバーが縦に並び、横は左から「未着手（まだのもの）→ 進行中（3 件まで。超えると赤）→ 今日の3つ（明日の3つに切り替え可）→ 期限オーバー」です。横長の画面向けに、チケットは 1 行で横に長く出します</li><li>出すメンバーを選べます（この PC で覚えます）</li><li>同じ人の行の中で、今日の3つへドラッグすると選んだことになり、未着手・進行中へドラッグするとステータスが変わります。期限オーバーには締切を過ぎた仕事が自動で入ります</li></ul></dd>
         <dt><b>v27.1</b><span>2026-12-10</span></dt>
